@@ -70,28 +70,35 @@ cp templates/a11y/check.mjs "$TMP/check.mjs"
 
 H1="# Copied from Preflight $VERSION; do not edit; refresh with the copy step in"
 H2="# docs/guides/component-a11y.md."
-CR=$(printf '\r')
 
-# Refresh the two-line "Copied from Preflight" header of a runner, keeping
-# its line endings: git checks out .ps1 as CRLF and everything else as LF,
-# and the test holds each to that. The .sh keeps its shebang on line 1, so
-# its header starts on line 2; the .ps1 has no shebang, so its header starts
-# on line 1.
+# Refresh the two-line "Copied from Preflight" header of a runner, then force
+# the whole file to the line endings of its kind: .ps1 is CRLF and everything
+# else is LF. Git checks those out that way and the test holds each to it, so
+# the ending follows the file name, not whatever the checkout happened to
+# carry. The .sh keeps its shebang on line 1, so its header starts on line 2;
+# the .ps1 has no shebang, so its header starts on line 1.
 refresh_header() {
   file=$1
   out=$2
   start=$3
-  first=$(head -n 1 "$file")
+  eol=$4
   if [ "$start" -gt 1 ]; then
     head -n "$((start - 1))" "$file" > "$out"
   else
     : > "$out"
   fi
-  case $first in
-    *"$CR") printf '%s\r\n%s\r\n' "$H1" "$H2" >> "$out" ;;
+  case $eol in
+    crlf) printf '%s\r\n%s\r\n' "$H1" "$H2" >> "$out" ;;
     *) printf '%s\n%s\n' "$H1" "$H2" >> "$out" ;;
   esac
   tail -n +"$((start + 2))" "$file" >> "$out"
+  # Normalize every line to the requested ending so a checkout that carried
+  # the wrong one cannot leak into the rewritten file.
+  if [ "$eol" = crlf ]; then
+    sed 's/\r$//; s/$/\r/' "$out" > "$out.norm" && mv "$out.norm" "$out"
+  else
+    sed 's/\r$//' "$out" > "$out.norm" && mv "$out.norm" "$out"
+  fi
 }
 
 for name in a11y.sh a11y.ps1; do
@@ -100,9 +107,9 @@ for name in a11y.sh a11y.ps1; do
     exit 2
   fi
   if [ "$name" = a11y.sh ]; then
-    refresh_header "$KIT/$name" "$TMP/$name" 2
+    refresh_header "$KIT/$name" "$TMP/$name" 2 lf
   else
-    refresh_header "$KIT/$name" "$TMP/$name" 1
+    refresh_header "$KIT/$name" "$TMP/$name" 1 crlf
   fi
 done
 

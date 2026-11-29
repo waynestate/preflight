@@ -6,6 +6,10 @@ are Git tags.
 
 ## Unreleased
 
+### Fixed
+
+- The a11y consumer kit (scripts/a11y-consumer-kit.sh) now forces each runner's line endings by file kind when it rewrites templates/a11y/consumer/: a11y.ps1 comes out CRLF and a11y.sh LF, instead of copying whatever the checkout carried, so the kit no longer reports a11y.ps1 as stale on Windows.
+
 ## 0.13.0 (2026-11-24)
 
 Tag commit: `80ff4e366d6d7af1b95c29c7d4303b4cb90a863c` (pin this SHA, with `# 0.13.0` in a trailing comment).
