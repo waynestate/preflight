@@ -39,6 +39,10 @@ Major version bumps never auto-merge. The merge request carries the `major` labe
 
 Updates that change an image digest inside the templates, the contract, or this repository's own pipeline, bumps of a Preflight component version in an app's `component:` include, and bumps of the recorded Squire kit version (labeled `squire-kit`) carry the `needs-review` label and never auto-merge. They wait for a person because those pins are what every app pipeline runs: a changed digest here changes what every consuming pipeline executes, so it earns a human eye even when its own pipeline is green. The Squire kit version bump also changes the kit's files; see [Squire kits](https://preflight.apps.wayne.edu/docs/guides/renovate.html#squire-kits).
 
+## Security updates [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#security-updates)
+
+The preset turns on `osvVulnerabilityAlerts`, so Renovate checks the repository's direct dependencies against [osv.dev](https://osv.dev/) and opens one security merge request per vulnerable package. The data comes from osv.dev itself, not from the platform's vulnerability feed, which is why it works on GitLab. A security update carries the `vulnerabilityAlerts` settings as forced: no group, no schedule, no dashboard approval, no minimum release age, and the lowest fix version, so a security merge request can arrive any day of the week. The rest of the preset still decides who merges it: a patch or minor security update auto-merges when its pipeline is green, a major one waits for a person, and a security update inside the templates, the contract or `.gitlab-ci.yml` still carries `needs-review` and never auto-merges. The switch is experimental in Renovate; removing the `osvVulnerabilityAlerts` line from the preset turns the alerts off again.
+
 ## Squire kits [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#squire-kits)
 
 A Squire deploy kit (the `deploy` folder in the stack's repos) is files Squire wrote, recorded with their hashes in `deploy/.squire.json`. Two rules in the preset keep it equal to a Squire release:

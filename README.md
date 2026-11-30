@@ -739,6 +739,15 @@ What waits for review). One image gets a narrower rule: `quay.io/buildah/stable`
 only ever matches `-immutable` tags, because Red Hat re-pushed a mutable tag
 and garbage-collected the old digest, which broke an image job.
 
+Security updates ride a separate stream: the preset turns on
+`osvVulnerabilityAlerts`, so Renovate checks direct dependencies
+against osv.dev and opens one security merge request per vulnerable
+package, any day of the week, outside the weekly schedule and the
+update groups. A patch or minor security update auto-merges when the
+pipeline is green, a major one waits for a person, and a security
+update inside the templates, the contract or `.gitlab-ci.yml` still
+needs review. The switch is experimental in Renovate.
+
 ### What waits
 
 Major version bumps never auto-merge. The merge request carries the `major`

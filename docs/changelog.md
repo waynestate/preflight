@@ -15,7 +15,8 @@ are Git tags.
 
 - Changed: the `a11y` component's default Playwright image is v1.65.1-noble (pinned by digest) and its `axe_playwright_version` input defaults to 4.14.1 (was 4.14.0); `axe_core_version` stays 4.14.1. The template, the contract inputs, the consumer kit pin, the docs tables and Preflight's own pipeline follow.
 - Fixed: the preset's docker `default:` match now also reads a quoted value, so the image pin in templates/mysql56-migrate/template.yml is tracked by Renovate.
-- Changed: the preset no longer proposes playwright, @axe-core/playwright and axe-core under tools/a11y/ on their own; they move with the Preflight a11y tag. Routine updates for them now wait on the Dependency Dashboard, in their own group so the weekly non-major merge request never waits on the approval. Security updates are not held back, and this preset does not turn OSV alerts on, so no security merge request exists to hold today. New contract test `tests/check-renovate-a11y` (sh and ps1) keeps the rule in place.
+- Changed: the preset no longer proposes playwright, @axe-core/playwright and axe-core under tools/a11y/ on their own; they move with the Preflight a11y tag. Routine updates for them now wait on the Dependency Dashboard, in their own group so the weekly non-major merge request never waits on the approval. Security updates are not held back. New contract test `tests/check-renovate-a11y` (sh and ps1) keeps the rule in place.
+- Changed: the preset sets `osvVulnerabilityAlerts: true`, so Renovate checks direct dependencies against osv.dev and opens one security merge request per vulnerable package, any day of the week, outside the weekly schedule and the update groups. The switch is experimental in Renovate; removing the line turns the alerts off again, and `tests/check-renovate-a11y` (sh and ps1) fails when it is missing.
 
 ## 0.13.0 (2026-11-24)
 

@@ -729,6 +729,15 @@ What waits for review). One image gets a narrower rule: `quay.io/buildah/stable`
 only ever matches `-immutable` tags, because Red Hat re-pushed a mutable tag
 and garbage-collected the old digest, which broke an image job.
 
+Security updates ride a separate stream: the preset turns on
+`osvVulnerabilityAlerts`, so Renovate checks direct dependencies
+against osv.dev and opens one security merge request per vulnerable
+package, any day of the week, outside the weekly schedule and the
+update groups. A patch or minor security update auto-merges when the
+pipeline is green, a major one waits for a person, and a security
+update inside the templates, the contract or `.gitlab-ci.yml` still
+needs review. The switch is experimental in Renovate.
+
 #### What waits
 
 Major version bumps never auto-merge. The merge request carries the `major`
@@ -1763,7 +1772,8 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 
 - Changed: the `a11y` component's default Playwright image is v1.65.1-noble (pinned by digest) and its `axe_playwright_version` input defaults to 4.14.1 (was 4.14.0); `axe_core_version` stays 4.14.1. The template, the contract inputs, the consumer kit pin, the docs tables and Preflight's own pipeline follow.
 - Fixed: the preset's docker `default:` match now also reads a quoted value, so the image pin in templates/mysql56-migrate/template.yml is tracked by Renovate.
-- Changed: the preset no longer proposes playwright, @axe-core/playwright and axe-core under tools/a11y/ on their own; they move with the Preflight a11y tag. Routine updates for them now wait on the Dependency Dashboard, in their own group so the weekly non-major merge request never waits on the approval. Security updates are not held back, and this preset does not turn OSV alerts on, so no security merge request exists to hold today. New contract test `tests/check-renovate-a11y` (sh and ps1) keeps the rule in place.
+- Changed: the preset no longer proposes playwright, @axe-core/playwright and axe-core under tools/a11y/ on their own; they move with the Preflight a11y tag. Routine updates for them now wait on the Dependency Dashboard, in their own group so the weekly non-major merge request never waits on the approval. Security updates are not held back. New contract test `tests/check-renovate-a11y` (sh and ps1) keeps the rule in place.
+- Changed: the preset sets `osvVulnerabilityAlerts: true`, so Renovate checks direct dependencies against osv.dev and opens one security merge request per vulnerable package, any day of the week, outside the weekly schedule and the update groups. The switch is experimental in Renovate; removing the line turns the alerts off again, and `tests/check-renovate-a11y` (sh and ps1) fails when it is missing.
 
 ### 0.13.0 (2026-11-24) [#](https://preflight.apps.wayne.edu/docs/changelog.html#0-13-0-2026-11-24)
 
@@ -4310,6 +4320,10 @@ Major version bumps never auto-merge. The merge request carries the `major` labe
 ### What waits for review [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#what-waits-for-review)
 
 Updates that change an image digest inside the templates, the contract, or this repository's own pipeline, bumps of a Preflight component version in an app's `component:` include, and bumps of the recorded Squire kit version (labeled `squire-kit`) carry the `needs-review` label and never auto-merge. They wait for a person because those pins are what every app pipeline runs: a changed digest here changes what every consuming pipeline executes, so it earns a human eye even when its own pipeline is green. The Squire kit version bump also changes the kit's files; see [Squire kits](https://preflight.apps.wayne.edu/docs/guides/renovate.html#squire-kits).
+
+### Security updates [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#security-updates)
+
+The preset turns on `osvVulnerabilityAlerts`, so Renovate checks the repository's direct dependencies against [osv.dev](https://osv.dev/) and opens one security merge request per vulnerable package. The data comes from osv.dev itself, not from the platform's vulnerability feed, which is why it works on GitLab. A security update carries the `vulnerabilityAlerts` settings as forced: no group, no schedule, no dashboard approval, no minimum release age, and the lowest fix version, so a security merge request can arrive any day of the week. The rest of the preset still decides who merges it: a patch or minor security update auto-merges when its pipeline is green, a major one waits for a person, and a security update inside the templates, the contract or `.gitlab-ci.yml` still carries `needs-review` and never auto-merges. The switch is experimental in Renovate; removing the `osvVulnerabilityAlerts` line from the preset turns the alerts off again.
 
 ### Squire kits [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#squire-kits)
 

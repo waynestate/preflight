@@ -6,9 +6,12 @@
 # updates. The shared preset holds their routine updates on the Dependency
 # Dashboard in their own group, so the weekly non-major merge request never
 # waits on them, and it keeps the rule switched on, because enabled: false
-# would also hold back security updates for the same dependencies. This
-# script checks that rule with plain text matching, so it needs no yq and
-# runs in the mikefarah/yq image and on any Linux or macOS box.
+# would also hold back security updates for the same dependencies. It also
+# keeps the preset's OSV switch on (osvVulnerabilityAlerts: true), because
+# the rule's promise that security updates are not held back only matters
+# while security merge requests exist. The script checks these with plain
+# text matching, so it needs no yq and runs in the mikefarah/yq image and on
+# any Linux or macOS box.
 
 set -u
 
@@ -35,6 +38,13 @@ if [ "$(head -n 1 "$RENOVATE")" != "{" ]; then
 fi
 if [ "$(tail -n 1 "$RENOVATE")" != "}" ]; then
   fail "renovate/default.json does not close with }"
+fi
+
+# The preset turns OSV vulnerability alerts on, so security updates for
+# direct dependencies arrive from osv.dev as their own merge requests,
+# outside the schedule and the groups below.
+if ! grep -q '"osvVulnerabilityAlerts"[[:space:]]*:[[:space:]]*true' "$RENOVATE"; then
+  fail "the preset does not turn osvVulnerabilityAlerts on"
 fi
 
 # The a11y runner rule: the object around the matchFileNames line that

@@ -10,6 +10,7 @@
   "labels": ["auto-deps"],
   "timezone": "America/Detroit",
   "schedule": ["before 6am on monday"],
+  "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
       "description": "D-176: one weekly MR for every non-major update outside the needs-review files.",
