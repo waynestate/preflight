@@ -48,6 +48,8 @@ are Git tags.</p>
 <h2 id="unreleased"><span class="docs-heading-tail"><span>Unreleased</span><a class="docs-heading-link" aria-label="Link to this section" href="#unreleased">#</a></span></h2>
 <ul>
 <li>Changed: the <code>a11y</code> component's default Playwright image is v1.65.1-noble (pinned by digest) and its <code>axe_playwright_version</code> input defaults to 4.14.1 (was 4.14.0); <code>axe_core_version</code> stays 4.14.1. The template, the contract inputs, the consumer kit pin, the docs tables and Preflight's own pipeline follow.</li>
+<li>Fixed: the preset's docker <code>default:</code> match now also reads a quoted value, so the image pin in templates/mysql56-migrate/template.yml is tracked by Renovate.</li>
+<li>Changed: the preset no longer proposes playwright, @axe-core/playwright and axe-core under tools/a11y/ on their own; they move with the Preflight a11y tag. The rule carries a description of the effect on security alerts: in Renovate 44.x a disabled package rule also suppresses vulnerability-fix pull requests, and no vulnerability source is configured for these repos, so no alerts are lost.</li>
 </ul>
 <h2 id="0-13-0-2026-11-24">0.13.0 <span class="docs-heading-tail"><span>(2026-11-24)</span><a class="docs-heading-link" aria-label="Link to this section" href="#0-13-0-2026-11-24">#</a></span></h2>
 <p>Tag commit: <code>80ff4e366d6d7af1b95c29c7d4303b4cb90a863c</code> (pin this SHA, with <code># 0.13.0</code> in a trailing comment).</p>

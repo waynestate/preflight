@@ -58,6 +58,12 @@
       "groupName": "playwright"
     },
     {
+      "description": "D-110: the a11y runner pins under tools/a11y/ move with the Preflight a11y tag, not individual Renovate updates. In Renovate 44.x a package-rule enabled=false also suppresses vulnerability-fix pull requests for the same dependencies; no vulnerability source is configured for these repos, so no alerts are lost.",
+      "matchFileNames": ["tools/a11y/**"],
+      "matchPackageNames": ["playwright", "@axe-core/playwright", "axe-core"],
+      "enabled": false
+    },
+    {
       "matchPackageNames": ["waynestate/*", "@waynestate/*"],
       "matchUpdateTypes": ["patch", "minor"],
       "automerge": true
@@ -123,7 +129,7 @@
       "customType": "regex",
       "managerFilePatterns": ["templates/**/template.yml"],
       "matchStrings": [
-        "default:\\s+(?<depName>[a-z0-9][a-z0-9._/-]*):(?<currentValue>[^:@{}\\n]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+        "default:\\s+[\"']?(?<depName>[a-z0-9][a-z0-9._/-]*):(?<currentValue>[^:@{}\\n]+)@(?<currentDigest>sha256:[a-f0-9]{64})[\"']?"
       ],
       "datasourceTemplate": "docker"
     },
