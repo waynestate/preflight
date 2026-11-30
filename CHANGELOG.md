@@ -6,6 +6,8 @@ are Git tags.
 
 ## Unreleased
 
+- Changed: the `a11y` component's default Playwright image is v1.65.1-noble (pinned by digest) and its `axe_playwright_version` input defaults to 4.14.1 (was 4.14.0); `axe_core_version` stays 4.14.1. The template, the contract inputs, the consumer kit pin, the docs tables and Preflight's own pipeline follow.
+
 ### Fixed
 
 - The a11y consumer kit (scripts/a11y-consumer-kit.sh) now forces each runner's line endings by file kind when it rewrites templates/a11y/consumer/: a11y.ps1 comes out CRLF and a11y.sh LF, instead of copying whatever the checkout carried, so the kit no longer reports a11y.ps1 as stale on Windows.

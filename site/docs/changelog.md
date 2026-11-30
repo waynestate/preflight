@@ -12,6 +12,8 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 
 ## Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Changed: the `a11y` component's default Playwright image is v1.65.1-noble (pinned by digest) and its `axe_playwright_version` input defaults to 4.14.1 (was 4.14.0); `axe_core_version` stays 4.14.1. The template, the contract inputs, the consumer kit pin, the docs tables and Preflight's own pipeline follow.
+
 ## 0.13.0 (2026-11-24) [#](https://preflight.apps.wayne.edu/docs/changelog.html#0-13-0-2026-11-24)
 
 Tag commit: `80ff4e366d6d7af1b95c29c7d4303b4cb90a863c` (pin this SHA, with `# 0.13.0` in a trailing comment).
