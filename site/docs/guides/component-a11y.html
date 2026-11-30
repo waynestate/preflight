@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The a11y component | Preflight docs</title>
 <meta name="description" content="Opens the app&#039;s pages in a real browser and fails the pipeline on accessibility violations (axe-core in Playwright).">
-<meta name="docs-version" content="0.13.0">
+<meta name="docs-version" content="0.13.1">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
 <link rel="stylesheet" href="../../assets/docs.css">
 <link rel="stylesheet" href="../../docs/theme/preflight.css">
@@ -20,7 +20,7 @@
     <a class="brand" href="../../index.html">
       <img src="../../brand/preflight-avatar-256.png" width="36" height="36" alt="">
       <span class="brand__name">PREFLIGHT</span>
-      <span class="brand__tail">0.13.0</span>
+      <span class="brand__tail">0.13.1</span>
     </a>
     <nav class="topnav" aria-label="Site">
       <a class="topnav__section" href="../../index.html#checklist">Checklist</a>
@@ -111,7 +111,7 @@ commit SHA of a commit at or after it.</p></aside>
 <tr>
 <td><code>image</code></td>
 <td>string</td>
-<td><code>mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe</code></td>
+<td><code>mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579</code></td>
 <td>Playwright image the job runs in (amd64 and arm64). It carries Node and Chromium; its <code>vX.Y.Z</code> tag sets the playwright npm version.</td>
 </tr>
 <tr>
@@ -177,7 +177,7 @@ commit SHA of a commit at or after it.</p></aside>
 <tr>
 <td><code>axe_playwright_version</code></td>
 <td>string</td>
-<td><code>4.14.0</code></td>
+<td><code>4.14.1</code></td>
 <td>@axe-core/playwright version, the bridge to Playwright. Its axe-core range must include <code>axe_core_version</code>.</td>
 </tr>
 <tr>
@@ -203,7 +203,7 @@ nothing stops the job as a configuration error, so a moved docs folder cannot qu
 <p>From <code>templates/a11y/template.yml</code>, the job (named by <code>job_name</code>) runs in the <code>test</code> stage by default, is
 <code>interruptible: true</code>, and has a timeout of 30 minutes. In order:</p>
 <ol>
-<li>Reads the Playwright version from the image tag (<code>playwright:v1.65.0-noble</code> gives <code>1.65.0</code>), unless
+<li>Reads the Playwright version from the image tag (<code>playwright:v1.65.1-noble</code> gives <code>1.65.1</code>), unless
 <code>playwright_version</code> is set, so the npm package always matches the browsers in the image.</li>
 <li>Installs <code>playwright</code>, <code>@axe-core/playwright</code> and <code>axe-core</code> at those exact versions with <code>npm install --ignore-scripts</code> into a temporary folder outside the project. Nothing is added to the app's <code>package.json</code>, and no
 install script runs.</li>
@@ -345,7 +345,7 @@ token and no Docker socket.</p></aside>
   <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#what-the-job-checks">What the job checks</a></li><li class="docs-toc__item"><a href="#include-the-component">Include the component</a></li><li class="docs-toc__item"><a href="#inputs">Inputs</a></li><li class="docs-toc__item"><a href="#how-the-job-works">How the job works</a></li><li class="docs-toc__item"><a href="#reports">Reports</a></li><li class="docs-toc__item"><a href="#roll-it-out-on-a-site-with-findings">Roll it out on a site with findings</a></li><li class="docs-toc__item"><a href="#check-a-running-site">Check a running site</a></li><li class="docs-toc__item"><a href="#keep-every-route-on-the-list">Keep every route on the list</a></li><li class="docs-toc__item"><a href="#pages-behind-a-sign-in">Pages behind a sign-in</a></li><li class="docs-toc__item"><a href="#run-it-on-your-desk">Run it on your desk</a></li><li class="docs-toc__item"><a href="#run-it-locally-in-your-repo">Run it locally in your repo</a></li><li class="docs-toc__item"><a href="#verify">Verify</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
-  <span>Documents Preflight <span data-docs-version>0.13.0</span></span>
+  <span>Documents Preflight <span data-docs-version>0.13.1</span></span>
   <span><a rel="noopener" href="https://github.com/waynestate/preflight">Source</a> <a href="component-a11y.md">Markdown</a></span>
 </footer>
 </body>

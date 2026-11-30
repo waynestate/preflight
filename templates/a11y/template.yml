@@ -39,7 +39,7 @@ spec:
       regex: '^[A-Za-z0-9_][A-Za-z0-9_.-]*$'
     image:
       type: string
-      default: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe
+      default: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       description: "Playwright image the job runs in. It carries Node and Chromium; its tag (vX.Y.Z) sets the playwright npm version unless playwright_version is set."
     allow_failure:
       type: boolean
@@ -88,7 +88,7 @@ spec:
       regex: '^[0-9]+\.[0-9]+\.[0-9]+$'
     axe_playwright_version:
       type: string
-      default: "4.14.0"
+      default: "4.14.1"
       description: "@axe-core/playwright version: the bridge between Playwright and axe-core. Its axe-core range must include axe_core_version."
       regex: '^[0-9]+\.[0-9]+\.[0-9]+$'
     tag_pipeline:
@@ -141,7 +141,7 @@ spec:
       mkdir -p "$A11Y_HOME"
 
       # The playwright npm version must match the browsers in the image, so
-      # it is read from the image tag (playwright:v1.65.0-noble gives 1.65.0)
+      # it is read from the image tag (playwright:v1.65.1-noble gives 1.65.1)
       # unless the playwright_version input names it.
       pw="$[[ inputs.playwright_version ]]"
       if [ -z "$pw" ]; then

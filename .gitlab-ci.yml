@@ -150,6 +150,7 @@ contract:
     - sh tests/check-secret-detection.sh
     - sh tests/check-renovate-review.sh
     - sh tests/check-renovate-buildah.sh
+    - sh tests/check-renovate-a11y.sh
     - sh tests/check-sha-pins.sh
     - sh tests/check-release-job.sh
     - sh tests/check-a11y-inline.sh
@@ -398,7 +399,7 @@ must-fail-squire-kit:
 must-fail-a11y:
   extends: .skip-on-tag
   stage: test
-  image: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe
+  image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
   interruptible: true
   timeout: 30 minutes
   cache:

@@ -70,7 +70,7 @@ include:
 |-------|------|---------|--------------|
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `a11y` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe` | Playwright image the job runs in (amd64 and arm64). It carries Node and Chromium; its `vX.Y.Z` tag sets the playwright npm version. |
+| `image` | string | `mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579` | Playwright image the job runs in (amd64 and arm64). It carries Node and Chromium; its `vX.Y.Z` tag sets the playwright npm version. |
 | `allow_failure` | boolean | `false` | Whether the job can fail without failing the pipeline. Set it to `true` while a site fixes its first findings. |
 | `site_dir` | string | `site` | Static folder to serve, relative to the project root. Page globs expand in it. A relative path; GitLab refuses the pipeline at creation if it is not. |
 | `pages` | array | `["**/*.html"]` | Pages to check, relative to the site root: paths (`index.html`, `docs/`) or globs (`docs/**/*.html`). A glob must match at least one file. |
@@ -81,7 +81,7 @@ include:
 | `widths` | array | `[320, 1280]` | Viewport widths in CSS pixels. At 320 or less the job also checks reflow. |
 | `playwright_version` | string | `""` | playwright npm version. Empty reads it from the image tag; set it only for an image whose tag does not carry `vX.Y.Z`. |
 | `axe_core_version` | string | `4.14.1` | axe-core version, the rules engine. The job fails if a different axe-core ran. |
-| `axe_playwright_version` | string | `4.14.0` | @axe-core/playwright version, the bridge to Playwright. Its axe-core range must include `axe_core_version`. |
+| `axe_playwright_version` | string | `4.14.1` | @axe-core/playwright version, the bridge to Playwright. Its axe-core range must include `axe_core_version`. |
 | `tag_pipeline` | string | `full` | What the job does on a tag pipeline. `full` (the default) runs it as on any pipeline; `release-only` skips it on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component. |
 | `tier` | string | `always` | When this job runs. `always` (default): on every pipeline, as before. `full`: only when the pipeline sets `PREFLIGHT_TIER` to `full` (nightly schedules, tags and manual runs in a repo that follows the recommended pipeline shape). Set `full` only when the repo's workflow rules set `PREFLIGHT_TIER`, or the job never runs. |
 
@@ -98,7 +98,7 @@ Set `tier: full` to run this job only on nightly, tag and manual pipelines. It n
 From `templates/a11y/template.yml`, the job (named by `job_name`) runs in the `test` stage by default, is
 `interruptible: true`, and has a timeout of 30 minutes. In order:
 
-1. Reads the Playwright version from the image tag (`playwright:v1.65.0-noble` gives `1.65.0`), unless
+1. Reads the Playwright version from the image tag (`playwright:v1.65.1-noble` gives `1.65.1`), unless
    `playwright_version` is set, so the npm package always matches the browsers in the image.
 2. Installs `playwright`, `@axe-core/playwright` and `axe-core` at those exact versions with `npm install
    --ignore-scripts` into a temporary folder outside the project. Nothing is added to the app's `package.json`, and no

@@ -1,7 +1,7 @@
 {
-  "preflight": "0.13.0",
-  "image": "mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe",
-  "playwright": "1.65.0",
-  "axe_playwright": "4.14.0",
+  "preflight": "0.13.1",
+  "image": "mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579",
+  "playwright": "1.65.1",
+  "axe_playwright": "4.14.1",
   "axe_core": "4.14.1"
 }

@@ -10,6 +10,7 @@
   "labels": ["auto-deps"],
   "timezone": "America/Detroit",
   "schedule": ["before 6am on monday"],
+  "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
       "description": "D-176: one weekly MR for every non-major update outside the needs-review files.",
@@ -56,6 +57,14 @@
     {
       "matchPackageNames": ["playwright", "@playwright/test", "mcr.microsoft.com/playwright"],
       "groupName": "playwright"
+    },
+    {
+      "description": "D-110: the a11y runner pins under tools/a11y/ move with the Preflight a11y tag, so routine updates for playwright, @axe-core/playwright and axe-core there wait on the Dependency Dashboard instead of opening merge requests on their own. Security updates are not held back: the vulnerability alert defaults force dashboard approval off and keep them out of groups. They carry their own group so the weekly non-major merge request never waits on the approval.",
+      "matchFileNames": ["tools/a11y/**"],
+      "matchPackageNames": ["playwright", "@axe-core/playwright", "axe-core"],
+      "groupName": "a11y runner pins",
+      "groupSlug": "a11y-runner-pins",
+      "dependencyDashboardApproval": true
     },
     {
       "matchPackageNames": ["waynestate/*", "@waynestate/*"],
@@ -123,7 +132,7 @@
       "customType": "regex",
       "managerFilePatterns": ["templates/**/template.yml"],
       "matchStrings": [
-        "default:\\s+(?<depName>[a-z0-9][a-z0-9._/-]*):(?<currentValue>[^:@{}\\n]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+        "default:\\s+[\"']?(?<depName>[a-z0-9][a-z0-9._/-]*):(?<currentValue>[^:@{}\\n]+)@(?<currentDigest>sha256:[a-f0-9]{64})[\"']?"
       ],
       "datasourceTemplate": "docker"
     },
