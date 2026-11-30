@@ -15,7 +15,7 @@ are Git tags.
 
 ## 0.13.1 (2026-11-30)
 
-The a11y component's default Playwright image is v1.65.1-noble and its `axe_playwright_version` input defaults to 4.14.1, and the shared Renovate preset checks direct dependencies against osv.dev and opens one security merge request per vulnerable package. Nothing changes for a repo that sets nothing: the image and version are the component's defaults, and the preset only gains security merge requests, which arrive outside the weekly schedule.
+The a11y component's default Playwright image is v1.65.1-noble and its `axe_playwright_version` input defaults to 4.14.1, and the shared Renovate preset checks direct dependencies against osv.dev and opens one security merge request per vulnerable package. A repo that sets nothing gets the new image and version when it moves to this tag. Repos that extend the shared Renovate preset get the preset changes as soon as they are on Preflight's main, whatever tag they pin: security merge requests can then arrive outside the weekly schedule.
 
 - Changed: the `a11y` component's default Playwright image is v1.65.1-noble (pinned by digest) and its `axe_playwright_version` input defaults to 4.14.1 (was 4.14.0); `axe_core_version` stays 4.14.1. The template, the contract inputs, the consumer kit pin, the docs tables and Preflight's own pipeline follow.
 - Fixed: the preset's docker `default:` match now also reads a quoted value, so the image pin in templates/mysql56-migrate/template.yml is tracked by Renovate.
