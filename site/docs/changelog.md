@@ -12,10 +12,15 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 
 ## Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
+## 0.13.1 (2026-11-30) [#](https://preflight.apps.wayne.edu/docs/changelog.html#0-13-1-2026-11-30)
+
+The a11y component's default Playwright image is v1.65.1-noble and its `axe_playwright_version` input defaults to 4.14.1, and the shared Renovate preset checks direct dependencies against osv.dev and opens one security merge request per vulnerable package. A repo that sets nothing gets the new image and version when it moves to this tag. Repos that extend the shared Renovate preset get the preset changes as soon as they are on Preflight's main, whatever tag they pin: security merge requests can then arrive outside the weekly schedule.
+
 - Changed: the `a11y` component's default Playwright image is v1.65.1-noble (pinned by digest) and its `axe_playwright_version` input defaults to 4.14.1 (was 4.14.0); `axe_core_version` stays 4.14.1. The template, the contract inputs, the consumer kit pin, the docs tables and Preflight's own pipeline follow.
 - Fixed: the preset's docker `default:` match now also reads a quoted value, so the image pin in templates/mysql56-migrate/template.yml is tracked by Renovate.
 - Changed: the preset no longer proposes playwright, @axe-core/playwright and axe-core under tools/a11y/ on their own; they move with the Preflight a11y tag. Routine updates for them now wait on the Dependency Dashboard, in their own group so the weekly non-major merge request never waits on the approval. Security updates are not held back. New contract test `tests/check-renovate-a11y` (sh and ps1) keeps the rule in place.
 - Changed: the preset sets `osvVulnerabilityAlerts: true`, so Renovate checks direct dependencies against osv.dev and opens one security merge request per vulnerable package, any day of the week, outside the weekly schedule and the update groups. The switch is experimental in Renovate; removing the line turns the alerts off again, and `tests/check-renovate-a11y` (sh and ps1) fails when it is missing.
+- Fixed: the a11y consumer kit (scripts/a11y-consumer-kit.sh) now forces each runner's line endings by file kind when it rewrites templates/a11y/consumer/: a11y.ps1 comes out CRLF and a11y.sh LF, instead of copying whatever the checkout carried, so the kit no longer reports a11y.ps1 as stale on Windows.
 
 ## 0.13.0 (2026-11-24) [#](https://preflight.apps.wayne.edu/docs/changelog.html#0-13-0-2026-11-24)
 
