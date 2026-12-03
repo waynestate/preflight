@@ -16,7 +16,7 @@ Goal: your app's test suite runs on each supported PHP version. The component ru
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@44e683f6dc1a24913af50959827f1f50da2be23d # 0.10.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
     inputs:
       test_command: vendor/bin/phpunit
 ```
@@ -97,7 +97,7 @@ By default the component already adds the `<job_name>-advisory` job, running you
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@44e683f6dc1a24913af50959827f1f50da2be23d # 0.10.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
     inputs:
       test_command: vendor/bin/phpunit
       php_advisory_version: "8.7-rc"

@@ -32,7 +32,7 @@ on:
 
 jobs:
   ci:
-    uses: waynestate/preflight/.github/workflows/php-package.yml@44e683f6dc1a24913af50959827f1f50da2be23d # 0.10.0
+    uses: waynestate/preflight/.github/workflows/php-package.yml@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
 ```
 
 ## Pin the include to a commit SHA [#](https://preflight.apps.wayne.edu/docs/guides/github-mirrors.html#pin-the-include-to-a-commit-sha)

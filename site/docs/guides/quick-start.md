@@ -14,7 +14,7 @@ This quick start adds the `php-test` component to an app, the same way the front
 2. **Add the include** to the app's `.gitlab-ci.yml`:
    ```yaml
    include:
-     - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@44e683f6dc1a24913af50959827f1f50da2be23d # 0.10.0
+     - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
      inputs:
        test_command: vendor/bin/phpunit
    ```

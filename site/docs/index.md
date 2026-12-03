@@ -18,7 +18,7 @@ Preflight is a set of GitLab CI/CD components that give every WSU app the same c
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@44e683f6dc1a24913af50959827f1f50da2be23d # 0.10.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
     inputs:
       test_command: vendor/bin/phpunit
 ```
@@ -29,6 +29,6 @@ include:
 - [Install](https://preflight.apps.wayne.edu/docs/install.html): the requirements, the include snippet, and how to verify the pipeline picked the component up.
 - [Reference](https://preflight.apps.wayne.edu/docs/reference/components.html): every component, with its include example, inputs and defaults.
 
-Preflight 0.10.0; GitLab components are GA on the Free tier since GitLab 17.0; MIT licensed.
+Preflight 0.13.1; GitLab components are GA on the Free tier since GitLab 17.0; MIT licensed.
 
 Agents: fetch [https://preflight.apps.wayne.edu/llms.txt](https://preflight.apps.wayne.edu/llms.txt) for a machine-readable index of this manual.

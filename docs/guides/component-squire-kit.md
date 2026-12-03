@@ -41,7 +41,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a full commit SHA with 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@44e683f6dc1a24913af50959827f1f50da2be23d # 0.10.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
     inputs:
       working_dir: deploy
 ```
@@ -95,7 +95,7 @@ To include the component before the kit is clean, let the job fail without faili
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@44e683f6dc1a24913af50959827f1f50da2be23d # 0.10.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
     inputs:
       working_dir: deploy
       allow_failure: true # until 2026-12-01: kit cleanup

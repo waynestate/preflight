@@ -16,7 +16,7 @@ Goal: your app's pipeline runs PROCTOR and publishes the result as a GitLab Code
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@44e683f6dc1a24913af50959827f1f50da2be23d # 0.10.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
     inputs:
       proctor_command: vendor/bin/proctor check --format=codequality
 ```
