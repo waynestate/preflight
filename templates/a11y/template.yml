@@ -141,7 +141,7 @@ spec:
       mkdir -p "$A11Y_HOME"
 
       # The playwright npm version must match the browsers in the image, so
-      # it is read from the image tag (playwright:v1.65.1-noble gives 1.65.1)
+      # it is read from the image tag (playwright:v1.65.2-noble gives 1.65.2)
       # unless the playwright_version input names it.
       pw="$[[ inputs.playwright_version ]]"
       if [ -z "$pw" ]; then

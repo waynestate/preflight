@@ -265,7 +265,7 @@ Opens the pages in Chromium and fails on any axe-core violation, with the reflow
 **6 inputs**
 
 - **stage**: `test`
-- **image**: `playwright:v1.65.1-noble@sha256:…`
+- **image**: `playwright:v1.65.2-noble@sha256:…`
 - **site_dir**: `site`
 - **pages**: `["**/*.html"]`
 - **base_url**: `""`
