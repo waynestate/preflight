@@ -23,8 +23,10 @@ include:
     inputs:
       working_dir: tests/fixture-app
       tag_pipeline: release-only
-  # The default advisory job now runs the fixture on PHP 8.6, in a job that
-  # may fail, and proves the input in a real pipeline (BEST_PRACTICES 6.4).
+  # The php-test component at this commit, on the fixture app with its
+  # default matrix: one required job per PHP version, 8.3 to 8.6, so a
+  # failing 8.6 job fails the pipeline. No advisory job runs by default; a
+  # consumer sets php_advisory_version to add one (BEST_PRACTICES 6.4).
   - component: $CI_SERVER_FQDN/$CI_PROJECT_PATH/php-test@$CI_COMMIT_SHA
     inputs:
       working_dir: tests/fixture-app
@@ -183,7 +185,7 @@ contract:
 must-fail-php-test:
   extends: .skip-on-tag
   stage: test
-  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/php:8.5-cli-trixie@sha256:e33c9c494e41d56e18c4e9609b98dbdeac68682916cd7d2917582492a6e15618
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13
   script:
     - sh tests/check-php-test-fails.sh
 
@@ -469,7 +471,7 @@ must-fail-portability:
 # add ungated load to the small shared amd64 host.
 must-fail-mysql56-migrate:
   stage: test
-  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/php:8.5-cli-trixie@sha256:e33c9c494e41d56e18c4e9609b98dbdeac68682916cd7d2917582492a6e15618
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13
   services:
     - name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/mysql:5.6.51@sha256:20575ecebe6216036d25dab5903808211f1e9ba63dc7825ac20cb975e34cfcae
       alias: mysql

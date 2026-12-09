@@ -23,11 +23,11 @@ spec:
     php_versions:
       description: PHP versions to test against, one job per entry (for example "8.3"). Each job runs the newest patch release of that version.
       type: array
-      default: ["8.3", "8.4", "8.5"]
+      default: ["8.3", "8.4", "8.5", "8.6"]
     php_advisory_version:
-      description: "One more PHP version tested in a separate job that may fail. Default 8.6 (the newest line, not yet required); set it to \"\" for no advisory job. A release candidate still works (for example 8.7-rc)."
+      description: "One more PHP version tested in a separate job that may fail; empty by default, so there is no advisory job unless a consumer sets it. Set it to the newest line you want to track before it is required; a release candidate still works (for example 8.7-rc)."
       type: string
-      default: "8.6"
+      default: ""
       regex: '^$|^[0-9]+\.[0-9]+([.-][0-9A-Za-z]+)*$'
     composer_version:
       description: Composer version to install, 2.9.6 or later.
@@ -88,7 +88,8 @@ spec:
     # variable expansion cannot corrupt it.
     - apt-get update && apt-get install -y --no-install-recommends unzip git
     # The official 8.6 image is ZTS and ships without mbstring, which PHPUnit
-    # needs; install it only when missing (a no-op on 8.3 to 8.5).
+    # needs; install it only when missing (a no-op on 8.3 to 8.5; on 8.6, now
+    # in the required matrix, it always installs).
     - php -m | grep -qi '^mbstring$' || { apt-get install -y --no-install-recommends libonig-dev && docker-php-ext-install mbstring; }
     - php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
     - php -r "if (hash_file('sha384', 'composer-setup.php') !== trim(file_get_contents('https://composer.github.io/installer.sig'))) { unlink('composer-setup.php'); exit(1); }"

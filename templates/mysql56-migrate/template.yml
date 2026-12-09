@@ -27,7 +27,7 @@ spec:
       regex: '^[A-Za-z0-9_][A-Za-z0-9_.-]*$'
     image:
       type: string
-      default: "php:8.5-cli-trixie@sha256:e33c9c494e41d56e18c4e9609b98dbdeac68682916cd7d2917582492a6e15618"
+      default: "php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13"
       description: "Container image for the job. It needs PHP 8.3 or later; the job installs any missing php_extensions itself."
     image_prefix:
       type: string
@@ -125,6 +125,9 @@ spec:
         if ! command -v composer >/dev/null; then
           if command -v apt-get >/dev/null; then
             apt-get update -qq && apt-get install -y -qq --no-install-recommends git unzip >/dev/null
+            # The official 8.6 image is ZTS and ships without mbstring; install
+            # it only when missing (a no-op on 8.3 to 8.5 images).
+            php -m | grep -qi '^mbstring$' || { apt-get install -y --no-install-recommends libonig-dev && docker-php-ext-install mbstring; }
           fi
           php -r 'copy("https://getcomposer.org/download/2.11.1/composer.phar", "/usr/local/bin/composer");'
           echo "6f1b891e1d4927d62740276c540fb490e47689e19e102c49e8da849794882f8c  /usr/local/bin/composer" | sha256sum -c -

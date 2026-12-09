@@ -5,7 +5,7 @@
       "inputs": [
         { "name": "stage", "type": "string", "default": "test" },
         { "name": "job_name", "type": "string", "default": "proctor", "regex": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$" },
-        { "name": "image", "type": "string", "default": "php:8.5-cli-trixie@sha256:e33c9c494e41d56e18c4e9609b98dbdeac68682916cd7d2917582492a6e15618" },
+        { "name": "image", "type": "string", "default": "php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13" },
         { "name": "image_prefix", "type": "string", "default": "${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}", "regex": "^[^/\\s](\\S*[^/\\s])?$" },
         { "name": "composer_version", "type": "string", "default": "2.11.1", "regex": "^2\\.(9\\.([6-9]|[1-9][0-9]+)|[1-9][0-9]+\\.[0-9]+)$" },
         { "name": "allow_failure", "type": "boolean", "default": false },
@@ -23,8 +23,8 @@
         { "name": "job_name", "type": "string", "default": "php-test", "regex": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$" },
         { "name": "image", "type": "string", "default": "php:${PHP_VERSION}-cli-trixie" },
         { "name": "image_prefix", "type": "string", "default": "${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}", "regex": "^[^/\\s](\\S*[^/\\s])?$" },
-        { "name": "php_versions", "type": "array", "default": ["8.3", "8.4", "8.5"] },
-        { "name": "php_advisory_version", "type": "string", "default": "8.6", "regex": "^$|^[0-9]+\\.[0-9]+([.-][0-9A-Za-z]+)*$" },
+        { "name": "php_versions", "type": "array", "default": ["8.3", "8.4", "8.5", "8.6"] },
+        { "name": "php_advisory_version", "type": "string", "default": "", "regex": "^$|^[0-9]+\\.[0-9]+([.-][0-9A-Za-z]+)*$" },
         { "name": "composer_version", "type": "string", "default": "2.11.1", "regex": "^2\\.(9\\.([6-9]|[1-9][0-9]+)|[1-9][0-9]+\\.[0-9]+)$" },
         { "name": "test_command", "type": "string", "default": "vendor/bin/phpunit" },
         { "name": "working_dir", "type": "string", "default": ".", "regex": "^(\\.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$" },
@@ -238,7 +238,7 @@
       "inputs": [
         { "name": "stage", "type": "string", "default": "test" },
         { "name": "job_name", "type": "string", "default": "mysql56-migrate", "regex": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$" },
-        { "name": "image", "type": "string", "default": "php:8.5-cli-trixie@sha256:e33c9c494e41d56e18c4e9609b98dbdeac68682916cd7d2917582492a6e15618" },
+        { "name": "image", "type": "string", "default": "php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13" },
         { "name": "image_prefix", "type": "string", "default": "${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}", "regex": "^[^/\\s](\\S*[^/\\s])?$" },
         { "name": "service_image", "type": "string", "default": "mysql:5.6.51@sha256:20575ecebe6216036d25dab5903808211f1e9ba63dc7825ac20cb975e34cfcae" },
         { "name": "db_name", "type": "string", "default": "app" },
