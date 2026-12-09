@@ -38,10 +38,10 @@ Opt in by setting `tag_pipeline: release-only` on the test components you want s
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
     inputs:
       tag_pipeline: release-only
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
 ```
 
 ## Inputs [#](https://preflight.apps.wayne.edu/docs/guides/component-release-gate.html#inputs)

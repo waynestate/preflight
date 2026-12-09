@@ -34,7 +34,7 @@ Add the include to the runner project's `.gitlab-ci.yml`, pinned to a full commi
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
     inputs:
       git_author: "Preflight Bot <preflight-bot@example.com>"
 ```

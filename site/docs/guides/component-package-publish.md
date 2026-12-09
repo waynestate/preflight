@@ -41,7 +41,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a full commit SHA with 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
     inputs:
       group_id: "<your group id>"
 ```
