@@ -13,7 +13,7 @@
 #
 # It runs inside the template's image (php:8.3-cli-trixie, the template's
 # default for PHP 8.3, the stack's floor), where it performs the template's
-# own steps from templates/php-test/template.yml: apt-get unzip and git,
+# own steps from templates/php-test/template.yml: apt-get unzip and git (and mbstring, which the 8.6 image lacks),
 # Composer 2.11.1 from getcomposer.org with its SHA-384 verified, then for
 # each fixture a copy in a temp dir, composer install
 # --no-interaction --no-progress, vendor/bin/phpunit. One result line per
@@ -56,6 +56,7 @@ bootstrap_dir=$(mktemp -d)
 trap 'rm -rf "$bootstrap_dir"' EXIT
 cd "$bootstrap_dir"
 apt-get update && apt-get install -y --no-install-recommends unzip git
+php -m | grep -qi '^mbstring$' || { apt-get install -y --no-install-recommends libonig-dev && docker-php-ext-install mbstring; }
 php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
 php -r "if (hash_file('sha384', 'composer-setup.php') !== trim(file_get_contents('https://composer.github.io/installer.sig'))) { unlink('composer-setup.php'); exit(1); }"
 php composer-setup.php --quiet --install-dir=/usr/local/bin --filename=composer --version=2.11.1
