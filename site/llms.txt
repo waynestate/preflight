@@ -27,6 +27,7 @@ Every page below is Markdown. The HTML pages send the same Markdown to a client 
 - [The composer-ci component | Preflight docs](https://preflight.apps.wayne.edu/docs/guides/component-composer-ci.md): Runs `composer install` and then `composer ci`, and fails the job when either fails.
 - [The eslint component | Preflight docs](https://preflight.apps.wayne.edu/docs/guides/component-eslint.md): Runs the app's own ESLint and Prettier and fails the pipeline on lint or format errors.
 - [The mysql56-migrate component | Preflight docs](https://preflight.apps.wayne.edu/docs/guides/component-mysql56-migrate.md): Runs the app's migrations against MySQL 5.6.51, the version of the shared server on Citadel.
+- [The nodev-smoke component | Preflight docs](https://preflight.apps.wayne.edu/docs/guides/component-nodev-smoke.md): Runs a package's bin commands after `composer install --no-dev` and fails on PHP fatals.
 - [The npm-audit component | Preflight docs](https://preflight.apps.wayne.edu/docs/guides/component-npm-audit.md): Runs `npm audit` on the app's lock file and fails on advisories at or above a severity.
 - [The package-publish component | Preflight docs](https://preflight.apps.wayne.edu/docs/guides/component-package-publish.md): Publishes a semantic version tag to the GitLab group's built-in Composer registry.
 - [The php-test component | Preflight docs](https://preflight.apps.wayne.edu/docs/guides/component-php-test.md): Runs the test command on each supported PHP version through `parallel:matrix`.

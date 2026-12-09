@@ -33,6 +33,7 @@ downloads, and from where. Air traffic control wants a flight plan before it ope
 | `php-test` | The same as `proctor`, once per PHP version | `deb.debian.org`, `getcomposer.org`, `composer.github.io`, `repo.packagist.org`, `api.github.com`, `codeload.github.com`, `github.com` |
 | `composer-audit` | Package metadata and the advisory list; it installs nothing | `repo.packagist.org`, `packagist.org` |
 | `composer-ci` | The app's dependencies, installed from the lock file | `repo.packagist.org`, `packagist.org`, `api.github.com`, `codeload.github.com`, `github.com` |
+| `nodev-smoke` | The app's dependencies, installed from the lock file with `--no-dev` | `repo.packagist.org`, `packagist.org`, `api.github.com`, `codeload.github.com`, `github.com` |
 | `npm-audit` | npm's bulk advisory lookup; it installs nothing | `registry.npmjs.org` |
 | `sbom` | The app's dependencies and the CycloneDX Composer plugin | `repo.packagist.org`, `api.github.com`, `codeload.github.com`, `github.com` |
 | `pint` | The app's dependencies (Pint is one of them) | `repo.packagist.org`, `api.github.com`, `codeload.github.com`, `github.com` |

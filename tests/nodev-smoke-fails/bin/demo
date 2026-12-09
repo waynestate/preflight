@@ -1,0 +1,14 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// The whole point of this fixture: NullLogger comes from psr/log, which
+// composer.json puts in require-dev. A --no-dev install never has the
+// class, so this file must fatal when the smoke runs it.
+
+require __DIR__ . '/../vendor/autoload.php';
+
+$logger = new Psr\Log\NullLogger();
+$logger->info('nodev-smoke fixture: demo ran');
+echo 'demo ok', PHP_EOL;

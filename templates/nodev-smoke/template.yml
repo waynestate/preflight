@@ -1,0 +1,110 @@
+spec:
+  component: [name, version, sha, reference]
+  inputs:
+    stage:
+      description: Pipeline stage for the nodev-smoke job.
+      type: string
+      default: test
+    job_name:
+      type: string
+      default: nodev-smoke
+      description: "Name of the job. Set it when you include this component more than once."
+      regex: '^[A-Za-z0-9_][A-Za-z0-9_.-]*$'
+    image:
+      description: Docker image for the nodev-smoke job.
+      type: string
+      default: composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0
+    image_prefix:
+      description: "Registry path put in front of the image input. The default is this group's GitLab Dependency Proxy, so Docker Hub images are pulled once and then served from GitLab's cache. On a GitLab or group without the proxy, set it to docker.io."
+      type: string
+      default: "${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}"
+      # No trailing slash: the job joins the two as image_prefix/image.
+      regex: '^[^/\s](\S*[^/\s])?$'
+    working_dir:
+      description: Directory that holds composer.json, relative to the project root.
+      type: string
+      default: "."
+      regex: '^(\.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$'
+    commands:
+      description: "Space-separated list of bin paths to run after the install, each with php in front. Empty (the default): every entry of composer.json bin."
+      type: string
+      default: ""
+    args:
+      description: Arguments passed to each command, after the bin path.
+      type: string
+      default: "--help"
+    tag_pipeline:
+      description: "What this job does on a tag pipeline. full (default): it runs, as on any pipeline. release-only: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch."
+      type: string
+      default: full
+      regex: '^(full|release-only)$'
+---
+"$[[ inputs.job_name ]]":
+  stage: $[[ inputs.stage ]]
+  rules:
+    - if: '$CI_COMMIT_TAG && "$[[ inputs.tag_pipeline ]]" == "release-only"'
+      when: never
+    - when: on_success
+  # The smoke runs in a copy of the project, so the main checkout keeps its
+  # dev install untouched. The copy gets composer install --no-dev, exactly
+  # what a consumer of the package gets, and each bin command then runs with
+  # php. A PHP fatal (exit 255, "PHP Fatal error" or "Uncaught Error:
+  # Class") fails the job: a class that exists only in require-dev means the
+  # package is broken for its users. A command that merely rejects its
+  # arguments is reported, not failing. No allow_failure input: a fatal must
+  # fail the pipeline.
+  image: $[[ inputs.image_prefix ]]/$[[ inputs.image ]]
+  interruptible: true
+  timeout: 30 minutes
+  # The install downloads packages, and the app's own composer jobs keep a
+  # cache. The key is fixed and is composer, with the path Sourdough's
+  # generated pipelines use, so this job reads the app's cache. It only
+  # pulls: a smoke running next to the install job never overwrites the
+  # packages that job just downloaded.
+  cache:
+    key: composer
+    paths:
+      - .cache/composer/
+    policy: pull
+    when: always  # keep the cache when a job fails; with policy: pull nothing is uploaded
+  variables:
+    COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.cache/composer"
+  script:
+    - echo "Preflight component $[[ component.name ]] $[[ component.version ]] (ref $[[ component.reference ]], sha $[[ component.sha ]])"
+    - cd "$[[ inputs.working_dir ]]"
+    - |
+      set -eu
+      workdir=$(mktemp -d)
+      trap 'rm -rf "${workdir:?}"' EXIT
+      cp -a . "${workdir:?}/"
+      cd "${workdir:?}"
+      echo "nodev-smoke: composer install --no-dev in a copy of the project."
+      composer install --no-dev --no-interaction --no-progress --prefer-dist
+      commands="$[[ inputs.commands ]]"
+      if [ -z "$commands" ]; then
+        commands=$(php -r '$j = json_decode((string) file_get_contents("composer.json"), true); $bin = $j["bin"] ?? null; if (is_string($bin)) { echo $bin; } else { foreach ((array) $bin as $b) { echo $b . "\n"; } }')
+      fi
+      if [ -z "$commands" ]; then
+        echo "nodev-smoke: no bin entries in composer.json and no commands input, nothing to smoke."
+        exit 0
+      fi
+      failed=0
+      for bin in $commands; do
+        log=$(mktemp)
+        if php "$bin" $[[ inputs.args ]] >"$log" 2>&1; then status=0; else status=$?; fi
+        fatal_line=$(grep -m 1 -E 'PHP Fatal error|Uncaught Error: Class' "$log" || true)
+        if [ "$status" -eq 255 ] || [ -n "$fatal_line" ]; then
+          if [ -z "$fatal_line" ]; then
+            fatal_line=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1)
+            [ -n "$fatal_line" ] || fatal_line="exit code 255"
+          fi
+          echo "nodev-smoke: $bin FATAL after composer install --no-dev: a class it needs is only in require-dev? $fatal_line"
+          failed=1
+        elif [ "$status" -ne 0 ]; then
+          echo "nodev-smoke: $bin exited $status (not a fatal; reported, not failing)"
+        else
+          echo "nodev-smoke: $bin ok"
+        fi
+        rm -f "$log"
+      done
+      exit "$failed"

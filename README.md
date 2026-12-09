@@ -47,7 +47,7 @@ the same GitLab instance that hosts this project.
 ## Components
 
 <div align="center">
-  <img src="docs/readme/checklist.svg" width="100%" alt="Preflight's before-takeoff checklist card. 1 PROCTOR, checked; 2 PHP tests, 8.3, 8.4 and 8.5 pass; 3 Composer audit, no advisories; 4 SBOM, validated; 5 Pint, clean; 6 PHPStan, no errors; 7 ESLint and Prettier, clean; 8 a11y with axe-core, no violations; 9 clearance, cleared for takeoff. Beside it the annunciator panel lights a green lamp per check, the contract lamp and the clearance, with freshness marked coming soon, and lists all seventeen components in two columns, every one in the 0.13.2 tag.">
+  <img src="docs/readme/checklist.svg" width="100%" alt="Preflight's before-takeoff checklist card. 1 PROCTOR, checked; 2 PHP tests, 8.3, 8.4 and 8.5 pass; 3 Composer audit, no advisories; 4 SBOM, validated; 5 Pint, clean; 6 PHPStan, no errors; 7 ESLint and Prettier, clean; 8 a11y with axe-core, no violations; 9 clearance, cleared for takeoff. Beside it the annunciator panel lights a green lamp per check, the contract lamp and the clearance, with freshness marked coming soon, and lists all eighteen components in two columns, every one in the 0.13.2 tag.">
 </div>
 
 <div align="center"><sub>The checklist, item by item, with each item's job and timeout read from <code>templates/</code>.</sub></div>
@@ -237,6 +237,39 @@ project's own `composer ci`. That command's exit code decides the job, and there
 is no `allow_failure` input: a failing `composer ci` must fail the pipeline. The
 job is `interruptible: true` with a timeout of 30 minutes, and it caches Composer
 downloads in `.composer-cache/` under the fixed key `preflight-composer-ci`.
+
+### nodev-smoke
+
+Runs a package's bin commands after `composer install --no-dev` and fails the pipeline on a PHP fatal: the fault that
+shipped broken in ADVISOR 0.4.1 and 1.0.0, where `symfony/event-dispatcher` only arrived through `require-dev`, so
+every dev-installing pipeline was green while consumers got a fatal error.
+
+```yaml
+include:
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/nodev-smoke@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+    inputs:
+      working_dir: .
+```
+
+| Input | Type | Default | What it does |
+|-------|------|---------|--------------|
+| `stage` | string | `test` | Pipeline stage for the job. |
+| `job_name` | string | `nodev-smoke` | Name of the job. Set it when you include this component more than once. |
+| `image` | string | `composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0` | Docker image for the job. |
+| `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
+| `working_dir` | string | `.` | Directory that holds composer.json, relative to the project root. |
+| `commands` | string | `""` | Space-separated list of bin paths to run after the install, each with php in front. Empty (the default): every entry of composer.json `bin`. |
+| `args` | string | `--help` | Arguments passed to each command, after the bin path. |
+| `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
+
+The job copies the project to a temp dir (so the main checkout keeps its dev install untouched), runs
+`composer install --no-dev --no-interaction --no-progress --prefer-dist` there, scripts included, then runs each
+command with `php`. A command that exits 255 or prints `PHP Fatal error` or `Uncaught Error: Class` fails the job
+with `nodev-smoke: <bin> FATAL after composer install --no-dev: a class it needs is only in require-dev? <first
+fatal line>`; a clean run prints `nodev-smoke: <bin> ok`, and a non-fatal non-zero exit is reported, not failing.
+There is no `allow_failure` input: a fatal without dev dependencies must fail the pipeline. The job is
+`interruptible: true` with a timeout of 30 minutes, and it reads the app's Composer cache under the fixed key
+`composer`, pull-only.
 
 ### npm-audit
 
@@ -1170,7 +1203,7 @@ pwsh -File tests/check-npm-audit-fails.ps1
   <a href="https://github.com/waynestate/weld" title="WELD"><img src="docs/readme/cast/weld.png" width="48" alt="WELD"></a>
 </div>
 
-<div align="center"><sub>Seventeen on the manifest, every one checked in. The README art is cut from the front page by
+<div align="center"><sub>Eighteen on the manifest, every one checked in. The README art is cut from the front page by
 <a href="scripts/readme-art/README.md"><code>scripts/readme-art</code></a>; no runways were painted in its making.</sub></div>
 
 Found a security problem? See [SECURITY.md](SECURITY.md); please do not open a public issue.

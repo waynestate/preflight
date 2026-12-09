@@ -1,0 +1,11 @@
+{
+    "name": "waynestate/preflight-nodev-smoke-clean",
+    "description": "Clean twin of tests/nodev-smoke-fails: psr/log is in require, so a --no-dev install has the class bin/demo needs.",
+    "bin": [
+        "bin/demo"
+    ],
+    "require": {
+        "php": "^8.3",
+        "psr/log": "^3.0"
+    }
+}

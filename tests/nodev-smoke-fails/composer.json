@@ -1,0 +1,13 @@
+{
+    "name": "waynestate/preflight-nodev-smoke-fails",
+    "description": "Must-fail fixture for the nodev-smoke component: bin/demo uses a class from psr/log, which sits in require-dev.",
+    "bin": [
+        "bin/demo"
+    ],
+    "require": {
+        "php": "^8.3"
+    },
+    "require-dev": {
+        "psr/log": "^3.0"
+    }
+}

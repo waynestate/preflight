@@ -98,6 +98,13 @@ include:
     inputs:
       working_dir: tests/ci-fixtures/pass
       tag_pipeline: release-only
+  # The nodev-smoke component at this commit, on the clean fixture: it must
+  # pass. must-fail-nodev-smoke below proves a bin command whose class only
+  # arrives through require-dev still fails.
+  - component: $CI_SERVER_FQDN/$CI_PROJECT_PATH/nodev-smoke@$CI_COMMIT_SHA
+    inputs:
+      working_dir: tests/nodev-smoke-fixtures/clean
+      tag_pipeline: release-only
   # Fails the tag pipeline unless main passed that commit.
   - component: $CI_SERVER_FQDN/$CI_PROJECT_PATH/release-gate@$CI_COMMIT_SHA
   - template: Jobs/Secret-Detection.gitlab-ci.yml
@@ -165,6 +172,7 @@ contract:
     - sh tests/check-image-inputs-fails.sh
     - sh tests/check-cache-fails.sh
     - sh tests/check-php-matrix-fails.sh
+    - sh tests/check-nodev-smoke-fails.sh
     - sh tests/check-must-fail-jobs.sh
     - sh tests/check-component-count.sh
 
@@ -268,6 +276,24 @@ must-fail-composer-audit:
   image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0
   script:
     - sh tests/check-composer-audit-fails.sh
+
+# The must-fail fixtures for the nodev-smoke component: the check proves
+# the template keeps the job honest (no allow_failure, no --no-scripts on
+# the install, the install line exact, the ok and FATAL lines present, the
+# exit-255 rule kept), then runs the template's own script lines on two
+# tiny packages that pin psr/log 3.0.2: in tests/nodev-smoke-fails it sits
+# in require-dev, so the --no-dev install never has the class bin/demo
+# uses and the command fatals; in tests/nodev-smoke-fixtures/clean it sits
+# in require, so the same install has it and the command runs. The install
+# downloads the locked packages, so this job needs outbound HTTPS, like the
+# component; the check keeps its own temp Composer cache and the checkout
+# stays read-only. Runs in the template's own image, pinned by digest.
+must-fail-nodev-smoke:
+  extends: .skip-on-tag
+  stage: test
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0
+  script:
+    - sh tests/check-nodev-smoke-fails.sh
 
 # The must-fail fixture for PROCTOR's lock-committed check: the check proves
 # row 4.5 with the real PROCTOR (installed from the fixture app's own lock)

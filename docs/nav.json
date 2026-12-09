@@ -39,6 +39,10 @@
           "path": "guides/component-composer-ci"
         },
         {
+          "title": "The nodev-smoke component",
+          "path": "guides/component-nodev-smoke"
+        },
+        {
           "title": "The npm-audit component",
           "path": "guides/component-npm-audit"
         },

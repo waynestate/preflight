@@ -1,0 +1,13 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// The clean twin of tests/nodev-smoke-fails/bin/demo: here psr/log sits in
+// require, so a --no-dev install has NullLogger and this file runs.
+
+require __DIR__ . '/../vendor/autoload.php';
+
+$logger = new Psr\Log\NullLogger();
+$logger->info('nodev-smoke fixture: demo ran');
+echo 'demo ok', PHP_EOL;

@@ -10,7 +10,7 @@ Every GitLab CI component Preflight ships, with its include example, its inputs 
 > [!NOTE]
 > Components are GA on the Free tier since GitLab 17.0. They work only within the same GitLab instance that hosts this project.
 
-![Preflight's before-takeoff checklist card. 1 PROCTOR, checked; 2 PHP tests, 8.3, 8.4 and 8.5 pass; 3 Composer audit, no advisories; 4 SBOM, validated; 5 Pint, clean; 6 PHPStan, no errors; 7 ESLint and Prettier, clean; 8 a11y with axe-core, no violations; 9 clearance, cleared for takeoff. Beside it the annunciator panel lights a green lamp per check, the contract lamp and the clearance, with freshness marked coming soon, and lists all seventeen components in two columns, every one in the 0.13.2 tag.](../readme/checklist.svg)
+![Preflight's before-takeoff checklist card. 1 PROCTOR, checked; 2 PHP tests, 8.3, 8.4 and 8.5 pass; 3 Composer audit, no advisories; 4 SBOM, validated; 5 Pint, clean; 6 PHPStan, no errors; 7 ESLint and Prettier, clean; 8 a11y with axe-core, no violations; 9 clearance, cleared for takeoff. Beside it the annunciator panel lights a green lamp per check, the contract lamp and the clearance, with freshness marked coming soon, and lists all eighteen components in two columns, every one in the 0.13.2 tag.](../readme/checklist.svg)
 
 The checklist, item by item, with each item's job and timeout read from `templates/`:
 
@@ -30,7 +30,7 @@ The card runs the seven above and `a11y`:
 |---|------|-----|---------|
 | 8 | Accessibility, WCAG 2.1 AA by default | `a11y` | 30 minutes |
 
-The panel below the lamps lists all seventeen components, two columns of names. The seven with no card row, because they guard something other than the code on every push (a deploy kit, the image, a release, a schedule), are:
+The panel below the lamps lists all eighteen components, two columns of names. The eight with no card row, because they guard something other than the code on every push (a deploy kit, the image, a release, a schedule), are:
 
 | Component | What it proves | Job | Timeout | Since |
 |-----------|----------------|-----|---------|-------|
@@ -40,6 +40,7 @@ The panel below the lamps lists all seventeen components, two columns of names. 
 | `npm-audit` | No npm advisory at or above `audit_level` (high by default) in runtime dependencies | `npm-audit` | 10 minutes | 0.5.0 |
 | `mysql56-migrate` | Migrations run on MySQL 5.6.51, Citadel's shared server | `mysql56-migrate` | 30 minutes | 0.6.0 |
 | `package-publish` | A tag publishes the package to the instance's registry | `package-publish` | 30 minutes | 0.1.1 |
+| `nodev-smoke` | The package's bin commands run after `composer install --no-dev`: a PHP fatal (exit 255, `PHP Fatal error` or `Uncaught Error: Class`) fails the job | `nodev-smoke` | 30 minutes | Unreleased |
 | `renovate` | Scheduled dependency bumps, reviewed before they merge | `renovate` | 1 hour | 0.1.1 |
 
 Every job the templates define is `interruptible: true`. Every component takes a `job_name` input whose default is the job's usual name; set it when one project includes the same component more than once.
@@ -180,6 +181,30 @@ include:
 | `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
 
 From `templates/composer-ci/template.yml`: the Composer image (`composer:2.11.1`, pinned by digest) already ships Composer, so there is no install step for the tool. The job changes into `working_dir`, runs `composer install --no-interaction --no-progress --prefer-dist`, and then `composer ci`, the project's own ci script, whose exit code decides the job. There is no `allow_failure` input: a failing `composer ci` must fail the pipeline. The Composer cache uses the fixed key `preflight-composer-ci` and the path `.composer-cache/`, saved with `when: always`. The job is `interruptible: true` with a timeout of 30 minutes.
+
+## nodev-smoke
+
+Runs a package's bin commands after `composer install --no-dev` and fails the pipeline on a PHP fatal: the fault that shipped broken in ADVISOR 0.4.1 and 1.0.0, where `symfony/event-dispatcher` only arrived through `require-dev`, so every dev-installing pipeline was green while consumers got a fatal error.
+
+```yaml
+include:
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/nodev-smoke@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+    inputs:
+      working_dir: .
+```
+
+| Input | Type | Default | What it does |
+|-------|------|---------|--------------|
+| `stage` | string | `test` | Pipeline stage for the job. |
+| `job_name` | string | `nodev-smoke` | Name of the job. Set it when you include this component more than once. |
+| `image` | string | `composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0` | Docker image for the job. |
+| `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
+| `working_dir` | string | `.` | Directory that holds composer.json, relative to the project root. |
+| `commands` | string | `""` | Space-separated list of bin paths to run after the install, each with php in front. Empty (the default): every entry of composer.json `bin`. |
+| `args` | string | `--help` | Arguments passed to each command, after the bin path. |
+| `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
+
+From `templates/nodev-smoke/template.yml`: the Composer image (`composer:2.11.1`, pinned by digest) already ships Composer and PHP, so there is no install step for the tools. The job copies the project to a temp dir (so the main checkout keeps its dev install untouched), runs `composer install --no-dev --no-interaction --no-progress --prefer-dist` there, scripts included, then runs each command with `php`: every entry of composer.json `bin`, or the `commands` input when it names the paths explicitly. A command that exits 255 or prints `PHP Fatal error` or `Uncaught Error: Class` fails the job with `nodev-smoke: <bin> FATAL after composer install --no-dev: a class it needs is only in require-dev? <first fatal line>`; a clean run prints `nodev-smoke: <bin> ok`, and a non-fatal non-zero exit is reported, not failing. A package with no `bin` and no `commands` input prints one line and passes. There is no `allow_failure` input: a fatal without dev dependencies must fail the pipeline. The cache is the app's own (key `composer`, path `.cache/composer/`, `policy: pull`). The job is `interruptible: true` with a timeout of 30 minutes.
 
 ## npm-audit
 
