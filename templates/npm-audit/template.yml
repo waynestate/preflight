@@ -2,7 +2,9 @@
 # advisories at or above audit_level.
 #
 # The front-end half of composer-audit. It reads the lock only (nothing is
-# installed), so the app's install scripts never run here.
+# installed), so the app's install scripts never run here. With lock_sync
+# (the default) it first proves package.json and the lock agree, so a
+# Renovate MR that changed one but not the other cannot merge green.
 ---
 spec:
   component: [name, version, sha, reference]
@@ -41,6 +43,10 @@ spec:
       type: boolean
       default: true
       description: "Whether the failing audit leaves dev dependencies out. A second, full report always lists them and never fails."
+    lock_sync:
+      type: boolean
+      default: true
+      description: "Whether the job checks that package.json and the lock file agree before auditing. A drifted lock (a Renovate MR that changed package.json but not the lock) fails the job with a line that says to run npm install and commit the lock; set it to false to audit a lock you know is drifting."
     tag_pipeline:
       description: "What this job does on a tag pipeline. full (default): it runs, as on any pipeline. release-only: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch."
       type: string
@@ -86,6 +92,25 @@ spec:
       if [ ! -f package-lock.json ] && [ ! -f npm-shrinkwrap.json ]; then
         echo "npm-audit: no lock file (package-lock.json or npm-shrinkwrap.json) in $[[ inputs.working_dir ]], nothing to audit."
         exit 0
+      fi
+      # The sync check runs npm ci with --dry-run: it builds the install tree
+      # from the lock and fails when package.json names a dependency the lock
+      # does not have ("npm ci can only install packages when your
+      # package.json and package-lock.json are in sync"). It installs nothing
+      # and runs no scripts, and an in-sync lock needs no registry access.
+      if [ "$[[ inputs.lock_sync ]]" = "true" ]; then
+        echo "npm-audit: checking that package.json and the lock file agree before auditing."
+        log=$(mktemp)
+        if npm ci --dry-run --ignore-scripts --no-audit --no-fund >"$log" 2>&1; then status=0; else status=$?; fi
+        if [ "$status" -ne 0 ]; then
+          echo "npm-audit: package.json and package-lock.json disagree in $[[ inputs.working_dir ]]: run npm install and commit the lock"
+          cat "$log"
+          rm -f "$log"
+          exit "$status"
+        fi
+        rm -f "$log"
+      else
+        echo "npm-audit: lock_sync is false, so the lock sync check is skipped."
       fi
       if [ "$[[ inputs.omit_dev ]]" = "true" ]; then
         omit="--omit=dev"

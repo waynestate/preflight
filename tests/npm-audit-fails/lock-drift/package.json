@@ -1,0 +1,9 @@
+{
+  "name": "npm-audit-lock-drift",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Must-fail fixture for the npm-audit component's lock_sync check: package.json names is-number 7.0.0, which the lock does not have.",
+  "dependencies": {
+    "is-number": "7.0.0"
+  }
+}

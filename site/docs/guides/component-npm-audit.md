@@ -34,6 +34,7 @@ npm-audit ships in Preflight 0.5.0; 0.4.0 does not include it. Pin that tag's fu
 | `working_dir` | string | `.` | Directory that holds `package-lock.json`, relative to the project root. |
 | `audit_level` | string | `high` | Lowest severity that fails the job: `low`, `moderate`, `high` or `critical`. `medium` is accepted too and means `moderate` (see Severity words below). |
 | `omit_dev` | boolean | `true` | Whether the failing audit leaves dev dependencies out. The full report after it always lists them and never fails. |
+| `lock_sync` | boolean | `true` | Whether the job checks that `package.json` and the lock file agree before auditing. A drifted lock fails the job with a line that says to run `npm install` and commit the lock. Set it to `false` to audit a lock you know is drifting. |
 | `tag_pipeline` | string | `full` | What the job does on a tag pipeline: `full` (default) runs it as on any pipeline; `release-only` skips it, for a repo whose tag points at a commit main already tested (D-125). Pair it with the `release-gate` component. |
 
 Set `tag_pipeline: release-only` when a tag is cut from a commit that main already tested: the job is skipped on the tag pipeline and the `release-gate` component checks main was green.
@@ -47,10 +48,15 @@ The template adds regexes to three inputs: `job_name` must match `^[A-Za-z0-9_][
 The job is `interruptible: true` with a `timeout: 10 minutes`. Its script changes into `working_dir`, then:
 
 1. **No lock, nothing to audit.** With no `package-lock.json` (or `npm-shrinkwrap.json`) the job prints `npm-audit: no lock file (package-lock.json or npm-shrinkwrap.json) in <dir>, nothing to audit.` and passes. An app with no front end never goes red.
-2. **The gate.** `npm audit --omit=dev --audit-level=<audit_level> --audit=true --offline=false` (no `--omit=dev` when `omit_dev` is `false`). npm exits non-zero on an advisory at or above the level, and the job keeps that exit code.
-3. **The full report.** When `omit_dev` is `true`, a second `npm audit` lists every finding, dev dependencies included, and never fails the job. A dev-only finding shows up in the log without stopping the merge.
+2. **The lock sync check.** While `lock_sync` is `true` (the default), the job runs `npm ci --dry-run --ignore-scripts --no-audit --no-fund` and fails when `package.json` and the lock disagree, with `npm-audit: package.json and package-lock.json disagree in <dir>: run npm install and commit the lock` followed by npm's own message. When `lock_sync` is `false`, the step is skipped and the job says so in one line.
+3. **The gate.** `npm audit --omit=dev --audit-level=<audit_level> --audit=true --offline=false` (no `--omit=dev` when `omit_dev` is `false`). npm exits non-zero on an advisory at or above the level, and the job keeps that exit code.
+4. **The full report.** When `omit_dev` is `true`, a second `npm audit` lists every finding, dev dependencies included, and never fails the job. A dev-only finding shows up in the log without stopping the merge.
 
-`npm audit` reads only the lock. Nothing is installed, so no package's install script runs in this job.
+`npm audit` reads only the lock, and the sync check is a dry run: nothing is installed, so no package's install script runs in this job.
+
+### Why the lock sync check [#](https://preflight.apps.wayne.edu/docs/guides/component-npm-audit.html#why-the-lock-sync-check)
+
+A Renovate MR changes `package.json` and updates the lock in the same commit; when the lock update fails, the MR can still merge green, because nothing else compares the two files. `npm ci` refuses exactly that case ("npm ci can only install packages when your package.json and package-lock.json are in sync"), so the job asks it with `--dry-run`: it builds the install tree from the lock and fails when `package.json` names a dependency the lock does not have, without installing anything, running any script, or needing the registry while the lock is in sync. The check runs before the audit, so a drifted lock cannot pass by auditing a lock the app no longer installs. It catches the direction npm itself checks: a `package.json` that asks for more than the lock has. A lock with entries `package.json` no longer names is still what `npm ci` would install, so it is left alone.
 
 Warning
 
@@ -83,7 +89,7 @@ The job installs nothing, but npm fetches package metadata while it reports. It 
 
 ## Proof [#](https://preflight.apps.wayne.edu/docs/guides/component-npm-audit.html#proof)
 
-Preflight's own pipeline keeps these promises with the `must-fail-npm-audit` job. It runs this template's own script on fixed locks: lodash 4.17.20 (GHSA-35jh-r3h4-6jhm, high) fails at `high` and `medium` and passes at `critical`, an `.npmrc` that turns the audit off still fails, the same lodash as a dev dependency fails only with `omit_dev: false`, a clean lock and an app with no lock pass, and an unreachable registry fails a clean lock. The pipeline also includes the component on the clean fixture, where it must pass. A smoke detector is only worth the batteries if someone pressed the test button.
+Preflight's own pipeline keeps these promises with the `must-fail-npm-audit` job. It runs this template's own script on fixed locks: lodash 4.17.20 (GHSA-35jh-r3h4-6jhm, high) fails at `high` and `medium` and passes at `critical`, an `.npmrc` that turns the audit off still fails, the same lodash as a dev dependency fails only with `omit_dev: false`, a lock that disagrees with its `package.json` fails the sync check with the "run npm install and commit the lock" line and passes it when `lock_sync` is `false`, a clean lock and an app with no lock pass, and an unreachable registry fails a clean lock. The pipeline also includes the component on the clean fixture, where it must pass. A smoke detector is only worth the batteries if someone pressed the test button.
 
 ## Run it on a schedule [#](https://preflight.apps.wayne.edu/docs/guides/component-npm-audit.html#run-it-on-a-schedule)
 

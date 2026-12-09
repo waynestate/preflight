@@ -1,12 +1,13 @@
 # check-npm-audit-fails.ps1: does the npm-audit component still fail a lock
-# with a known advisory, and pass a clean one, an app with no lock and a
-# dev-only finding?
+# with a known advisory and a lock that disagrees with package.json, and
+# pass a clean one, an app with no lock and a dev-only finding?
 #
 # Windows twin of check-npm-audit-fails.sh. The .sh is the payload of a
 # container: it runs inside the template's image (node:22.13-alpine, pinned
 # by digest in templates/npm-audit/template.yml), renders the template's
 # own script per case and runs it on copies of tests/npm-audit-fails
-# (must-fail) and tests/npm-audit-fixtures/clean, dev-only and no-lock.
+# (must-fail, including lock-drift) and tests/npm-audit-fixtures/clean,
+# dev-only and no-lock.
 # This wrapper checks the template lines natively, then runs the .sh in
 # that image with Docker, on a read-only mount:
 #
@@ -58,13 +59,25 @@ if (Test-Path -LiteralPath $Template) {
     if (-not ($jobs -ccontains $exitLine)) {
       Fail "the job no longer exits with the gate's exit code"
     }
+    # The lock-sync line keeps npm ci's exit code in $status, the way the
+    # gate does; without it a drifted lock would sail through to the audit.
+    $syncLine = '        if npm ci --dry-run --ignore-scripts --no-audit --no-fund >"$log" 2>&1; then status=0; else status=$?; fi'
+    if (-not ($jobs -ccontains $syncLine)) {
+      Fail 'the job lost its lock-sync line: npm ci --dry-run --ignore-scripts --no-audit --no-fund, exit code kept in $status'
+    }
     $report = '        npm audit --audit=true --offline=false || true'
     $others = @($code | Where-Object { ($_ -match '\|\||; *true') -and ($_ -cne $report) })
     if ($others.Count -gt 0) {
       Fail "a line swallows an exit code (only the full report may): $($others[0])"
     }
-    if ($code | Where-Object { $_ -match '--audit=false|--offline=true|--audit-level=(none|info)|--dry-run' }) {
-      Fail "the job turns the audit off (--audit=false, --offline=true, --audit-level=none or info, --dry-run)"
+    if ($code | Where-Object { $_ -match '--audit=false|--offline=true|--audit-level=(none|info)' }) {
+      Fail "the job turns the audit off (--audit=false, --offline=true or --audit-level=none or info)"
+    }
+    # --dry-run belongs to the lock-sync line (npm ci) only: an audit line
+    # that carries it would never ask the registry.
+    $dry = @($code | Where-Object { ($_ -match '--dry-run') -and ($_ -notmatch 'npm ci ') })
+    if ($dry.Count -gt 0) {
+      Fail "--dry-run appears outside the lock-sync line: $($dry[0])"
     }
   }
 } else {
@@ -73,6 +86,8 @@ if (Test-Path -LiteralPath $Template) {
 
 foreach ($f in @(
     'tests/npm-audit-fails/package-lock.json',
+    'tests/npm-audit-fails/lock-drift/package.json',
+    'tests/npm-audit-fails/lock-drift/package-lock.json',
     'tests/npm-audit-fixtures/clean/package-lock.json',
     'tests/npm-audit-fixtures/dev-only/package-lock.json',
     'tests/npm-audit-fixtures/no-lock/package.json'

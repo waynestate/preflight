@@ -110,6 +110,12 @@ trailing comment, or the full commit SHA of a commit at or after it. The <a href
 <td>Whether the failing audit leaves dev dependencies out. The full report after it always lists them and never fails.</td>
 </tr>
 <tr>
+<td><code>lock_sync</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>Whether the job checks that <code>package.json</code> and the lock file agree before auditing. A drifted lock fails the job with a line that says to run <code>npm install</code> and commit the lock. Set it to <code>false</code> to audit a lock you know is drifting.</td>
+</tr>
+<tr>
 <td><code>tag_pipeline</code></td>
 <td>string</td>
 <td><code>full</code></td>
@@ -125,12 +131,26 @@ trailing comment, or the full commit SHA of a commit at or after it. The <a href
 <li><strong>No lock, nothing to audit.</strong> With no <code>package-lock.json</code> (or <code>npm-shrinkwrap.json</code>) the job prints
 <code>npm-audit: no lock file (package-lock.json or npm-shrinkwrap.json) in &lt;dir&gt;, nothing to audit.</code> and passes. An app
 with no front end never goes red.</li>
+<li><strong>The lock sync check.</strong> While <code>lock_sync</code> is <code>true</code> (the default), the job runs
+<code>npm ci --dry-run --ignore-scripts --no-audit --no-fund</code> and fails when <code>package.json</code> and the lock disagree, with
+<code>npm-audit: package.json and package-lock.json disagree in &lt;dir&gt;: run npm install and commit the lock</code> followed by
+npm's own message. When <code>lock_sync</code> is <code>false</code>, the step is skipped and the job says so in one line.</li>
 <li><strong>The gate.</strong> <code>npm audit --omit=dev --audit-level=&lt;audit_level&gt; --audit=true --offline=false</code> (no <code>--omit=dev</code> when
 <code>omit_dev</code> is <code>false</code>). npm exits non-zero on an advisory at or above the level, and the job keeps that exit code.</li>
 <li><strong>The full report.</strong> When <code>omit_dev</code> is <code>true</code>, a second <code>npm audit</code> lists every finding, dev dependencies
 included, and never fails the job. A dev-only finding shows up in the log without stopping the merge.</li>
 </ol>
-<p><code>npm audit</code> reads only the lock. Nothing is installed, so no package's install script runs in this job.</p>
+<p><code>npm audit</code> reads only the lock, and the sync check is a dry run: nothing is installed, so no package's install script
+runs in this job.</p>
+<h3 id="why-the-lock-sync-check">Why the lock sync <span class="docs-heading-tail"><span>check</span><a class="docs-heading-link" aria-label="Link to this section" href="#why-the-lock-sync-check">#</a></span></h3>
+<p>A Renovate MR changes <code>package.json</code> and updates the lock in the same commit; when the lock update fails, the MR can
+still merge green, because nothing else compares the two files. <code>npm ci</code> refuses exactly that case (&quot;npm ci can only
+install packages when your package.json and package-lock.json are in sync&quot;), so the job asks it with <code>--dry-run</code>: it
+builds the install tree from the lock and fails when <code>package.json</code> names a dependency the lock does not have, without
+installing anything, running any script, or needing the registry while the lock is in sync. The check runs before the
+audit, so a drifted lock cannot pass by auditing a lock the app no longer installs. It catches the direction npm
+itself checks: a <code>package.json</code> that asks for more than the lock has. A lock with entries <code>package.json</code> no longer
+names is still what <code>npm ci</code> would install, so it is left alone.</p>
 <aside class="docs-callout docs-callout--warning" role="note"><p class="docs-callout__label">Warning</p><p>The component carries no <code>allow_failure</code> input on purpose: an advisory at or above <code>audit_level</code> must fail the
 pipeline. To let one advisory through while a fix lands, raise <code>audit_level</code> for a short time and say why in the
 merge request, or move the package to a fixed version.</p></aside>
@@ -188,9 +208,10 @@ packages that job just downloaded. In an app with no npm cache of its own the jo
 <p>Preflight's own pipeline keeps these promises with the <code>must-fail-npm-audit</code> job. It runs this template's own script on
 fixed locks: lodash 4.17.20 (GHSA-35jh-r3h4-6jhm, high) fails at <code>high</code> and <code>medium</code> and passes at <code>critical</code>, an
 <code>.npmrc</code> that turns the audit off still fails, the same lodash as a dev dependency fails only with <code>omit_dev: false</code>, a
-clean lock and an app with no lock pass, and an unreachable registry fails a clean lock. The pipeline also includes the
-component on the clean fixture, where it must pass. A smoke detector is only worth the batteries if someone pressed the
-test button.</p>
+lock that disagrees with its <code>package.json</code> fails the sync check with the &quot;run npm install and commit the lock&quot; line
+and passes it when <code>lock_sync</code> is <code>false</code>, a clean lock and an app with no lock pass, and an unreachable registry
+fails a clean lock. The pipeline also includes the component on the clean fixture, where it must pass. A smoke detector
+is only worth the batteries if someone pressed the test button.</p>
 <h2 id="run-it-on-a-schedule">Run it on a <span class="docs-heading-tail"><span>schedule</span><a class="docs-heading-link" aria-label="Link to this section" href="#run-it-on-a-schedule">#</a></span></h2>
 <p>New advisories are published after code is merged. The weekly pipeline schedule from
 <a href="component-composer-audit.html#run-it-on-a-schedule">composer-audit</a> covers this job too: it carries only the
@@ -205,7 +226,7 @@ test button.</p>
     </main>
     <nav class="docs-pager" aria-label="Pages"><a class="docs-pager__link" href="../../docs/guides/component-composer-ci.html"><span class="docs-pager__dir">Previous</span><span class="docs-pager__title">The composer-ci component</span></a><a class="docs-pager__link docs-pager__link--next" href="../../docs/guides/component-sbom.html"><span class="docs-pager__dir">Next</span><span class="docs-pager__title">The sbom component</span></a></nav>
   </div>
-  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#include-the-component">Include the component</a></li><li class="docs-toc__item"><a href="#inputs">Inputs</a></li><li class="docs-toc__item"><a href="#what-the-job-does">What the job does</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#why-audit-true-offline-false">Why --audit=true --offline=false</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#when-the-registry-cannot-be-reached">When the registry cannot be reached</a></li><li class="docs-toc__item"><a href="#severity-words">Severity words</a></li><li class="docs-toc__item"><a href="#caching">Caching</a></li><li class="docs-toc__item"><a href="#proof">Proof</a></li><li class="docs-toc__item"><a href="#run-it-on-a-schedule">Run it on a schedule</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
+  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#include-the-component">Include the component</a></li><li class="docs-toc__item"><a href="#inputs">Inputs</a></li><li class="docs-toc__item"><a href="#what-the-job-does">What the job does</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#why-the-lock-sync-check">Why the lock sync check</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#why-audit-true-offline-false">Why --audit=true --offline=false</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#when-the-registry-cannot-be-reached">When the registry cannot be reached</a></li><li class="docs-toc__item"><a href="#severity-words">Severity words</a></li><li class="docs-toc__item"><a href="#caching">Caching</a></li><li class="docs-toc__item"><a href="#proof">Proof</a></li><li class="docs-toc__item"><a href="#run-it-on-a-schedule">Run it on a schedule</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
   <span>Documents Preflight <span data-docs-version>0.13.2</span></span>

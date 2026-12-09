@@ -46,6 +46,9 @@
 <a rel="noopener" href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>; released versions
 are Git tags.</p>
 <h2 id="unreleased"><span class="docs-heading-tail"><span>Unreleased</span><a class="docs-heading-link" aria-label="Link to this section" href="#unreleased">#</a></span></h2>
+<ul>
+<li>Added: the <code>npm-audit</code> component's <code>lock_sync</code> input (default <code>true</code>): before auditing, the job runs <code>npm ci --dry-run --ignore-scripts --no-audit --no-fund</code> in <code>working_dir</code> and fails when <code>package.json</code> and the lock file disagree, with a line that says to run <code>npm install</code> and commit the lock. A Renovate MR that changed <code>package.json</code> but whose lock update failed can no longer merge green on a lock the app no longer installs. New must-fail fixture <code>tests/npm-audit-fails/lock-drift</code>; <code>tests/check-npm-audit-fails</code> (sh and ps1) covers it, and the contract inputs, README, components reference and npm-audit guide show the input.</li>
+</ul>
 <h2 id="0-13-2-2026-12-08">0.13.2 <span class="docs-heading-tail"><span>(2026-12-08)</span><a class="docs-heading-link" aria-label="Link to this section" href="#0-13-2-2026-12-08">#</a></span></h2>
 <p>Tag commit: <code>fdf1b152c2c49212f3ed49d080d24b6318a3a00a</code> (pin this SHA, with <code># 0.13.2</code> in a trailing comment).</p>
 <p>Patch release: the a11y component's default Playwright image is v1.65.2-noble. No input or job was renamed or removed.</p>

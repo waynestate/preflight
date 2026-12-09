@@ -555,6 +555,12 @@ php-test-next:
 <td>Whether the failing audit leaves dev dependencies out. The full report always lists them.</td>
 </tr>
 <tr>
+<td><code>lock_sync</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>Whether the job checks that <code>package.json</code> and the lock file agree before auditing. A drifted lock fails the job with a line that says to run <code>npm install</code> and commit the lock. Set it to <code>false</code> to audit a lock you know is drifting.</td>
+</tr>
+<tr>
 <td><code>tag_pipeline</code></td>
 <td>string</td>
 <td><code>full</code></td>
@@ -562,7 +568,7 @@ php-test-next:
 </tr>
 </tbody>
 </table></div>
-<p>From <code>templates/npm-audit/template.yml</code>: with no <code>package-lock.json</code> (or <code>npm-shrinkwrap.json</code>) the job prints &quot;nothing to audit&quot; and passes. Otherwise it runs <code>npm audit --omit=dev --audit-level=&lt;audit_level&gt; --audit=true --offline=false</code> and keeps npm's exit code; the two flags stop an <code>.npmrc</code> with <code>audit=false</code> or <code>offline=true</code> from faking a pass. An unreachable registry fails the job with a message saying so. Nothing is installed. The cache is the app's own (key <code>npm</code>, path <code>.cache/npm/</code>, <code>policy: pull</code>). There is no <code>allow_failure</code> input. The job is <code>interruptible: true</code> with a timeout of 10 minutes. <a href="../guides/component-npm-audit.html">The npm-audit component</a> has the severity map and the proof.</p>
+<p>From <code>templates/npm-audit/template.yml</code>: with no <code>package-lock.json</code> (or <code>npm-shrinkwrap.json</code>) the job prints &quot;nothing to audit&quot; and passes. Otherwise, while <code>lock_sync</code> is <code>true</code> (the default), it first runs <code>npm ci --dry-run --ignore-scripts --no-audit --no-fund</code> and fails when <code>package.json</code> and the lock disagree, naming the fix; then it runs <code>npm audit --omit=dev --audit-level=&lt;audit_level&gt; --audit=true --offline=false</code> and keeps npm's exit code; the two flags stop an <code>.npmrc</code> with <code>audit=false</code> or <code>offline=true</code> from faking a pass. An unreachable registry fails the job with a message saying so. Nothing is installed. The cache is the app's own (key <code>npm</code>, path <code>.cache/npm/</code>, <code>policy: pull</code>). There is no <code>allow_failure</code> input. The job is <code>interruptible: true</code> with a timeout of 10 minutes. <a href="../guides/component-npm-audit.html">The npm-audit component</a> has the severity map and the proof.</p>
 <h2 id="sbom"><span class="docs-heading-tail"><span>sbom</span><a class="docs-heading-link" aria-label="Link to this section" href="#sbom">#</a></span></h2>
 <p>Generates a CycloneDX SBOM with <code>cyclonedx/cyclonedx-php-composer</code>, validates it, and publishes it as an artifact. The plugin is installed globally, so the app's <code>composer.json</code> is never touched.</p>
 <pre tabindex="0"><code class="language-yaml">include:

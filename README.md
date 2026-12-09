@@ -257,12 +257,15 @@ include:
 | `working_dir` | string | `.` | Directory that holds `package-lock.json`, relative to the project root. |
 | `audit_level` | string | `high` | Lowest severity that fails the job: `low`, `moderate`, `high` or `critical`; `medium` (CREED's and Composer's word) means `moderate`. |
 | `omit_dev` | boolean | `true` | Whether the failing audit leaves dev dependencies out. The full report always lists them. |
+| `lock_sync` | boolean | `true` | Whether the job checks that `package.json` and the lock file agree before auditing. A drifted lock fails the job with a line that says to run `npm install` and commit the lock. Set it to `false` to audit a lock you know is drifting. |
 | `tag_pipeline` | string | `full` | What the job does on a tag pipeline: `full` (default) runs it as on any pipeline; `release-only` skips it, for a repo whose tag points at a commit main already tested (D-125). Pair it with the `release-gate` component. |
 
-An app with no lock file passes with a "nothing to audit" line, so a repo with no front end never goes red. The job
-passes `--audit=true --offline=false`, because an `.npmrc` with `audit=false` or `offline=true` makes npm print "found 0
-vulnerabilities" without asking anyone. An unreachable registry fails the job with a message that says so. Preflight's
-own `must-fail-npm-audit` job proves all of this on fixed locks. The severity map and the details:
+An app with no lock file passes with a "nothing to audit" line, so a repo with no front end never goes red. With
+`lock_sync` (the default) the job first runs `npm ci --dry-run` in `working_dir`, so a Renovate MR that changed
+`package.json` but whose lock update failed fails here instead of merging green on a lock the app no longer installs.
+The job passes `--audit=true --offline=false`, because an `.npmrc` with `audit=false` or `offline=true` makes npm
+print "found 0 vulnerabilities" without asking anyone. An unreachable registry fails the job with a message that says
+so. Preflight's own `must-fail-npm-audit` job proves all of this on fixed locks. The severity map and the details:
 [The npm-audit component](docs/guides/component-npm-audit.md).
 
 ### sbom

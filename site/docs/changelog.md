@@ -12,6 +12,8 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 
 ## Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Added: the `npm-audit` component's `lock_sync` input (default `true`): before auditing, the job runs `npm ci --dry-run --ignore-scripts --no-audit --no-fund` in `working_dir` and fails when `package.json` and the lock file disagree, with a line that says to run `npm install` and commit the lock. A Renovate MR that changed `package.json` but whose lock update failed can no longer merge green on a lock the app no longer installs. New must-fail fixture `tests/npm-audit-fails/lock-drift`; `tests/check-npm-audit-fails` (sh and ps1) covers it, and the contract inputs, README, components reference and npm-audit guide show the input.
+
 ## 0.13.2 (2026-12-08) [#](https://preflight.apps.wayne.edu/docs/changelog.html#0-13-2-2026-12-08)
 
 Tag commit: `fdf1b152c2c49212f3ed49d080d24b6318a3a00a` (pin this SHA, with `# 0.13.2` in a trailing comment).
