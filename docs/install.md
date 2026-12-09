@@ -22,18 +22,18 @@ Add the include to the app's `.gitlab-ci.yml`:
 
 ```yaml tab="All seven components"
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
 ```
 
 ```yaml tab="One component"
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
     inputs:
       test_command: vendor/bin/phpunit
 ```

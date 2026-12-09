@@ -63,7 +63,7 @@ the GitLab group whose built-in Composer registry hosts the package:
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
     inputs:
       group_id: "<your group id>"
 ```

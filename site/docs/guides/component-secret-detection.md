@@ -29,7 +29,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to the full commit SHA of 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/secret-detection@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/secret-detection@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
 ```
 
 ## Inputs [#](https://preflight.apps.wayne.edu/docs/guides/component-secret-detection.html#inputs)

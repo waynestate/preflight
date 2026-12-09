@@ -87,10 +87,10 @@ no extra CI variables, and it never asks for a project access token.</p></aside>
 want skipped on tag pipelines, and include this component. Pin the include
 to a full commit SHA with the tag in a trailing comment:</p>
 <pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
     inputs:
       tag_pipeline: release-only
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
 </code></pre>
 <h2 id="inputs"><span class="docs-heading-tail"><span>Inputs</span><a class="docs-heading-link" aria-label="Link to this section" href="#inputs">#</a></span></h2>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>

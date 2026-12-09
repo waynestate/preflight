@@ -29,7 +29,7 @@ on:
 
 jobs:
   ci:
-    uses: waynestate/preflight/.github/workflows/php-package.yml@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+    uses: waynestate/preflight/.github/workflows/php-package.yml@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
 ```
 
 ## Pin the include to a commit SHA

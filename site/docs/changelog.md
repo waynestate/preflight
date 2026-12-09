@@ -14,6 +14,8 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 
 ## 0.15.0 (2026-12-09) [#](https://preflight.apps.wayne.edu/docs/changelog.html#0-15-0-2026-12-09)
 
+Tag commit: `8c31969773afb7666da75e6f5347a153fbe8f666` (pin this SHA, with `# 0.15.0` in a trailing comment).
+
 Minor release: PHP 8.6 becomes a required entry in the php-test default matrix. A pipeline that includes php-test with no php_versions of its own now runs a fourth, required PHP 8.6 job, and the default advisory job is gone (php_advisory_version defaults to empty). To stay on the old list, set php_versions to \["8.3", "8.4", "8.5"\]; to keep 8.6 without blocking, add php_advisory_version: "8.6" next to it.
 
 - Changed: PHP 8.6 is now required in the php-test default matrix (php_versions defaults to 8.3, 8.4, 8.5 and 8.6), and php_advisory_version defaults to empty, so there is no separate advisory job unless you set one. To stay on the old list, set php_versions to \["8.3", "8.4", "8.5"\]. The proctor and mysql56-migrate default image is php:8.6-cli-trixie (pinned by digest, mbstring installed when missing); the Composer components stay on composer:2.11.1, which ships PHP 8.5 because Composer's official image has no 8.6 build.

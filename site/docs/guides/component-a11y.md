@@ -32,7 +32,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a full commit SHA with 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
 ```
 
 With no inputs, the job serves the `site/` folder on a local port and checks every `.html` file in it at WCAG 2.1 AA.
@@ -45,7 +45,7 @@ To hold the stack's floor, WCAG 2.2 AA, and to name the pages:
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
     inputs:
       site_dir: site
       pages: ["index.html", "docs/**/*.html"]
@@ -105,7 +105,7 @@ A site that has never been checked usually has a few findings. Land the gate fir
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
     inputs:
       allow_failure: true
 ```
@@ -118,7 +118,7 @@ For pages a static folder cannot hold (a Laravel or raw-PHP app), point the job 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
     inputs:
       base_url: $CI_ENVIRONMENT_URL
       pages: ["/", "about", "apply"]
@@ -137,7 +137,7 @@ php artisan route:list --method=GET --json \
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
     inputs:
       base_url: $CI_ENVIRONMENT_URL
       pages: ["/", "about", "apply"]
@@ -167,7 +167,7 @@ a11y-pages:
       - a11y-snapshot/
 
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
     inputs:
       stage: test
       site_dir: a11y-snapshot
