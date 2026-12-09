@@ -1,4 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>enterprise-apps/preflight//renovate/default"]
+  "extends": ["local>enterprise-apps/preflight//renovate/default"],
+  "packageRules": [
+    {
+      "description": "Renovate cannot look up a digest for shivammathur/setup-php (github-tags); do not ask it to pin one. The workflow keeps its existing SHA pin.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["shivammathur/setup-php"],
+      "pinDigests": false
+    }
+  ]
 }
