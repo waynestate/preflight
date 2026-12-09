@@ -35,13 +35,13 @@ default:
   interruptible: true
 
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
 ```
 
 > [!NOTE]
