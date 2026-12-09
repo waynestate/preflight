@@ -14,7 +14,7 @@ Note
 
 Components are GA on the Free tier since GitLab 17.0. They work only within the same GitLab instance that hosts this project.
 
-![Preflight's before-takeoff checklist card. 1 PROCTOR, checked; 2 PHP tests, 8.3, 8.4 and 8.5 pass; 3 Composer audit, no advisories; 4 SBOM, validated; 5 Pint, clean; 6 PHPStan, no errors; 7 ESLint and Prettier, clean; 8 a11y with axe-core, no violations; 9 clearance, cleared for takeoff. Beside it the annunciator panel lights a green lamp per check, the contract lamp and the clearance, with freshness marked coming soon, and lists all eighteen components in two columns, every one in the 0.14.0 tag.](https://preflight.apps.wayne.edu/docs/readme/checklist.svg)
+![Preflight's before-takeoff checklist card. 1 PROCTOR, checked; 2 PHP tests, 8.3, 8.4, 8.5 and 8.6 pass; 3 Composer audit, no advisories; 4 SBOM, validated; 5 Pint, clean; 6 PHPStan, no errors; 7 ESLint and Prettier, clean; 8 a11y with axe-core, no violations; 9 clearance, cleared for takeoff. Beside it the annunciator panel lights a green lamp per check, the contract lamp and the clearance, with freshness marked coming soon, and lists all eighteen components in two columns, every one in the 0.14.0 tag.](https://preflight.apps.wayne.edu/docs/readme/checklist.svg)
 
 The checklist, item by item, with each item's job and timeout read from `templates/`:
 
@@ -74,7 +74,7 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `proctor` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `php:8.5-cli-trixie@sha256:e33c9c494e41d56e18c4e9609b98dbdeac68682916cd7d2917582492a6e15618` | Docker image for the job. |
+| `image` | string | `php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13` | Docker image for the job. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `composer_version` | string | `2.11.1` | Composer version to install, 2.9.6 or later. |
 | `allow_failure` | boolean | `false` | Whether the job can fail without failing the pipeline. |
@@ -88,7 +88,7 @@ From `templates/proctor/template.yml`: the single job (named by `job_name`) runs
 
 ## php-test [#](https://preflight.apps.wayne.edu/docs/reference/components.html#php-test)
 
-Runs the test command on each supported PHP version through `parallel:matrix`. PHP 8.6 runs as an advisory job that may fail; the required matrix is 8.3, 8.4, 8.5.
+Runs the test command on each supported PHP version through `parallel:matrix`. The default matrix is 8.3, 8.4, 8.5 and 8.6, all required; `php_advisory_version` defaults to empty, so there is no advisory job unless you set one.
 
 ```yaml
 include:
@@ -103,15 +103,15 @@ include:
 | `job_name` | string | `php-test` | Name of the job. Set it when you include this component more than once. |
 | `image` | string | `php:${PHP_VERSION}-cli-trixie` | Docker image for the jobs. The default carries the literal `${PHP_VERSION}`, which GitLab expands in the image at job time. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
-| `php_versions` | array | `["8.3", "8.4", "8.5"]` | PHP versions to test against. |
-| `php_advisory_version` | string | `"8.6"` | One more PHP version tested in a separate `<job_name>-advisory` job that may fail (`allow_failure: true`). Default `8.6` (the newest line, not yet required); set it to `""` for no advisory job. A release candidate still works (for example `8.7-rc`). Never add a release candidate to `php_versions`. |
+| `php_versions` | array | `["8.3", "8.4", "8.5", "8.6"]` | PHP versions to test against. |
+| `php_advisory_version` | string | `""` | One more PHP version tested in a separate `<job_name>-advisory` job that may fail (`allow_failure: true`). Defaults to empty, so there is no advisory job unless you set it. A release candidate tag still works (for example `8.7-rc`). Never add a release candidate to `php_versions`. |
 | `composer_version` | string | `2.11.1` | Composer version to install, 2.9.6 or later. |
 | `test_command` | string | `vendor/bin/phpunit` | The test command to run. |
 | `working_dir` | string | `.` | Directory to run the command in, relative to the project root. |
 | `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
 | `tier` | string | `always` | When this job runs. `always` (default): on every pipeline, as before. `full`: only when the pipeline sets `PREFLIGHT_TIER` to `full` (nightly schedules, tags and manual runs in a repo that follows the recommended pipeline shape). Set `full` only when the repo's workflow rules set `PREFLIGHT_TIER`, or the job never runs. |
 
-From `templates/php-test/template.yml`: one job is created per entry in `php_versions` through `parallel:matrix`; `PHP_VERSION` becomes a CI/CD variable in each job, which the image input's default expands, and each job runs the newest patch release of its version. The default image is deliberately tag-pinned (the template points at the README section Updating image pins). Each job installs Composer the same way as proctor, runs `composer install --no-interaction --no-progress`, and then the test command. The jobs are `interruptible: true` with a timeout of 30 minutes. The `<job_name>-advisory` job runs the same script on `php_advisory_version` (default `8.6`) with `allow_failure: true`, and it is skipped while that input is empty. Because the official 8.6 image ships without `mbstring`, the script installs it first when `php -m` does not list it (a no-op on 8.3 to 8.5), so PHPUnit can start.
+From `templates/php-test/template.yml`: one job is created per entry in `php_versions` through `parallel:matrix`; `PHP_VERSION` becomes a CI/CD variable in each job, which the image input's default expands, and each job runs the newest patch release of its version. The default image is deliberately tag-pinned (the template points at the README section Updating image pins). Each job installs Composer the same way as proctor, runs `composer install --no-interaction --no-progress`, and then the test command. The jobs are `interruptible: true` with a timeout of 30 minutes. The `<job_name>-advisory` job runs the same script on `php_advisory_version` (default empty) with `allow_failure: true`, and it is skipped while that input is empty. Because the official 8.6 image ships without `mbstring`, the script installs it first when `php -m` does not list it (a no-op on 8.3 to 8.5), so PHPUnit can start.
 
 ### Caching [#](https://preflight.apps.wayne.edu/docs/reference/components.html#caching)
 
@@ -119,15 +119,15 @@ The jobs always cache Composer downloads in `.composer-cache/` so repeat runs do
 
 ### Try the next PHP release without breaking the pipeline [#](https://preflight.apps.wayne.edu/docs/reference/components.html#try-the-next-php-release-without-breaking-the-pipeline)
 
-By default the component already runs 8.6 in the `<job_name>-advisory` job that may fail, so this second include is only needed when you want to pin a release candidate tag or run the trial under your own job name. Include `php-test` a second time for the release that is not supported yet, name that job, and let it fail. The name is what lets your own `.gitlab-ci.yml` loosen only that job:
+The default matrix stops at the newest supported release, and `php_advisory_version` defaults to empty, so this second include is how you trial the release that is not supported yet. Include `php-test` a second time for that release, name that job, and let it fail. While the release only has release candidate images, name the rc tag in `image`. The name is what lets your own `.gitlab-ci.yml` loosen only that job:
 
 ```yaml
 include:
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@<full commit SHA> # <tag>
     inputs:
-      php_versions: ["8.6"]
+      php_versions: ["8.7"]
       job_name: php-test-next
-      # While 8.6 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie
+      # While 8.7 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie
       # image: "php:${PHP_VERSION}-rc-cli-trixie"
 
 php-test-next:
@@ -166,7 +166,7 @@ New advisories are published after code is merged, so a green pipeline today can
 
 ## composer-ci [#](https://preflight.apps.wayne.edu/docs/reference/components.html#composer-ci)
 
-Runs `composer install` and then `composer ci`, and fails the pipeline when either fails, for example on a lock file that is missing a package `composer.json` requires. The nine stack repos that hand-write this job can replace their copies with one include.
+Runs `composer install` and then `composer ci`, and fails the pipeline when either fails, for example on a lock file that is missing a package `composer.json` requires. The nine stack repos that hand-write this job can replace their copies with one include. The image stays on `composer:2.11.1`, which ships PHP 8.5: Composer's official image has no 8.6 build.
 
 ```yaml
 include:
@@ -558,7 +558,7 @@ mysql56-migrate ships in 0.6.0. A raw PHP app sets `migrate_command` to its own 
 | --- | --- | --- | --- |
 | `stage` | string | `test` | Pipeline stage for the mysql56-migrate job. |
 | `job_name` | string | `mysql56-migrate` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `php:8.5-cli-trixie@sha256:e33c9c494e41d56e18c4e9609b98dbdeac68682916cd7d2917582492a6e15618` | Container image for the job. It needs PHP 8.3 or later; the job installs any missing `php_extensions` itself. |
+| `image` | string | `php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13` | Container image for the job. It needs PHP 8.3 or later; the job installs any missing `php_extensions` itself. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path put in front of the image and service_image values. The default is this group's GitLab Dependency Proxy, so Docker Hub images are pulled once and then served from GitLab's cache. On a GitLab or group without the proxy, set it to `docker.io`. No trailing slash. |
 | `service_image` | string | `mysql:5.6.51@sha256:20575ecebe6216036d25dab5903808211f1e9ba63dc7825ac20cb975e34cfcae` | MySQL 5.6.51 service image, the same pin Squire runs locally. |
 | `db_name` | string | `app` | Database name created by the service. |

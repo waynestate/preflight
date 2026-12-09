@@ -42,7 +42,7 @@ Before takeoff · every push
 1. PROCTOR Checked
    Checks the app against the stack's standards and publishes the result as a GitLab Code Quality report.
    `vendor/bin/proctor check --format=codequality`
-2. PHP tests 8.3 · 8.4 · 8.5 pass
+2. PHP tests 8.3 · 8.4 · 8.5 · 8.6 pass
    One job per supported PHP version, through `parallel:matrix`. End-of-life PHP is not on the list.
    `vendor/bin/phpunit`
 3. Composer audit No advisories
@@ -72,6 +72,7 @@ Checklist complete. Tray tables up, tests green.
 - PHP 8.3
 - PHP 8.4
 - PHP 8.5
+- PHP 8.6
 - AUDIT
 - SBOM
 - PINT
@@ -105,7 +106,7 @@ Runs PROCTOR's checks, publishes a Code Quality report and, since 0.5.0, keeps `
 **7 inputs**
 
 - **stage**: `test`
-- **image**: `php:8.5-cli-trixie@sha256:…`
+- **image**: `php:8.6-cli-trixie@sha256:…`
 - **composer_version**: `2.11.1`
 - **allow_failure**: `false`
 - **proctor_command**: `vendor/bin/proctor check --format=codequality`
@@ -116,7 +117,7 @@ in 0.14.0
 
 ### php-test
 
-Three engines, all running.
+Four engines, all running.
 
 The test command on each supported PHP version, one job per version.
 
@@ -128,7 +129,7 @@ The test command on each supported PHP version, one job per version.
 
 - **stage**: `test`
 - **image**: `php:${PHP_VERSION}-cli-trixie`
-- **php_versions**: `["8.3", "8.4", "8.5"]`
+- **php_versions**: `["8.3", "8.4", "8.5", "8.6"]`
 - **composer_version**: `2.11.1`
 - **test_command**: `vendor/bin/phpunit`
 - **working_dir**: `.`
@@ -148,7 +149,7 @@ Runs the app's migrations against a real MySQL 5.6.51, the version of Citadel's 
 **6 inputs**
 
 - **stage**: `test`
-- **image**: `php:8.5-cli-trixie@sha256:…`
+- **image**: `php:8.6-cli-trixie@sha256:…`
 - **service_image**: `mysql:5.6.51@sha256:…`
 - **migrate_command**: `php artisan migrate --force --no-interaction`
 - **tags**: `["amd64"]`

@@ -41,7 +41,7 @@
   <div class="docs-content">
     <main id="main">
       <article class="docs-article"><h1 id="the-php-test-component">The php-test <span class="docs-heading-tail"><span>component</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-php-test-component">#</a></span></h1>
-<p>Every engine gets its own check: this component runs your test command once per supported PHP version. PHP 8.6 runs as an advisory job that may fail; the required matrix is 8.3, 8.4, 8.5. This page shows how to add the <code>php-test</code> component to your app's <code>.gitlab-ci.yml</code>, how the matrix and the cache work, and how to trial the next PHP release. Next, add the <a href="component-composer-audit.html">composer-audit component</a>.</p>
+<p>Every engine gets its own check: this component runs your test command once per supported PHP version. The default matrix is 8.3, 8.4, 8.5 and 8.6, all required; <code>php_advisory_version</code> defaults to empty, so there is no advisory job unless you set one. This page shows how to add the <code>php-test</code> component to your app's <code>.gitlab-ci.yml</code>, how the matrix and the cache work, and how to trial the next PHP release. Next, add the <a href="component-composer-audit.html">composer-audit component</a>.</p>
 <h2 id="include-the-component">Include the <span class="docs-heading-tail"><span>component</span><a class="docs-heading-link" aria-label="Link to this section" href="#include-the-component">#</a></span></h2>
 <p>Goal: your app's test suite runs on each supported PHP version. The component runs the test command on each supported PHP version through <code>parallel:matrix</code>. Add the include to your app's <code>.gitlab-ci.yml</code>:</p>
 <pre tabindex="0"><code class="language-yaml">include:
@@ -87,14 +87,14 @@
 <tr>
 <td><code>php_versions</code></td>
 <td>array</td>
-<td><code>[&quot;8.3&quot;, &quot;8.4&quot;, &quot;8.5&quot;]</code></td>
+<td><code>[&quot;8.3&quot;, &quot;8.4&quot;, &quot;8.5&quot;, &quot;8.6&quot;]</code></td>
 <td>PHP versions to test against.</td>
 </tr>
 <tr>
 <td><code>php_advisory_version</code></td>
 <td>string</td>
-<td><code>&quot;8.6&quot;</code></td>
-<td>One more PHP version tested in a separate <code>&lt;job_name&gt;-advisory</code> job that may fail (<code>allow_failure: true</code>). Default <code>8.6</code> (the newest line, not yet required); set it to <code>&quot;&quot;</code> for no advisory job. A release candidate still works (for example <code>8.7-rc</code>). Never add a release candidate to <code>php_versions</code>.</td>
+<td><code>&quot;&quot;</code></td>
+<td>One more PHP version tested in a separate <code>&lt;job_name&gt;-advisory</code> job that may fail (<code>allow_failure: true</code>). Defaults to empty, so there is no advisory job unless you set it. A release candidate tag still works (for example <code>8.7-rc</code>). Never add a release candidate to <code>php_versions</code>.</td>
 </tr>
 <tr>
 <td><code>composer_version</code></td>
@@ -131,8 +131,10 @@
 <aside class="docs-callout docs-callout--note" role="note"><p class="docs-callout__label">Note</p><p>The template adds regexes to three inputs: <code>job_name</code> must match <code>^[A-Za-z0-9_][A-Za-z0-9_.-]*$</code>, <code>composer_version</code> must match <code>^2\.(9\.([6-9]|[1-9][0-9]+)|[1-9][0-9]+\.[0-9]+)$</code>, and <code>working_dir</code> must match <code>^(\.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$</code>.</p></aside>
 <p>Set <code>tag_pipeline: release-only</code> when a tag is cut from a commit that main already tested: the job is skipped on the tag pipeline and the <code>release-gate</code> component checks main was green.</p>
 <p>Set <code>tier: full</code> to run this job only on nightly, tag and manual pipelines. It needs the repo's workflow rules to set <code>PREFLIGHT_TIER</code> (see Recommended pipeline shape).</p>
+<h3 id="opting-out-of-8-6">Opting out of <span class="docs-heading-tail"><span>8.6</span><a class="docs-heading-link" aria-label="Link to this section" href="#opting-out-of-8-6">#</a></span></h3>
+<p>Set <code>php_versions: [&quot;8.3&quot;, &quot;8.4&quot;, &quot;8.5&quot;]</code> to stay on the old list. To keep 8.6 running without making it required, pair that with <code>php_advisory_version: &quot;8.6&quot;</code>: it then runs in the <code>&lt;job_name&gt;-advisory</code> job that may fail.</p>
 <h2 id="what-the-jobs-do">What the jobs <span class="docs-heading-tail"><span>do</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-the-jobs-do">#</a></span></h2>
-<p>The array input feeds <code>parallel:matrix</code> directly, so one job is created per PHP version. <code>PHP_VERSION</code> becomes a CI/CD variable in each job, which the <code>image</code> input's default expands at job time. The default image is deliberately tag-pinned, so each job runs the newest patch release of its PHP version. The <code>&lt;job_name&gt;-advisory</code> job runs the same script on <code>php_advisory_version</code> (default <code>8.6</code>) with <code>allow_failure: true</code>, and is skipped while that input is empty. Each job is <code>interruptible: true</code> with a <code>timeout: 30 minutes</code>, and its script:</p>
+<p>The array input feeds <code>parallel:matrix</code> directly, so one job is created per PHP version. <code>PHP_VERSION</code> becomes a CI/CD variable in each job, which the <code>image</code> input's default expands at job time. The default image is deliberately tag-pinned, so each job runs the newest patch release of its PHP version. The <code>&lt;job_name&gt;-advisory</code> job runs the same script on <code>php_advisory_version</code> (default empty) with <code>allow_failure: true</code>, and is skipped while that input is empty. Each job is <code>interruptible: true</code> with a <code>timeout: 30 minutes</code>, and its script:</p>
 <ol>
 <li>Installs <code>unzip</code> and <code>git</code> with <code>apt-get</code>, because the <code>php:*-cli</code> images do not ship them (the images are Debian-based, so <code>apt</code> is used).</li>
 <li>Installs <code>mbstring</code> only when <code>php -m</code> does not list it (with <code>libonig-dev</code> and <code>docker-php-ext-install</code>), because the official 8.6 image ships without it and PHPUnit needs it; a no-op on 8.3 to 8.5.</li>
@@ -153,13 +155,13 @@ variables:
 </code></pre>
 <p><code>COMPOSER_CACHE_DIR</code> points Composer at a path inside the project so GitLab can cache it.</p>
 <h2 id="try-the-next-php-release-without-breaking-the-pipeline">Try the next PHP release without breaking the <span class="docs-heading-tail"><span>pipeline</span><a class="docs-heading-link" aria-label="Link to this section" href="#try-the-next-php-release-without-breaking-the-pipeline">#</a></span></h2>
-<p>By default the component already runs 8.6 in the <code>&lt;job_name&gt;-advisory</code> job that may fail, so this second include is only needed when you want to pin a release candidate tag or run the trial under your own job name. Include <code>php-test</code> a second time for the release that is not supported yet, name that job, and let it fail. The name is what lets your own <code>.gitlab-ci.yml</code> loosen only that job:</p>
+<p>The default matrix stops at the newest supported release, and <code>php_advisory_version</code> defaults to empty, so this second include is how you trial the release that is not supported yet. Include <code>php-test</code> a second time for that release, name that job, and let it fail. While the release only has release candidate images, name the rc tag in <code>image</code>. The name is what lets your own <code>.gitlab-ci.yml</code> loosen only that job:</p>
 <pre tabindex="0"><code class="language-yaml">include:
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@&lt;full commit SHA&gt; # &lt;tag&gt;
     inputs:
-      php_versions: [&quot;8.6&quot;]
+      php_versions: [&quot;8.7&quot;]
       job_name: php-test-next
-      # While 8.6 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie
+      # While 8.7 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie
       # image: &quot;php:${PHP_VERSION}-rc-cli-trixie&quot;
 
 php-test-next:
@@ -167,7 +169,7 @@ php-test-next:
 </code></pre>
 <p>A red <code>php-test-next</code> job is an early warning, not a stop. Drop the <code>allow_failure</code> and move the version into the main <code>php_versions</code> list once the release is supported (the supported versions follow <code>policy.json</code>).</p>
 <h2 id="testing-the-next-php-release">Testing the next PHP <span class="docs-heading-tail"><span>release</span><a class="docs-heading-link" aria-label="Link to this section" href="#testing-the-next-php-release">#</a></span></h2>
-<p>By default the component already adds the <code>&lt;job_name&gt;-advisory</code> job, running your tests on 8.6 (the newest line, not yet required). Set <code>php_advisory_version</code> to a release candidate tag to trial that instead:</p>
+<p>The input defaults to empty, so there is no advisory job unless you set it. Set <code>php_advisory_version</code> to a release candidate tag to add one:</p>
 <pre tabindex="0"><code class="language-yaml">include:
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
     inputs:
@@ -178,8 +180,7 @@ php-test-next:
 <code>8.7-rc</code> follows the newest release candidate, and an exact one such as <code>8.7.0RC5</code> stays put. Set the input to an
 empty string for no advisory job. The job warns, it never blocks; move the version into <code>php_versions</code> only once it
 is a final, supported release.</p>
-<p>Preflight's own pipeline leaves the input at its default, so its advisory job runs the fixture app on PHP 8.6 and
-proves the input in a real pipeline (BEST_PRACTICES 6.4). When the 8.6 image shipped without the <code>mbstring</code>
+<p>Preflight's own pipeline does not set the input now: 8.6 is in the required matrix, and no newer release candidate image exists yet. It sets the input again when the next one ships, to prove it in a real pipeline (BEST_PRACTICES 6.4). When the 8.6 image shipped without the <code>mbstring</code>
 extension, which PHPUnit needs, the job stopped before the first test; the template now installs <code>mbstring</code> when the
 image lacks it, so PHPUnit starts. That is the point of the job: you hear about it from a yellow warning, well before
 it could turn a required job red.</p>
@@ -192,7 +193,7 @@ it could turn a required job red.</p>
     </main>
     <nav class="docs-pager" aria-label="Pages"><a class="docs-pager__link" href="../../docs/guides/component-proctor.html"><span class="docs-pager__dir">Previous</span><span class="docs-pager__title">The proctor component</span></a><a class="docs-pager__link docs-pager__link--next" href="../../docs/guides/component-composer-audit.html"><span class="docs-pager__dir">Next</span><span class="docs-pager__title">The composer-audit component</span></a></nav>
   </div>
-  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#include-the-component">Include the component</a></li><li class="docs-toc__item"><a href="#inputs">Inputs</a></li><li class="docs-toc__item"><a href="#what-the-jobs-do">What the jobs do</a></li><li class="docs-toc__item"><a href="#caching">Caching</a></li><li class="docs-toc__item"><a href="#try-the-next-php-release-without-breaking-the-pipeline">Try the next PHP release without breaking the pipeline</a></li><li class="docs-toc__item"><a href="#testing-the-next-php-release">Testing the next PHP release</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
+  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#include-the-component">Include the component</a></li><li class="docs-toc__item"><a href="#inputs">Inputs</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#opting-out-of-8-6">Opting out of 8.6</a></li><li class="docs-toc__item"><a href="#what-the-jobs-do">What the jobs do</a></li><li class="docs-toc__item"><a href="#caching">Caching</a></li><li class="docs-toc__item"><a href="#try-the-next-php-release-without-breaking-the-pipeline">Try the next PHP release without breaking the pipeline</a></li><li class="docs-toc__item"><a href="#testing-the-next-php-release">Testing the next PHP release</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
   <span>Documents Preflight <span data-docs-version>0.14.0</span></span>

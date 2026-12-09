@@ -82,7 +82,7 @@ registry:</p>
 <pre tabindex="0"><code class="language-yaml">include:
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;sha&gt; # &lt;version&gt;
     inputs:
-      image: php:8.5-cli-trixie@sha256:&lt;digest&gt;
+      image: php:8.6-cli-trixie@sha256:&lt;digest&gt;
 </code></pre>
 <h3 id="on-a-gitlab-or-group-without-the-proxy">On a GitLab or group without the <span class="docs-heading-tail"><span>proxy</span><a class="docs-heading-link" aria-label="Link to this section" href="#on-a-gitlab-or-group-without-the-proxy">#</a></span></h3>
 <p>Set <code>image_prefix</code> to Docker Hub itself:</p>

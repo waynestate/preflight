@@ -43,7 +43,7 @@
       <article class="docs-article"><h1 id="components"><span class="docs-heading-tail"><span>Components</span><a class="docs-heading-link" aria-label="Link to this section" href="#components">#</a></span></h1>
 <p>Every GitLab CI component Preflight ships, with its include example, its inputs and their defaults, and the jobs and timeouts each template defines. Add one include to your app's <code>.gitlab-ci.yml</code>, then follow the per-component guide for setup. Like a real pre-flight check, the point is to find the fault on the ground, where it is cheap to fix.</p>
 <aside class="docs-callout docs-callout--note" role="note"><p class="docs-callout__label">Note</p><p>Components are GA on the Free tier since GitLab 17.0. They work only within the same GitLab instance that hosts this project.</p></aside>
-<p><img src="../readme/checklist.svg" alt="Preflight's before-takeoff checklist card. 1 PROCTOR, checked; 2 PHP tests, 8.3, 8.4 and 8.5 pass; 3 Composer audit, no advisories; 4 SBOM, validated; 5 Pint, clean; 6 PHPStan, no errors; 7 ESLint and Prettier, clean; 8 a11y with axe-core, no violations; 9 clearance, cleared for takeoff. Beside it the annunciator panel lights a green lamp per check, the contract lamp and the clearance, with freshness marked coming soon, and lists all eighteen components in two columns, every one in the 0.14.0 tag." /></p>
+<p><img src="../readme/checklist.svg" alt="Preflight's before-takeoff checklist card. 1 PROCTOR, checked; 2 PHP tests, 8.3, 8.4, 8.5 and 8.6 pass; 3 Composer audit, no advisories; 4 SBOM, validated; 5 Pint, clean; 6 PHPStan, no errors; 7 ESLint and Prettier, clean; 8 a11y with axe-core, no violations; 9 clearance, cleared for takeoff. Beside it the annunciator panel lights a green lamp per check, the contract lamp and the clearance, with freshness marked coming soon, and lists all eighteen components in two columns, every one in the 0.14.0 tag." /></p>
 <p>The checklist, item by item, with each item's job and timeout read from <code>templates/</code>:</p>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -226,7 +226,7 @@
 <tr>
 <td><code>image</code></td>
 <td>string</td>
-<td><code>php:8.5-cli-trixie@sha256:e33c9c494e41d56e18c4e9609b98dbdeac68682916cd7d2917582492a6e15618</code></td>
+<td><code>php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13</code></td>
 <td>Docker image for the job.</td>
 </tr>
 <tr>
@@ -281,7 +281,7 @@
 </table></div>
 <p>From <code>templates/proctor/template.yml</code>: the single job (named by <code>job_name</code>) runs in the <code>test</code> stage by default, is <code>interruptible: true</code>, and has a timeout of 30 minutes. It installs Composer with the official getcomposer.org installer, verifies the installer's SHA-384 against composer.github.io/installer.sig, and pins the installed version to <code>composer_version</code>. It then runs <code>composer install --no-interaction --no-progress --no-plugins --no-scripts --ignore-platform-reqs</code>, so the app's plugins and scripts never run with the job's access and the app's PHP version and extensions are not required. The command's output goes through a plain redirect (not <code>tee</code>) to <code>gl-code-quality-report.json</code> at the project root, which keeps PROCTOR's exit code as the job result and gives the artifact the same path for every <code>working_dir</code>, including <code>.</code>. The report is published as a Code Quality report with <code>when: always</code>. Before the command runs, a guard adds <code>--record &quot;$CI_PROJECT_DIR/proctor.json&quot;</code> when the command is a plain <code>proctor check</code> line (letters, digits, spaces and <code>/ . _ = : , @ % + -</code> only, no <code>--record</code> of its own) and the app's PROCTOR lists <code>--record</code> in its help (0.11.0 and later); the guard reads the command from the job variable <code>PREFLIGHT_PROCTOR_COMMAND</code> and cannot change the job's result. The artifact keeps <code>proctor.json</code> (<code>paths</code>, <code>expire_in: 30 days</code>), PROCTOR's JSON report for Rollcall's <code>ROLLCALL_PROCTOR_SOURCE=gitlab</code> reader; on PROCTOR 0.10.0 or older no file is written and the runner only warns.</p>
 <h2 id="php-test"><span class="docs-heading-tail"><span>php-test</span><a class="docs-heading-link" aria-label="Link to this section" href="#php-test">#</a></span></h2>
-<p>Runs the test command on each supported PHP version through <code>parallel:matrix</code>. PHP 8.6 runs as an advisory job that may fail; the required matrix is 8.3, 8.4, 8.5.</p>
+<p>Runs the test command on each supported PHP version through <code>parallel:matrix</code>. The default matrix is 8.3, 8.4, 8.5 and 8.6, all required; <code>php_advisory_version</code> defaults to empty, so there is no advisory job unless you set one.</p>
 <pre tabindex="0"><code class="language-yaml">include:
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
     inputs:
@@ -324,14 +324,14 @@
 <tr>
 <td><code>php_versions</code></td>
 <td>array</td>
-<td><code>[&quot;8.3&quot;, &quot;8.4&quot;, &quot;8.5&quot;]</code></td>
+<td><code>[&quot;8.3&quot;, &quot;8.4&quot;, &quot;8.5&quot;, &quot;8.6&quot;]</code></td>
 <td>PHP versions to test against.</td>
 </tr>
 <tr>
 <td><code>php_advisory_version</code></td>
 <td>string</td>
-<td><code>&quot;8.6&quot;</code></td>
-<td>One more PHP version tested in a separate <code>&lt;job_name&gt;-advisory</code> job that may fail (<code>allow_failure: true</code>). Default <code>8.6</code> (the newest line, not yet required); set it to <code>&quot;&quot;</code> for no advisory job. A release candidate still works (for example <code>8.7-rc</code>). Never add a release candidate to <code>php_versions</code>.</td>
+<td><code>&quot;&quot;</code></td>
+<td>One more PHP version tested in a separate <code>&lt;job_name&gt;-advisory</code> job that may fail (<code>allow_failure: true</code>). Defaults to empty, so there is no advisory job unless you set it. A release candidate tag still works (for example <code>8.7-rc</code>). Never add a release candidate to <code>php_versions</code>.</td>
 </tr>
 <tr>
 <td><code>composer_version</code></td>
@@ -365,17 +365,17 @@
 </tr>
 </tbody>
 </table></div>
-<p>From <code>templates/php-test/template.yml</code>: one job is created per entry in <code>php_versions</code> through <code>parallel:matrix</code>; <code>PHP_VERSION</code> becomes a CI/CD variable in each job, which the image input's default expands, and each job runs the newest patch release of its version. The default image is deliberately tag-pinned (the template points at the README section Updating image pins). Each job installs Composer the same way as proctor, runs <code>composer install --no-interaction --no-progress</code>, and then the test command. The jobs are <code>interruptible: true</code> with a timeout of 30 minutes. The <code>&lt;job_name&gt;-advisory</code> job runs the same script on <code>php_advisory_version</code> (default <code>8.6</code>) with <code>allow_failure: true</code>, and it is skipped while that input is empty. Because the official 8.6 image ships without <code>mbstring</code>, the script installs it first when <code>php -m</code> does not list it (a no-op on 8.3 to 8.5), so PHPUnit can start.</p>
+<p>From <code>templates/php-test/template.yml</code>: one job is created per entry in <code>php_versions</code> through <code>parallel:matrix</code>; <code>PHP_VERSION</code> becomes a CI/CD variable in each job, which the image input's default expands, and each job runs the newest patch release of its version. The default image is deliberately tag-pinned (the template points at the README section Updating image pins). Each job installs Composer the same way as proctor, runs <code>composer install --no-interaction --no-progress</code>, and then the test command. The jobs are <code>interruptible: true</code> with a timeout of 30 minutes. The <code>&lt;job_name&gt;-advisory</code> job runs the same script on <code>php_advisory_version</code> (default empty) with <code>allow_failure: true</code>, and it is skipped while that input is empty. Because the official 8.6 image ships without <code>mbstring</code>, the script installs it first when <code>php -m</code> does not list it (a no-op on 8.3 to 8.5), so PHPUnit can start.</p>
 <h3 id="caching"><span class="docs-heading-tail"><span>Caching</span><a class="docs-heading-link" aria-label="Link to this section" href="#caching">#</a></span></h3>
 <p>The jobs always cache Composer downloads in <code>.composer-cache/</code> so repeat runs do not re-download every package. The cache key is fixed per PHP version, not a <code>composer.lock</code> hash, so a lock change downloads only the packages that changed and each PHP version gets its own cache. The template sets <code>COMPOSER_CACHE_DIR</code> to <code>$CI_PROJECT_DIR/.composer-cache</code>, uses the fixed key <code>preflight-php-${PHP_VERSION}</code>, caches the path <code>.composer-cache/</code>, and uses the policy <code>pull-push</code>.</p>
 <h3 id="try-the-next-php-release-without-breaking-the-pipeline">Try the next PHP release without breaking the <span class="docs-heading-tail"><span>pipeline</span><a class="docs-heading-link" aria-label="Link to this section" href="#try-the-next-php-release-without-breaking-the-pipeline">#</a></span></h3>
-<p>By default the component already runs 8.6 in the <code>&lt;job_name&gt;-advisory</code> job that may fail, so this second include is only needed when you want to pin a release candidate tag or run the trial under your own job name. Include <code>php-test</code> a second time for the release that is not supported yet, name that job, and let it fail. The name is what lets your own <code>.gitlab-ci.yml</code> loosen only that job:</p>
+<p>The default matrix stops at the newest supported release, and <code>php_advisory_version</code> defaults to empty, so this second include is how you trial the release that is not supported yet. Include <code>php-test</code> a second time for that release, name that job, and let it fail. While the release only has release candidate images, name the rc tag in <code>image</code>. The name is what lets your own <code>.gitlab-ci.yml</code> loosen only that job:</p>
 <pre tabindex="0"><code class="language-yaml">include:
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@&lt;full commit SHA&gt; # &lt;tag&gt;
     inputs:
-      php_versions: [&quot;8.6&quot;]
+      php_versions: [&quot;8.7&quot;]
       job_name: php-test-next
-      # While 8.6 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie
+      # While 8.7 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie
       # image: &quot;php:${PHP_VERSION}-rc-cli-trixie&quot;
 
 php-test-next:
@@ -453,7 +453,7 @@ php-test-next:
 <h3 id="run-it-on-a-schedule">Run it on a <span class="docs-heading-tail"><span>schedule</span><a class="docs-heading-link" aria-label="Link to this section" href="#run-it-on-a-schedule">#</a></span></h3>
 <p>New advisories are published after code is merged, so a green pipeline today can be stale tomorrow. Create a weekly pipeline schedule on the default branch: project settings, Build, Pipeline schedules. The component needs nothing extra; it carries only the <code>tag_pipeline</code> rule, which is off by default, so it runs in scheduled pipelines like any other. Creating the schedule is a project setting, not a file in the app's repo, and someone with Maintainer rights on the app must do it. It is the one preflight check that books its own flight time.</p>
 <h2 id="composer-ci"><span class="docs-heading-tail"><span>composer-ci</span><a class="docs-heading-link" aria-label="Link to this section" href="#composer-ci">#</a></span></h2>
-<p>Runs <code>composer install</code> and then <code>composer ci</code>, and fails the pipeline when either fails, for example on a lock file that is missing a package <code>composer.json</code> requires. The nine stack repos that hand-write this job can replace their copies with one include.</p>
+<p>Runs <code>composer install</code> and then <code>composer ci</code>, and fails the pipeline when either fails, for example on a lock file that is missing a package <code>composer.json</code> requires. The nine stack repos that hand-write this job can replace their copies with one include. The image stays on <code>composer:2.11.1</code>, which ships PHP 8.5: Composer's official image has no 8.6 build.</p>
 <pre tabindex="0"><code class="language-yaml">include:
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
     inputs:
@@ -1560,7 +1560,7 @@ php-test-next:
 <tr>
 <td><code>image</code></td>
 <td>string</td>
-<td><code>php:8.5-cli-trixie@sha256:e33c9c494e41d56e18c4e9609b98dbdeac68682916cd7d2917582492a6e15618</code></td>
+<td><code>php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13</code></td>
 <td>Container image for the job. It needs PHP 8.3 or later; the job installs any missing <code>php_extensions</code> itself.</td>
 </tr>
 <tr>

@@ -27,7 +27,7 @@ Each component whose image comes from Docker Hub (`proctor`, `php-test`, `compos
 include:
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@<sha> # <version>
     inputs:
-      image: php:8.5-cli-trixie@sha256:<digest>
+      image: php:8.6-cli-trixie@sha256:<digest>
 ```
 
 ### On a GitLab or group without the proxy [#](https://preflight.apps.wayne.edu/docs/guides/dependency-caching.html#on-a-gitlab-or-group-without-the-proxy)

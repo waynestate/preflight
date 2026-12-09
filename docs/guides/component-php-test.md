@@ -108,8 +108,7 @@ The value goes into the image tag, `php:<version>-cli-trixie`, so any tag the of
 empty string for no advisory job. The job warns, it never blocks; move the version into `php_versions` only once it
 is a final, supported release.
 
-Preflight's own pipeline sets the input, so its advisory job runs the fixture app on a release candidate and
-proves the input in a real pipeline (BEST_PRACTICES 6.4). When the 8.6 image shipped without the `mbstring`
+Preflight's own pipeline does not set the input now: 8.6 is in the required matrix, and no newer release candidate image exists yet. It sets the input again when the next one ships, to prove it in a real pipeline (BEST_PRACTICES 6.4). When the 8.6 image shipped without the `mbstring`
 extension, which PHPUnit needs, the job stopped before the first test; the template now installs `mbstring` when the
 image lacks it, so PHPUnit starts. That is the point of the job: you hear about it from a yellow warning, well before
 it could turn a required job red.
