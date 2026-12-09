@@ -171,8 +171,8 @@
               <p class="item__why">Checks the app against the stack's standards and publishes the result as a GitLab Code Quality report.</p>
               <code class="item__cmd">vendor/bin/proctor check --format=codequality</code>
             </li>
-            <li class="item" data-step="1" data-lights="php83 php84 php85">
-              <p class="item__row"><span class="item__name">PHP tests</span><span class="item__dots" aria-hidden="true"></span><span class="item__resp">8.3 · 8.4 · 8.5 pass</span><span class="item__tick" aria-hidden="true"></span></p>
+            <li class="item" data-step="1" data-lights="php83 php84 php85 php86">
+              <p class="item__row"><span class="item__name">PHP tests</span><span class="item__dots" aria-hidden="true"></span><span class="item__resp">8.3 · 8.4 · 8.5 · 8.6 pass</span><span class="item__tick" aria-hidden="true"></span></p>
               <p class="item__why">One job per supported PHP version, through <code>parallel:matrix</code>. End-of-life PHP is not on the list.</p>
               <code class="item__cmd">vendor/bin/phpunit</code>
             </li>
@@ -223,6 +223,7 @@
               <li class="lamp" data-lamp="php83"><span class="lamp__face">PHP 8.3</span></li>
               <li class="lamp" data-lamp="php84"><span class="lamp__face">PHP 8.4</span></li>
               <li class="lamp" data-lamp="php85"><span class="lamp__face">PHP 8.5</span></li>
+              <li class="lamp" data-lamp="php86"><span class="lamp__face">PHP 8.6</span></li>
               <li class="lamp" data-lamp="audit"><span class="lamp__face">AUDIT</span></li>
               <li class="lamp" data-lamp="sbom"><span class="lamp__face">SBOM</span></li>
               <li class="lamp" data-lamp="pint"><span class="lamp__face">PINT</span></li>
@@ -318,7 +319,7 @@
             <summary>7 inputs</summary>
             <dl>
               <dt>stage</dt><dd><code>test</code></dd>
-              <dt>image</dt><dd><code>php:8.5-cli-trixie@sha256:…</code></dd>
+              <dt>image</dt><dd><code>php:8.6-cli-trixie@sha256:…</code></dd>
               <dt>composer_version</dt><dd><code>2.11.1</code></dd>
               <dt>allow_failure</dt><dd><code>false</code></dd>
               <dt>proctor_command</dt><dd><code>vendor/bin/proctor check --format=codequality</code></dd>
@@ -332,7 +333,7 @@
           <span class="placard__screws" aria-hidden="true"></span>
           <p class="placard__tag placard__tag--tagged">in 0.14.0</p>
           <h3 class="placard__name">php-test</h3>
-          <p class="placard__aside">Three engines, all running.</p>
+          <p class="placard__aside">Four engines, all running.</p>
           <p class="placard__line">The test command on each supported PHP version, one job per version.</p>
 <pre class="placard__code"><code>- component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0</code></pre>
           <details class="placard__inputs">
@@ -340,7 +341,7 @@
             <dl>
               <dt>stage</dt><dd><code>test</code></dd>
               <dt>image</dt><dd><code>php:${PHP_VERSION}-cli-trixie</code></dd>
-              <dt>php_versions</dt><dd><code>["8.3", "8.4", "8.5"]</code></dd>
+              <dt>php_versions</dt><dd><code>["8.3", "8.4", "8.5", "8.6"]</code></dd>
               <dt>composer_version</dt><dd><code>2.11.1</code></dd>
               <dt>test_command</dt><dd><code>vendor/bin/phpunit</code></dd>
               <dt>working_dir</dt><dd><code>.</code></dd>
@@ -359,7 +360,7 @@
             <summary>6 inputs</summary>
             <dl>
               <dt>stage</dt><dd><code>test</code></dd>
-              <dt>image</dt><dd><code>php:8.5-cli-trixie@sha256:…</code></dd>
+              <dt>image</dt><dd><code>php:8.6-cli-trixie@sha256:…</code></dd>
               <dt>service_image</dt><dd><code>mysql:5.6.51@sha256:…</code></dd>
               <dt>migrate_command</dt><dd><code>php artisan migrate --force --no-interaction</code></dd>
               <dt>tags</dt><dd><code>["amd64"]</code></dd>

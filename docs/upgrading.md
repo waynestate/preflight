@@ -9,6 +9,18 @@ This page is the checklist for moving an app from one Preflight pin to the next,
 
 Every input and job name a component offers is recorded in `contract/inputs.json`, and Preflight's build fails when a template drifts from it, so the file is the exact list of what moved. Before you move a pin, diff it between your tag and the next one (for example `git diff 0.4.0 0.5.0 -- contract/inputs.json` in a clone of Preflight) and check each line against that version's Breaking and Steps below. [The inputs contract](guides/inputs-contract.md) explains what each kind of change means for your include.
 
+## Unreleased
+
+PHP 8.6 moves into the required php-test matrix: `php_versions` defaults to `["8.3", "8.4", "8.5", "8.6"]`, and
+`php_advisory_version` defaults to empty, so there is no separate advisory job unless you set one. The proctor and
+mysql56-migrate default image moves to `php:8.6-cli-trixie` (pinned by digest). The Composer components stay on
+`composer:2.11.1`, which ships PHP 8.5 because Composer's official image has no 8.6 build.
+
+### Opting out of 8.6
+
+Set `php_versions: ["8.3", "8.4", "8.5"]` to stay on the old list (and `php_advisory_version: "8.6"` to keep 8.6
+running as a non-blocking advisory job).
+
 ## 0.9.0
 
 Released 2026-11-12. A sixteenth component, `composer-ci`, one new input on `proctor`, the consumer a11y kit, and two

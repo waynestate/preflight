@@ -5,7 +5,7 @@ description: Runs the test command on each supported PHP version through `parall
 
 # The php-test component
 
-Every engine gets its own check: this component runs your test command once per supported PHP version. PHP 8.6 runs as an advisory job that may fail; the required matrix is 8.3, 8.4, 8.5. This page shows how to add the `php-test` component to your app's `.gitlab-ci.yml`, how the matrix and the cache work, and how to trial the next PHP release. Next, add the [composer-audit component](component-composer-audit.md).
+Every engine gets its own check: this component runs your test command once per supported PHP version. The default matrix is 8.3, 8.4, 8.5 and 8.6, all required; `php_advisory_version` defaults to empty, so there is no advisory job unless you set one. This page shows how to add the `php-test` component to your app's `.gitlab-ci.yml`, how the matrix and the cache work, and how to trial the next PHP release. Next, add the [composer-audit component](component-composer-audit.md).
 
 ## Include the component
 
@@ -26,8 +26,8 @@ include:
 | `job_name` | string | `php-test` | Name of the job. Set it when you include this component more than once. |
 | `image` | string | `php:${PHP_VERSION}-cli-trixie` | Docker image for the jobs. The default carries the literal `${PHP_VERSION}`, which GitLab expands in the image at job time. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
-| `php_versions` | array | `["8.3", "8.4", "8.5"]` | PHP versions to test against. |
-| `php_advisory_version` | string | `"8.6"` | One more PHP version tested in a separate `<job_name>-advisory` job that may fail (`allow_failure: true`). Default `8.6` (the newest line, not yet required); set it to `""` for no advisory job. A release candidate still works (for example `8.7-rc`). Never add a release candidate to `php_versions`. |
+| `php_versions` | array | `["8.3", "8.4", "8.5", "8.6"]` | PHP versions to test against. |
+| `php_advisory_version` | string | `""` | One more PHP version tested in a separate `<job_name>-advisory` job that may fail (`allow_failure: true`). Defaults to empty, so there is no advisory job unless you set it. A release candidate tag still works (for example `8.7-rc`). Never add a release candidate to `php_versions`. |
 | `composer_version` | string | `2.11.1` | Composer version to install, 2.9.6 or later. |
 | `test_command` | string | `vendor/bin/phpunit` | The test command to run. |
 | `working_dir` | string | `.` | Directory to run the command in, relative to the project root. |
@@ -41,9 +41,13 @@ Set `tag_pipeline: release-only` when a tag is cut from a commit that main alrea
 
 Set `tier: full` to run this job only on nightly, tag and manual pipelines. It needs the repo's workflow rules to set `PREFLIGHT_TIER` (see Recommended pipeline shape).
 
+### Opting out of 8.6
+
+Set `php_versions: ["8.3", "8.4", "8.5"]` to stay on the old list. To keep 8.6 running without making it required, pair that with `php_advisory_version: "8.6"`: it then runs in the `<job_name>-advisory` job that may fail.
+
 ## What the jobs do
 
-The array input feeds `parallel:matrix` directly, so one job is created per PHP version. `PHP_VERSION` becomes a CI/CD variable in each job, which the `image` input's default expands at job time. The default image is deliberately tag-pinned, so each job runs the newest patch release of its PHP version. The `<job_name>-advisory` job runs the same script on `php_advisory_version` (default `8.6`) with `allow_failure: true`, and is skipped while that input is empty. Each job is `interruptible: true` with a `timeout: 30 minutes`, and its script:
+The array input feeds `parallel:matrix` directly, so one job is created per PHP version. `PHP_VERSION` becomes a CI/CD variable in each job, which the `image` input's default expands at job time. The default image is deliberately tag-pinned, so each job runs the newest patch release of its PHP version. The `<job_name>-advisory` job runs the same script on `php_advisory_version` (default empty) with `allow_failure: true`, and is skipped while that input is empty. Each job is `interruptible: true` with a `timeout: 30 minutes`, and its script:
 
 1. Installs `unzip` and `git` with `apt-get`, because the `php:*-cli` images do not ship them (the images are Debian-based, so `apt` is used).
 2. Installs `mbstring` only when `php -m` does not list it (with `libonig-dev` and `docker-php-ext-install`), because the official 8.6 image ships without it and PHPUnit needs it; a no-op on 8.3 to 8.5.
@@ -70,15 +74,15 @@ variables:
 
 ## Try the next PHP release without breaking the pipeline
 
-By default the component already runs 8.6 in the `<job_name>-advisory` job that may fail, so this second include is only needed when you want to pin a release candidate tag or run the trial under your own job name. Include `php-test` a second time for the release that is not supported yet, name that job, and let it fail. The name is what lets your own `.gitlab-ci.yml` loosen only that job:
+The default matrix stops at the newest supported release, and `php_advisory_version` defaults to empty, so this second include is how you trial the release that is not supported yet. Include `php-test` a second time for that release, name that job, and let it fail. While the release only has release candidate images, name the rc tag in `image`. The name is what lets your own `.gitlab-ci.yml` loosen only that job:
 
 ```yaml
 include:
   - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@<full commit SHA> # <tag>
     inputs:
-      php_versions: ["8.6"]
+      php_versions: ["8.7"]
       job_name: php-test-next
-      # While 8.6 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie
+      # While 8.7 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie
       # image: "php:${PHP_VERSION}-rc-cli-trixie"
 
 php-test-next:
@@ -89,7 +93,7 @@ A red `php-test-next` job is an early warning, not a stop. Drop the `allow_failu
 
 ## Testing the next PHP release
 
-By default the component already adds the `<job_name>-advisory` job, running your tests on 8.6 (the newest line, not yet required). Set `php_advisory_version` to a release candidate tag to trial that instead:
+The input defaults to empty, so there is no advisory job unless you set it. Set `php_advisory_version` to a release candidate tag to add one:
 
 ```yaml
 include:
@@ -104,7 +108,7 @@ The value goes into the image tag, `php:<version>-cli-trixie`, so any tag the of
 empty string for no advisory job. The job warns, it never blocks; move the version into `php_versions` only once it
 is a final, supported release.
 
-Preflight's own pipeline leaves the input at its default, so its advisory job runs the fixture app on PHP 8.6 and
+Preflight's own pipeline sets the input, so its advisory job runs the fixture app on a release candidate and
 proves the input in a real pipeline (BEST_PRACTICES 6.4). When the 8.6 image shipped without the `mbstring`
 extension, which PHPUnit needs, the job stopped before the first test; the template now installs `mbstring` when the
 image lacks it, so PHPUnit starts. That is the point of the job: you hear about it from a yellow warning, well before
