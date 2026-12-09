@@ -111,7 +111,7 @@ commit SHA of a commit at or after it.</p></aside>
 <tr>
 <td><code>image</code></td>
 <td>string</td>
-<td><code>mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579</code></td>
+<td><code>mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5</code></td>
 <td>Playwright image the job runs in (amd64 and arm64). It carries Node and Chromium; its <code>vX.Y.Z</code> tag sets the playwright npm version.</td>
 </tr>
 <tr>
@@ -203,7 +203,7 @@ nothing stops the job as a configuration error, so a moved docs folder cannot qu
 <p>From <code>templates/a11y/template.yml</code>, the job (named by <code>job_name</code>) runs in the <code>test</code> stage by default, is
 <code>interruptible: true</code>, and has a timeout of 30 minutes. In order:</p>
 <ol>
-<li>Reads the Playwright version from the image tag (<code>playwright:v1.65.1-noble</code> gives <code>1.65.1</code>), unless
+<li>Reads the Playwright version from the image tag (<code>playwright:v1.65.2-noble</code> gives <code>1.65.2</code>), unless
 <code>playwright_version</code> is set, so the npm package always matches the browsers in the image.</li>
 <li>Installs <code>playwright</code>, <code>@axe-core/playwright</code> and <code>axe-core</code> at those exact versions with <code>npm install --ignore-scripts</code> into a temporary folder outside the project. Nothing is added to the app's <code>package.json</code>, and no
 install script runs.</li>

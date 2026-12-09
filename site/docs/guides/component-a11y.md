@@ -58,7 +58,7 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `a11y` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579` | Playwright image the job runs in (amd64 and arm64). It carries Node and Chromium; its `vX.Y.Z` tag sets the playwright npm version. |
+| `image` | string | `mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5` | Playwright image the job runs in (amd64 and arm64). It carries Node and Chromium; its `vX.Y.Z` tag sets the playwright npm version. |
 | `allow_failure` | boolean | `false` | Whether the job can fail without failing the pipeline. Set it to `true` while a site fixes its first findings. |
 | `site_dir` | string | `site` | Static folder to serve, relative to the project root. Page globs expand in it. A relative path; GitLab refuses the pipeline at creation if it is not. |
 | `pages` | array | `["**/*.html"]` | Pages to check, relative to the site root: paths (`index.html`, `docs/`) or globs (`docs/**/*.html`). A glob must match at least one file. |
@@ -83,7 +83,7 @@ Set `tier: full` to run this job only on nightly, tag and manual pipelines. It n
 
 From `templates/a11y/template.yml`, the job (named by `job_name`) runs in the `test` stage by default, is `interruptible: true`, and has a timeout of 30 minutes. In order:
 
-1. Reads the Playwright version from the image tag (`playwright:v1.65.1-noble` gives `1.65.1`), unless `playwright_version` is set, so the npm package always matches the browsers in the image.
+1. Reads the Playwright version from the image tag (`playwright:v1.65.2-noble` gives `1.65.2`), unless `playwright_version` is set, so the npm package always matches the browsers in the image.
 2. Installs `playwright`, `@axe-core/playwright` and `axe-core` at those exact versions with `npm install --ignore-scripts` into a temporary folder outside the project. Nothing is added to the app's `package.json`, and no install script runs.
 3. Writes the inputs as JSON and the checker (`templates/a11y/check.mjs`, inlined in the template, because a component ships only its `template.yml`), then runs it from the project root.
 4. Serves `site_dir` on a local port (or uses `base_url`), opens each page in each mode, runs axe-core, and writes the reports.
