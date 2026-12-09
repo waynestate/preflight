@@ -56,7 +56,7 @@ commit SHA with the tag in a trailing comment, and set `git_author`:
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       git_author: "Preflight Bot <preflight-bot@example.com>"
 ```

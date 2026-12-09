@@ -24,7 +24,7 @@ commit SHA, and the same checklist flies on every push.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       test_command: vendor/bin/phpunit
 ```
@@ -35,6 +35,6 @@ include:
 - [Install](install.md): the requirements, the include snippet, and how to verify the pipeline picked the component up.
 - [Reference](reference/components.md): every component, with its include example, inputs and defaults.
 
-Preflight 0.13.1; GitLab components are GA on the Free tier since GitLab 17.0; MIT licensed.
+Preflight 0.13.2; GitLab components are GA on the Free tier since GitLab 17.0; MIT licensed.
 
 Agents: fetch [https://preflight.apps.wayne.edu/llms.txt](https://preflight.apps.wayne.edu/llms.txt) for a machine-readable index of this manual.

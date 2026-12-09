@@ -13,7 +13,7 @@ Goal: your app's pipeline fails whenever a locked dependency has a known advisor
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: .
 ```

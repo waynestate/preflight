@@ -49,7 +49,7 @@ what each input does, and how CREED's severity words map to npm's.</p>
 <p>Goal: your app's pipeline fails whenever a locked runtime npm package has a known high or critical advisory. Add the
 include to your app's <code>.gitlab-ci.yml</code>:</p>
 <pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: .
 </code></pre>

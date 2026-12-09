@@ -32,7 +32,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a full commit SHA with 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 With no inputs, the job serves the `site/` folder on a local port and checks every `.html` file in it at WCAG 2.1 AA.
@@ -45,7 +45,7 @@ To hold the stack's floor, WCAG 2.2 AA, and to name the pages:
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       site_dir: site
       pages: ["index.html", "docs/**/*.html"]
@@ -105,7 +105,7 @@ A site that has never been checked usually has a few findings. Land the gate fir
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       allow_failure: true
 ```
@@ -118,7 +118,7 @@ For pages a static folder cannot hold (a Laravel or raw-PHP app), point the job 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       base_url: $CI_ENVIRONMENT_URL
       pages: ["/", "about", "apply"]
@@ -137,7 +137,7 @@ php artisan route:list --method=GET --json \
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       base_url: $CI_ENVIRONMENT_URL
       pages: ["/", "about", "apply"]
@@ -167,7 +167,7 @@ a11y-pages:
       - a11y-snapshot/
 
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       stage: test
       site_dir: a11y-snapshot
@@ -189,7 +189,7 @@ Preflight's own repository runs this checker locally with `scripts/a11y.sh` (Lin
 Preflight owns the local a11y run (D-110): every stack repo copies one runner pair into its own `tools/a11y/`, and nothing else runs axe-core on a developer's machine. The kit is the `templates/a11y/consumer/` folder of the pinned Preflight release, copied over whole:
 
 ```
-git clone --depth 1 --branch 0.13.1 https://github.com/waynestate/preflight /tmp/preflight
+git clone --depth 1 --branch 0.13.2 https://github.com/waynestate/preflight /tmp/preflight
 mkdir -p tools/a11y
 cp /tmp/preflight/templates/a11y/consumer/* tools/a11y/
 ```

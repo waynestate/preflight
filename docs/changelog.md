@@ -15,6 +15,8 @@ are Git tags.
 
 ## 0.13.2 (2026-12-08)
 
+Tag commit: `fdf1b152c2c49212f3ed49d080d24b6318a3a00a` (pin this SHA, with `# 0.13.2` in a trailing comment).
+
 Patch release: the a11y component's default Playwright image is v1.65.2-noble. No input or job was renamed or removed.
 
 - Changed: the `a11y` component's default Playwright image is v1.65.2-noble (pinned by digest); the contract inputs, the consumer kit pin, the README, the a11y guide and the components reference show it.

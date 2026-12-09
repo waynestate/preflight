@@ -70,7 +70,7 @@ older PHP or needing an extension the image lacks still gets its report.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       proctor_command: vendor/bin/proctor check --format=codequality
 ```
@@ -109,7 +109,7 @@ Runs the test command on each supported PHP version through `parallel:matrix`. P
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       test_command: vendor/bin/phpunit
 ```
@@ -164,7 +164,7 @@ Runs `composer audit --locked` and fails on advisories.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: .
 ```
@@ -203,7 +203,7 @@ repos that hand-write this job can replace their copies with one include.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: .
 ```
@@ -233,7 +233,7 @@ New in 0.5.0; 0.4.0 does not include it.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       audit_level: high
 ```
@@ -261,7 +261,7 @@ Generates a CycloneDX SBOM with `cyclonedx/cyclonedx-php-composer`, validates it
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       output: sbom.cdx.json
 ```
@@ -284,7 +284,7 @@ Runs the app's own [Laravel Pint](https://laravel.com/docs/12.x/pint) in test mo
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       config: pint.json
 ```
@@ -307,7 +307,7 @@ Runs the app's own [PHPStan](https://phpstan.org/) and fails the pipeline on sta
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       config: phpstan.neon
       memory_limit: 1G
@@ -332,7 +332,7 @@ Runs the app's own [ESLint](https://eslint.org/) (and [Prettier](https://prettie
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       eslint_args: .
 ```
@@ -357,7 +357,7 @@ Runs [Gitleaks](https://github.com/gitleaks/gitleaks) over the checked-out tree 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/secret-detection@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/secret-detection@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 | Input | Type | Default | What it does |
@@ -383,7 +383,7 @@ curl and PHP, which the job uses for the registry round trip.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       group_id: "<your group id>"
 ```
@@ -417,7 +417,7 @@ jobs sit in `.pre`, so the gate matters only where release jobs exist.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 | Input | Type | Default | What it does |
@@ -440,7 +440,7 @@ auto-merges and what waits.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       git_author: "Preflight Bot <preflight-bot@example.com>"
 ```
@@ -483,7 +483,7 @@ No takeoff without a clean pre-flight.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/portability@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/portability@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       env: ["APP_KEY=${PORTABILITY_APP_KEY}", "APP_URL=https://myapp.example.edu"]
       session_login_path: /_portability/login
@@ -545,7 +545,7 @@ person to review. Every page gets a walk-round, in daylight and at night.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       pages: ["index.html", "docs/**/*.html"]
       wcag_tags: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
@@ -589,7 +589,7 @@ recorded version, so a new Squire never turns main red by itself: Renovate's Squ
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: deploy
 ```
@@ -621,7 +621,7 @@ database rule asks for exactly this. Old airframes still fly; you just check the
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/mysql56-migrate@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/mysql56-migrate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 A raw PHP app sets `migrate_command` to its own script (`php database/migrate.php`), which reads the same `DB_*`
@@ -679,7 +679,7 @@ on:
 
 jobs:
   ci:
-    uses: waynestate/preflight/.github/workflows/php-package.yml@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+    uses: waynestate/preflight/.github/workflows/php-package.yml@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 This workflow ships in the `0.1.1` tag, so pin the full commit SHA of the
@@ -858,13 +858,13 @@ default:
   interruptible: true
 
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 The `workflow:rules` block must live in the app's own file. A component
@@ -1149,7 +1149,7 @@ Preflight is a set of GitLab CI/CD components. Add them to the `include:` block 
 
 ```
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 Already included in [WELD](https://weld.apps.wayne.edu/) and in every [Sourdough](https://sourdough.apps.wayne.edu/) app. Use Preflight on its own to give a GitLab project you already have the stack's CI checks.
@@ -1217,9 +1217,9 @@ Cockpit placards
 
 ### Ten checks, one include each
 
-Each one is an ordinary GitLab job with typed inputs, and the defaults below are what you get if you set nothing. All ten are in the 0.13.1 tag, so pin the full commit SHA of the release tag, with the tag in a comment. Six more components ship in the same tag, and the docs cover each one: `secret-detection`, `squire-kit`, `portability`, `package-publish`, `renovate` and `npm-audit`. New in 0.12.0: a seventeenth component, `release-gate`, which fails a tag pipeline unless the default branch already ran a successful pipeline on the tagged commit. New in 0.10.0: `proctor` and `mysql56-migrate` default to PHP 8.5 (8.3 or later still flies through `image`), Playwright and Renovate move to new digests, Preflight's deploy kit follows Squire 0.11.1, and a `must-fail-composer-ci` job and two new guards make the pipeline do what the docs say it does. Nothing renamed, nothing removed. Since 0.9.0: `composer-ci` and `proctor`'s `check_path`; since 0.8.0, `portability`'s `session_header`. Every input on these placards is held to [a written contract](https://preflight.apps.wayne.edu/#contract).
+Each one is an ordinary GitLab job with typed inputs, and the defaults below are what you get if you set nothing. All ten are in the 0.13.2 tag, so pin the full commit SHA of the release tag, with the tag in a comment. Six more components ship in the same tag, and the docs cover each one: `secret-detection`, `squire-kit`, `portability`, `package-publish`, `renovate` and `npm-audit`. New in 0.12.0: a seventeenth component, `release-gate`, which fails a tag pipeline unless the default branch already ran a successful pipeline on the tagged commit. New in 0.10.0: `proctor` and `mysql56-migrate` default to PHP 8.5 (8.3 or later still flies through `image`), Playwright and Renovate move to new digests, Preflight's deploy kit follows Squire 0.11.1, and a `must-fail-composer-ci` job and two new guards make the pipeline do what the docs say it does. Nothing renamed, nothing removed. Since 0.9.0: `composer-ci` and `proctor`'s `check_path`; since 0.8.0, `portability`'s `session_header`. Every input on these placards is held to [a written contract](https://preflight.apps.wayne.edu/#contract).
 
-in 0.13.1
+in 0.13.2
 
 #### proctor
 
@@ -1228,7 +1228,7 @@ Watches the cabin.
 Runs PROCTOR's checks, publishes a Code Quality report and, since 0.5.0, keeps `proctor.json` for Rollcall.
 
 ```
-- component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+- component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **7 inputs**
@@ -1241,7 +1241,7 @@ Runs PROCTOR's checks, publishes a Code Quality report and, since 0.5.0, keeps `
 - **working_dir**: `.`
 - **check_path**: `""`
 
-in 0.13.1
+in 0.13.2
 
 #### php-test
 
@@ -1250,7 +1250,7 @@ Three engines, all running.
 The test command on each supported PHP version, one job per version.
 
 ```
-- component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+- component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **6 inputs**
@@ -1262,7 +1262,7 @@ The test command on each supported PHP version, one job per version.
 - **test_command**: `vendor/bin/phpunit`
 - **working_dir**: `.`
 
-in 0.13.1
+in 0.13.2
 
 #### mysql56-migrate
 
@@ -1271,7 +1271,7 @@ Practice on the runway you land on.
 Runs the app's migrations against a real MySQL 5.6.51, the version of Citadel's shared server, on the runner tagged `amd64`. SQLite waves through a `JSON` column or a too-long utf8mb4 index; 5.6 does not.
 
 ```
-- component: $CI_SERVER_FQDN/enterprise-apps/preflight/mysql56-migrate@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+- component: $CI_SERVER_FQDN/enterprise-apps/preflight/mysql56-migrate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **6 inputs**
@@ -1283,7 +1283,7 @@ Runs the app's migrations against a real MySQL 5.6.51, the version of Citadel's 
 - **tags**: `["amd64"]`
 - **php_extensions**: `["pdo_mysql"]`
 
-in 0.13.1
+in 0.13.2
 
 #### composer-audit
 
@@ -1292,7 +1292,7 @@ Checks the passenger list.
 `composer audit --locked`, failing on any advisory.
 
 ```
-- component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+- component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **3 inputs**
@@ -1301,7 +1301,7 @@ Checks the passenger list.
 - **image**: `composer:2.11.1@sha256:…`
 - **working_dir**: `.`
 
-in 0.13.1
+in 0.13.2
 
 #### sbom
 
@@ -1310,7 +1310,7 @@ The cargo manifest.
 A validated CycloneDX SBOM, published as an artifact. The plugin installs globally, so the app's files stay as they are.
 
 ```
-- component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+- component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **4 inputs**
@@ -1320,7 +1320,7 @@ A validated CycloneDX SBOM, published as an artifact. The plugin installs global
 - **omit_dev**: `true`
 - **output**: `sbom.cdx.json`
 
-in 0.13.1
+in 0.13.2
 
 #### pint
 
@@ -1329,7 +1329,7 @@ Uniform pressed.
 The app's own Laravel Pint in test mode. The app requires `laravel/pint` and ships a `pint.json`.
 
 ```
-- component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+- component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **4 inputs**
@@ -1339,7 +1339,7 @@ The app's own Laravel Pint in test mode. The app requires `laravel/pint` and shi
 - **config**: `pint.json`
 - **working_dir**: `.`
 
-in 0.13.1
+in 0.13.2
 
 #### phpstan
 
@@ -1348,7 +1348,7 @@ Instruments cross-checked.
 The app's own PHPStan, with a Code Quality report. The app requires `phpstan/phpstan` and ships a `phpstan.neon`.
 
 ```
-- component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+- component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **5 inputs**
@@ -1359,7 +1359,7 @@ The app's own PHPStan, with a Code Quality report. The app requires `phpstan/php
 - **memory_limit**: `1G`
 - **working_dir**: `.`
 
-in 0.13.1
+in 0.13.2
 
 #### eslint
 
@@ -1368,7 +1368,7 @@ The front cabin, too.
 The app's own ESLint and Prettier. The app requires `@waynestate/pinstripe`, `eslint` and `prettier`.
 
 ```
-- component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+- component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **5 inputs**
@@ -1379,7 +1379,7 @@ The app's own ESLint and Prettier. The app requires `@waynestate/pinstripe`, `es
 - **eslint_args**: `.`
 - **prettier**: `true`
 
-in 0.13.1
+in 0.13.2
 
 #### a11y
 
@@ -1388,7 +1388,7 @@ Boarding for every passenger.
 Opens the pages in Chromium and fails on any axe-core violation, with the reflow check at 320 px. It serves a static `site_dir`, or checks a running app at `base_url`.
 
 ```
-- component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+- component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **6 inputs**
@@ -1400,7 +1400,7 @@ Opens the pages in Chromium and fails on any axe-core violation, with the reflow
 - **base_url**: `""`
 - **wcag_tags**: `wcag21aa` and below
 
-in 0.13.1
+in 0.13.2
 
 #### composer-ci
 
@@ -1409,7 +1409,7 @@ Your checklist, flown as written.
 `composer install`, then the project's own `composer ci`, whose exit code decides the job. There is no `allow_failure` input: a red `composer ci` holds the pipeline.
 
 ```
-- component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+- component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **3 inputs**
@@ -1418,7 +1418,7 @@ Your checklist, flown as written.
 - **image**: `composer:2.11.1@sha256:…`
 - **working_dir**: `.`
 
-in 0.13.1
+in 0.13.2
 
 #### php-package.yml
 
@@ -1427,7 +1427,7 @@ Two cockpits, one checklist.
 Components stay inside one GitLab instance, so GitHub mirrors call this reusable workflow instead: `composer ci` on each PHP version, then a Composer audit.
 
 ```
-uses: waynestate/preflight/.github/workflows/php-package.yml@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+uses: waynestate/preflight/.github/workflows/php-package.yml@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 **3 inputs**
@@ -1522,13 +1522,13 @@ workflow:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 2 Switches · project settings
@@ -1559,7 +1559,7 @@ on:
 
 jobs:
   ci:
-    uses: waynestate/preflight/.github/workflows/php-package.yml@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+    uses: waynestate/preflight/.github/workflows/php-package.yml@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 4 Ground check · your machine
@@ -1771,6 +1771,8 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 ### Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
 ### 0.13.2 (2026-12-08) [#](https://preflight.apps.wayne.edu/docs/changelog.html#0-13-2-2026-12-08)
+
+Tag commit: `fdf1b152c2c49212f3ed49d080d24b6318a3a00a` (pin this SHA, with `# 0.13.2` in a trailing comment).
 
 Patch release: the a11y component's default Playwright image is v1.65.2-noble. No input or job was renamed or removed.
 
@@ -2142,7 +2144,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a full commit SHA with 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 With no inputs, the job serves the `site/` folder on a local port and checks every `.html` file in it at WCAG 2.1 AA.
@@ -2155,7 +2157,7 @@ To hold the stack's floor, WCAG 2.2 AA, and to name the pages:
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       site_dir: site
       pages: ["index.html", "docs/**/*.html"]
@@ -2215,7 +2217,7 @@ A site that has never been checked usually has a few findings. Land the gate fir
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       allow_failure: true
 ```
@@ -2228,7 +2230,7 @@ For pages a static folder cannot hold (a Laravel or raw-PHP app), point the job 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       base_url: $CI_ENVIRONMENT_URL
       pages: ["/", "about", "apply"]
@@ -2247,7 +2249,7 @@ php artisan route:list --method=GET --json \
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       base_url: $CI_ENVIRONMENT_URL
       pages: ["/", "about", "apply"]
@@ -2277,7 +2279,7 @@ a11y-pages:
       - a11y-snapshot/
 
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       stage: test
       site_dir: a11y-snapshot
@@ -2299,7 +2301,7 @@ Preflight's own repository runs this checker locally with `scripts/a11y.sh` (Lin
 Preflight owns the local a11y run (D-110): every stack repo copies one runner pair into its own `tools/a11y/`, and nothing else runs axe-core on a developer's machine. The kit is the `templates/a11y/consumer/` folder of the pinned Preflight release, copied over whole:
 
 ```
-git clone --depth 1 --branch 0.13.1 https://github.com/waynestate/preflight /tmp/preflight
+git clone --depth 1 --branch 0.13.2 https://github.com/waynestate/preflight /tmp/preflight
 mkdir -p tools/a11y
 cp /tmp/preflight/templates/a11y/consumer/* tools/a11y/
 ```
@@ -2344,7 +2346,7 @@ Goal: your app's pipeline fails whenever a locked dependency has a known advisor
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: .
 ```
@@ -2492,7 +2494,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a full commit SHA with 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       eslint_args: .
 ```
@@ -2636,7 +2638,7 @@ Goal: your app's pipeline fails whenever a locked runtime npm package has a know
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: .
 ```
@@ -2754,7 +2756,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a full commit SHA with 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       group_id: "<your group id>"
 ```
@@ -2798,7 +2800,7 @@ Goal: your app's test suite runs on each supported PHP version. The component ru
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       test_command: vendor/bin/phpunit
 ```
@@ -2879,7 +2881,7 @@ By default the component already adds the `<job_name>-advisory` job, running you
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       test_command: vendor/bin/phpunit
       php_advisory_version: "8.7-rc"
@@ -2917,7 +2919,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a commit SHA with the t
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       config: phpstan.neon
       memory_limit: 1G
@@ -3008,7 +3010,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a commit SHA with the t
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       config: pint.json
 ```
@@ -3090,7 +3092,7 @@ The job prints one `portability: <check>: problem: ...` line per problem as it f
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/portability@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/portability@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       env: ["APP_KEY=${PORTABILITY_APP_KEY}", "APP_URL=https://myapp.example.edu", "SESSION_DRIVER=cookie", "LOG_CHANNEL=stderr"]
       session_login_path: /_portability/login
@@ -3132,7 +3134,7 @@ An app that keeps its sessions in a database (WELD does) needs both replicas to 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/portability@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/portability@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       services: [{ name: "mysql:8.4.7@sha256:<digest>", alias: db, variables: { MYSQL_ROOT_PASSWORD: "portability", MYSQL_DATABASE: "app" } }]
       env: ["APP_KEY=${PORTABILITY_APP_KEY}", "DB_CONNECTION=mysql", "DB_HOST=db", "DB_DATABASE=app", "DB_USERNAME=root", "DB_PASSWORD=portability", "SESSION_DRIVER=database", "LOG_CHANNEL=stderr"]
@@ -3243,7 +3245,7 @@ Goal: your app's pipeline runs PROCTOR and publishes the result as a GitLab Code
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       proctor_command: vendor/bin/proctor check --format=codequality
 ```
@@ -3371,10 +3373,10 @@ Opt in by setting `tag_pipeline: release-only` on the test components you want s
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       tag_pipeline: release-only
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 ### Inputs [#](https://preflight.apps.wayne.edu/docs/guides/component-release-gate.html#inputs)
@@ -3430,7 +3432,7 @@ Add the include to the runner project's `.gitlab-ci.yml`, pinned to a full commi
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       git_author: "Preflight Bot <preflight-bot@example.com>"
 ```
@@ -3473,7 +3475,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a commit SHA with the t
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       output: sbom.cdx.json
 ```
@@ -3580,7 +3582,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to the full commit SHA of 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/secret-detection@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/secret-detection@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 ### Inputs [#](https://preflight.apps.wayne.edu/docs/guides/component-secret-detection.html#inputs)
@@ -3659,7 +3661,7 @@ Add the include to the app's `.gitlab-ci.yml`, pinned to a full commit SHA with 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: deploy
 ```
@@ -3703,7 +3705,7 @@ To include the component before the kit is clean, let the job fail without faili
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: deploy
       allow_failure: true # until 2026-12-01: kit cleanup
@@ -3893,7 +3895,7 @@ on:
 
 jobs:
   ci:
-    uses: waynestate/preflight/.github/workflows/php-package.yml@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+    uses: waynestate/preflight/.github/workflows/php-package.yml@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 ### Pin the include to a commit SHA [#](https://preflight.apps.wayne.edu/docs/guides/github-mirrors.html#pin-the-include-to-a-commit-sha)
@@ -4214,7 +4216,7 @@ This quick start adds the `php-test` component to an app, the same way the front
 2. **Add the include** to the app's `.gitlab-ci.yml`:
    ```yaml
    include:
-     - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+     - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
      inputs:
        test_command: vendor/bin/phpunit
    ```
@@ -4529,13 +4531,13 @@ default:
   interruptible: true
 
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 Note
@@ -4566,7 +4568,7 @@ Preflight is a set of GitLab CI/CD components that give every WSU app the same c
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       test_command: vendor/bin/phpunit
 ```
@@ -4577,7 +4579,7 @@ include:
 - [Install](https://preflight.apps.wayne.edu/docs/install.html): the requirements, the include snippet, and how to verify the pipeline picked the component up.
 - [Reference](https://preflight.apps.wayne.edu/docs/reference/components.html): every component, with its include example, inputs and defaults.
 
-Preflight 0.13.1; GitLab components are GA on the Free tier since GitLab 17.0; MIT licensed.
+Preflight 0.13.2; GitLab components are GA on the Free tier since GitLab 17.0; MIT licensed.
 
 Agents: fetch [https://preflight.apps.wayne.edu/llms.txt](https://preflight.apps.wayne.edu/llms.txt) for a machine-readable index of this manual.
 
@@ -4602,20 +4604,20 @@ All seven components
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 One component
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       test_command: vendor/bin/phpunit
 ```
@@ -4646,7 +4648,7 @@ Note
 
 Components are GA on the Free tier since GitLab 17.0. They work only within the same GitLab instance that hosts this project.
 
-![Preflight's before-takeoff checklist card. 1 PROCTOR, checked; 2 PHP tests, 8.3, 8.4 and 8.5 pass; 3 Composer audit, no advisories; 4 SBOM, validated; 5 Pint, clean; 6 PHPStan, no errors; 7 ESLint and Prettier, clean; 8 a11y with axe-core, no violations; 9 clearance, cleared for takeoff. Beside it the annunciator panel lights a green lamp per check, the contract lamp and the clearance, with freshness marked coming soon, and lists all seventeen components in two columns, every one in the 0.13.1 tag.](https://preflight.apps.wayne.edu/docs/readme/checklist.svg)
+![Preflight's before-takeoff checklist card. 1 PROCTOR, checked; 2 PHP tests, 8.3, 8.4 and 8.5 pass; 3 Composer audit, no advisories; 4 SBOM, validated; 5 Pint, clean; 6 PHPStan, no errors; 7 ESLint and Prettier, clean; 8 a11y with axe-core, no violations; 9 clearance, cleared for takeoff. Beside it the annunciator panel lights a green lamp per check, the contract lamp and the clearance, with freshness marked coming soon, and lists all seventeen components in two columns, every one in the 0.13.2 tag.](https://preflight.apps.wayne.edu/docs/readme/checklist.svg)
 
 The checklist, item by item, with each item's job and timeout read from `templates/`:
 
@@ -4696,7 +4698,7 @@ Runs `vendor/bin/proctor check --format=codequality` and publishes the result as
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       proctor_command: vendor/bin/proctor check --format=codequality
 ```
@@ -4723,7 +4725,7 @@ Runs the test command on each supported PHP version through `parallel:matrix`. P
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       test_command: vendor/bin/phpunit
 ```
@@ -4773,7 +4775,7 @@ Runs `composer audit --locked` and fails on advisories.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: .
 ```
@@ -4800,7 +4802,7 @@ Runs `composer install` and then `composer ci`, and fails the pipeline when eith
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: .
 ```
@@ -4822,7 +4824,7 @@ Runs `npm audit` on the app's `package-lock.json` and fails on advisories at or 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       audit_level: high
 ```
@@ -4846,7 +4848,7 @@ Generates a CycloneDX SBOM with `cyclonedx/cyclonedx-php-composer`, validates it
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       output: sbom.cdx.json
 ```
@@ -4871,7 +4873,7 @@ Runs the app's own [Laravel Pint](https://laravel.com/docs/12.x/pint) in test mo
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       config: pint.json
 ```
@@ -4896,7 +4898,7 @@ Runs the app's own [PHPStan](https://phpstan.org/) and fails the pipeline on sta
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       config: phpstan.neon
       memory_limit: 1G
@@ -4923,7 +4925,7 @@ Runs the app's own [ESLint](https://eslint.org/) (and [Prettier](https://prettie
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       eslint_args: .
 ```
@@ -4950,7 +4952,7 @@ Runs [Gitleaks](https://github.com/gitleaks/gitleaks) over the checked-out tree 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/secret-detection@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/secret-detection@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 | Input | Type | Default | What it does |
@@ -4973,7 +4975,7 @@ Publishes a semantic version tag to the GitLab group's built-in Composer registr
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       group_id: "<your group id>"
 ```
@@ -5001,7 +5003,7 @@ Fails a tag pipeline unless the default branch already ran a successful pipeline
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 | Input | Type | Default | What it does |
@@ -5019,7 +5021,7 @@ Runs [Renovate](https://docs.renovatebot.com/) as a scheduled or manual job that
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       git_author: "Preflight Bot <preflight-bot@example.com>"
 ```
@@ -5042,7 +5044,7 @@ Proves the app image runs the way OpenShift, Coolify and plain Docker run it, no
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/portability@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/portability@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       env: ["APP_KEY=${PORTABILITY_APP_KEY}", "APP_URL=https://myapp.example.edu"]
       session_login_path: /_portability/login
@@ -5095,7 +5097,7 @@ Opens the app's pages in a real Chromium browser with Playwright and runs axe-co
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       pages: ["index.html", "docs/**/*.html"]
       wcag_tags: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
@@ -5130,7 +5132,7 @@ Installs the Squire release a deploy kit records in its `.squire.json` and runs 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
     inputs:
       working_dir: deploy
 ```
@@ -5154,7 +5156,7 @@ Runs the app's migrations against MySQL 5.6.51, the version of Citadel's shared 
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/mysql56-migrate@332e96555524504c84867f3cfec3e3ca5d8ba652 # 0.13.1
+  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/mysql56-migrate@fdf1b152c2c49212f3ed49d080d24b6318a3a00a # 0.13.2
 ```
 
 mysql56-migrate ships in 0.6.0. A raw PHP app sets `migrate_command` to its own script.
