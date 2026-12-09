@@ -41,6 +41,7 @@
         { "name": "image_prefix", "type": "string", "default": "${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}", "regex": "^[^/\\s](\\S*[^/\\s])?$" },
         { "name": "working_dir", "type": "string", "default": ".", "regex": "^(\\.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$" },
         { "name": "abandoned", "type": "string", "default": "fail", "regex": "^(fail|report|ignore)$" },
+        { "name": "lock_sync", "type": "boolean", "default": true },
         { "name": "tag_pipeline", "type": "string", "default": "full", "regex": "^(full|release-only)$" }
       ],
       "jobs": ["composer-audit"]

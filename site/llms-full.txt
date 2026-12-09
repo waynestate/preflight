@@ -177,12 +177,15 @@ include:
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `working_dir` | string | `.` | Directory to run composer audit in, relative to the project root. |
 | `abandoned` | string | `fail` | How composer audit treats abandoned packages: fail (default), report (list them, do not fail) or ignore. |
+| `lock_sync` | boolean | `true` | Whether the job checks that `composer.json` and `composer.lock` agree before auditing. A drifted lock fails the job with a line that says to run `composer update --lock` and commit the lock. Set it to `false` to audit a lock you know is drifting. |
 | `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
 
 The job fails on three findings: a security advisory, a version on Packagist's malware list (Composer 2.10 reads it,
 fed by Aikido) and, while `abandoned` is `fail`, an abandoned package. The `abandoned` input relaxes only the last one.
-Composer asks Packagist on every run, so the job needs outbound HTTPS to packagist.org, and an unreachable Packagist
-fails the job instead of passing it. Preflight's own `must-fail-composer-audit` job proves all of this on fixed locks.
+With `lock_sync` (the default) the job first runs `composer validate` in `working_dir`, so a Renovate MR that changed
+`composer.json` but whose lock update failed fails here instead of merging green on a stale lock. Composer asks
+Packagist on every run, so the job needs outbound HTTPS to packagist.org, and an unreachable Packagist fails the job
+instead of passing it. Preflight's own `must-fail-composer-audit` job proves all of this on fixed locks.
 
 ##### Run it on a schedule
 
@@ -1774,6 +1777,7 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 ### Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
 - Added: the `npm-audit` component's `lock_sync` input (default `true`): before auditing, the job runs `npm ci --dry-run --ignore-scripts --no-audit --no-fund` in `working_dir` and fails when `package.json` and the lock file disagree, with a line that says to run `npm install` and commit the lock. A Renovate MR that changed `package.json` but whose lock update failed can no longer merge green on a lock the app no longer installs. New must-fail fixture `tests/npm-audit-fails/lock-drift`; `tests/check-npm-audit-fails` (sh and ps1) covers it, and the contract inputs, README, components reference and npm-audit guide show the input.
+- Added: the `composer-audit` component's `lock_sync` input (default `true`): before auditing, the job runs `composer validate --no-check-all --no-check-publish --no-interaction` in `working_dir` and fails when `composer.json` and `composer.lock` disagree, with a line that says to run `composer update --lock` and commit the lock. A Renovate MR that changed `composer.json` but whose lock update failed can no longer merge green on a stale lock. New must-fail fixture `tests/audit-fixtures/lock-drift`; `tests/check-composer-audit-fails` (sh and ps1) covers it, and the contract inputs, README, components reference and composer-audit guide show the input. Like `npm-audit`, the job now reads the app's own Composer cache (key `composer`, path `.cache/composer/`, `policy: pull`) for the Packagist metadata it fetches, so an audit next to the app's install job never overwrites what that job downloaded.
 
 ### 0.13.2 (2026-12-08) [#](https://preflight.apps.wayne.edu/docs/changelog.html#0-13-2-2026-12-08)
 
@@ -2366,6 +2370,7 @@ include:
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `working_dir` | string | `.` | Directory to run composer audit in, relative to the project root. |
 | `abandoned` | string | `fail` | How composer audit treats abandoned packages: fail (default), report (list them, do not fail) or ignore. |
+| `lock_sync` | boolean | `true` | Whether the job checks that `composer.json` and `composer.lock` agree before auditing. A drifted lock fails the job with a line that says to run `composer update --lock` and commit the lock. Set it to `false` to audit a lock you know is drifting. |
 | `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
 
 Note
@@ -2376,7 +2381,16 @@ Set `tag_pipeline: release-only` when a tag is cut from a commit that main alrea
 
 ### What the job does [#](https://preflight.apps.wayne.edu/docs/guides/component-composer-audit.html#what-the-job-does)
 
-The Composer image (`composer:2.11.1`, pinned by digest) already ships Composer, so no install step is needed. The job is `interruptible: true` with a `timeout: 30 minutes`. Its script changes into `working_dir` and runs `composer audit --locked` with `--abandoned` set to the `abandoned` input (see Abandoned packages below). The command exits non-zero when it finds advisories, which fails the job.
+The Composer image (`composer:2.11.1`, pinned by digest) already ships Composer, so no install step is needed. The job is `interruptible: true` with a `timeout: 30 minutes`. Its script changes into `working_dir`, then:
+
+1. **The lock sync check.** While `lock_sync` is `true` (the default) and a `composer.lock` exists, the job runs `composer validate --no-check-all --no-check-publish --no-interaction` and fails when `composer.json` and the lock disagree, with `composer-audit: composer.json and composer.lock disagree in <dir>: run composer update --lock and commit the lock` followed by Composer's own message. When `lock_sync` is `false`, the step is skipped and the job says so in one line. A repo with no `composer.lock` has nothing to compare, so the audit decides.
+2. **The audit.** `composer audit --locked` with `--abandoned` set to the `abandoned` input (see Abandoned packages below). The command exits non-zero when it finds advisories, which fails the job.
+
+`composer audit --locked` reads only the lock, and the sync check compares the two files without installing: nothing is installed, so no package's script runs in this job.
+
+#### Why the lock sync check [#](https://preflight.apps.wayne.edu/docs/guides/component-composer-audit.html#why-the-lock-sync-check)
+
+A Renovate MR changes `composer.json` and updates the lock in the same commit; when the lock update fails, the MR can still merge green, because `composer install` only warns that the lock file is not up to date and carries on. `composer validate` refuses exactly that case ("The lock file is not up to date with the latest changes in composer.json"): it recomputes the lock's content hash from `composer.json` and fails when they disagree, without installing anything, running any script, or needing the network while the lock is in sync. The check runs before the audit, so a drifted lock cannot pass by auditing a lock that no longer matches the manifest. And where npm's check sees only a manifest that asks for more than the lock has, the hash covers the whole manifest: a require added, a require dropped or a constraint changed all fail it.
 
 Warning
 
@@ -2392,7 +2406,7 @@ The component carries no `allow_failure` input on purpose: a known advisory must
 
 Composer asks Packagist for advisories and filter lists on every run, so the job needs outbound HTTPS to packagist.org. When Packagist cannot be reached the job fails rather than passes: the component never adds `--ignore-unreachable`.
 
-Preflight's own pipeline keeps these promises with the `must-fail-composer-audit` job: it runs this template's own lines on a clean app (must pass) and on three fixed locks, laravel/framework v9.0.0 (CVE-2024-52301), aikido/endpoint-test 0.0.1 (Aikido's harmless package, flagged on purpose so scanners can be tested) and an abandoned package, which must fail (the abandoned one only in `fail` mode). A flight check that has never seen a red light is just a light.
+Preflight's own pipeline keeps these promises with the `must-fail-composer-audit` job: it runs this template's own lines on a clean app (must pass) and on three fixed locks, laravel/framework v9.0.0 (CVE-2024-52301), aikido/endpoint-test 0.0.1 (Aikido's harmless package, flagged on purpose so scanners can be tested) and an abandoned package, which must fail (the abandoned one only in `fail` mode); a lock that disagrees with its `composer.json` fails the sync check with the "run composer update --lock and commit the lock" line and passes it when `lock_sync` is `false`. A flight check that has never seen a red light is just a light.
 
 ### Abandoned packages [#](https://preflight.apps.wayne.edu/docs/guides/component-composer-audit.html#abandoned-packages)
 
@@ -2405,6 +2419,10 @@ The three modes:
 - `ignore`: the job does not look at abandoned packages at all.
 
 `report` is the right choice for an old app that carries abandoned transitive packages it cannot upgrade yet: the pipeline stays green while the job log names every abandoned package, so the debt is visible instead of hidden. Advisories still fail the job in every mode: `abandoned` relaxes only the abandoned check, never the advisory check.
+
+### Caching [#](https://preflight.apps.wayne.edu/docs/guides/component-composer-audit.html#caching)
+
+The job installs nothing, but Composer fetches Packagist metadata while it audits. It reads the app's own Composer cache: the fixed key `composer` and the path `.cache/composer/` (`COMPOSER_CACHE_DIR` points there), the ones Sourdough's generated pipelines use, with `policy: pull`. The audit never uploads, so an audit running next to the app's install job cannot overwrite the packages that job just downloaded. In an app with no Composer cache of its own the job simply starts cold.
 
 ### Run it on a schedule [#](https://preflight.apps.wayne.edu/docs/guides/component-composer-audit.html#run-it-on-a-schedule)
 
@@ -3799,7 +3817,7 @@ Each job that installs packages keeps them in the GitLab cache, inside the proje
 | `eslint` | `.npm-cache/` | fixed (`preflight-eslint`) |
 | `a11y` | `.npm-cache/` | fixed (`preflight-a11y`), unchanged |
 
-`npm-audit` installs nothing, so it keeps no cache of its own. It reads the app's npm cache instead: key `npm`, path `.cache/npm/` (`npm_config_cache`), the ones Sourdough's generated pipelines use, with `policy: pull`, so an audit next to the app's install job never overwrites what that job downloaded.
+`npm-audit` and `composer-audit` install nothing, so they keep no cache of their own. They read the app's cache instead: key `npm`, path `.cache/npm/` (`npm_config_cache`) and key `composer`, path `.cache/composer/` (`COMPOSER_CACHE_DIR`), the ones Sourdough's generated pipelines use, with `policy: pull`, so an audit next to the app's install job never overwrites what that job downloaded.
 
 `COMPOSER_CACHE_DIR` and `NPM_CONFIG_CACHE` point the tools at those paths. The keys are fixed and installs still resolve from the lock, so a cached run never installs a stale package: Composer and npm only skip the download. Every component cache also saves with `when: always`, so a retry after a dropped download fetches only what is missing.
 
@@ -4799,9 +4817,10 @@ include:
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `working_dir` | string | `.` | Directory to run composer audit in, relative to the project root. |
 | `abandoned` | string | `fail` | How composer audit treats abandoned packages: fail (default), report (list them, do not fail) or ignore. |
+| `lock_sync` | boolean | `true` | Whether the job checks that `composer.json` and `composer.lock` agree before auditing. A drifted lock fails the job with a line that says to run `composer update --lock` and commit the lock. Set it to `false` to audit a lock you know is drifting. |
 | `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
 
-From `templates/composer-audit/template.yml`: the Composer image (`composer:2.11.1`, pinned by digest) already ships Composer, so there is no install step. The job runs `composer audit --locked` with `--abandoned` set to the `abandoned` input (`fail` by default, `report` or `ignore` to relax the abandoned check), which exits non-zero when it finds advisories, and fails the job. There is no `allow_failure` input: advisories must fail. The job is `interruptible: true` with a timeout of 30 minutes.
+From `templates/composer-audit/template.yml`: the Composer image (`composer:2.11.1`, pinned by digest) already ships Composer, so there is no install step. While `lock_sync` is `true` (the default) and a `composer.lock` exists, the job first runs `composer validate --no-check-all --no-check-publish --no-interaction` and fails when `composer.json` and the lock disagree, naming the fix; a repo with no lock keeps its old behaviour, the audit decides. Then it runs `composer audit --locked` with `--abandoned` set to the `abandoned` input (`fail` by default, `report` or `ignore` to relax the abandoned check), which exits non-zero when it finds advisories, and fails the job. Nothing is installed. The cache is the app's own (key `composer`, path `.cache/composer/`, `policy: pull`). There is no `allow_failure` input: advisories must fail. The job is `interruptible: true` with a timeout of 30 minutes.
 
 #### Run it on a schedule [#](https://preflight.apps.wayne.edu/docs/reference/components.html#run-it-on-a-schedule)
 

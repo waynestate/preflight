@@ -187,12 +187,15 @@ include:
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `working_dir` | string | `.` | Directory to run composer audit in, relative to the project root. |
 | `abandoned` | string | `fail` | How composer audit treats abandoned packages: fail (default), report (list them, do not fail) or ignore. |
+| `lock_sync` | boolean | `true` | Whether the job checks that `composer.json` and `composer.lock` agree before auditing. A drifted lock fails the job with a line that says to run `composer update --lock` and commit the lock. Set it to `false` to audit a lock you know is drifting. |
 | `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
 
 The job fails on three findings: a security advisory, a version on Packagist's malware list (Composer 2.10 reads it,
 fed by Aikido) and, while `abandoned` is `fail`, an abandoned package. The `abandoned` input relaxes only the last one.
-Composer asks Packagist on every run, so the job needs outbound HTTPS to packagist.org, and an unreachable Packagist
-fails the job instead of passing it. Preflight's own `must-fail-composer-audit` job proves all of this on fixed locks.
+With `lock_sync` (the default) the job first runs `composer validate` in `working_dir`, so a Renovate MR that changed
+`composer.json` but whose lock update failed fails here instead of merging green on a stale lock. Composer asks
+Packagist on every run, so the job needs outbound HTTPS to packagist.org, and an unreachable Packagist fails the job
+instead of passing it. Preflight's own `must-fail-composer-audit` job proves all of this on fixed locks.
 
 #### Run it on a schedule
 

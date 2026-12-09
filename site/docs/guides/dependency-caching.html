@@ -143,10 +143,12 @@ project so GitLab can save and restore them:</p>
 </tr>
 </tbody>
 </table></div>
-<p><code>npm-audit</code> installs nothing, so it keeps no cache of its own. It reads the
-app's npm cache instead: key <code>npm</code>, path <code>.cache/npm/</code> (<code>npm_config_cache</code>),
-the ones Sourdough's generated pipelines use, with <code>policy: pull</code>, so an audit
-next to the app's install job never overwrites what that job downloaded.</p>
+<p><code>npm-audit</code> and <code>composer-audit</code> install nothing, so they keep no cache of
+their own. They read the app's cache instead: key <code>npm</code>, path <code>.cache/npm/</code>
+(<code>npm_config_cache</code>) and key <code>composer</code>, path <code>.cache/composer/</code>
+(<code>COMPOSER_CACHE_DIR</code>), the ones Sourdough's generated pipelines use, with
+<code>policy: pull</code>, so an audit next to the app's install job never overwrites
+what that job downloaded.</p>
 <p><code>COMPOSER_CACHE_DIR</code> and <code>NPM_CONFIG_CACHE</code> point the tools at those paths. The
 keys are fixed and installs still resolve from the lock, so a cached
 run never installs a stale package: Composer and npm only skip the download.

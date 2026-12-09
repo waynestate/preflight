@@ -97,6 +97,12 @@
 <td>How composer audit treats abandoned packages: fail (default), report (list them, do not fail) or ignore.</td>
 </tr>
 <tr>
+<td><code>lock_sync</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>Whether the job checks that <code>composer.json</code> and <code>composer.lock</code> agree before auditing. A drifted lock fails the job with a line that says to run <code>composer update --lock</code> and commit the lock. Set it to <code>false</code> to audit a lock you know is drifting.</td>
+</tr>
+<tr>
 <td><code>tag_pipeline</code></td>
 <td>string</td>
 <td><code>full</code></td>
@@ -107,7 +113,26 @@
 <aside class="docs-callout docs-callout--note" role="note"><p class="docs-callout__label">Note</p><p>The template adds regexes to three inputs: <code>job_name</code> must match <code>^[A-Za-z0-9_][A-Za-z0-9_.-]*$</code>, <code>working_dir</code> must match <code>^(\.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$</code> and <code>abandoned</code> must match <code>^(fail|report|ignore)$</code>.</p></aside>
 <p>Set <code>tag_pipeline: release-only</code> when a tag is cut from a commit that main already tested: the job is skipped on the tag pipeline and the <code>release-gate</code> component checks main was green.</p>
 <h2 id="what-the-job-does">What the job <span class="docs-heading-tail"><span>does</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-the-job-does">#</a></span></h2>
-<p>The Composer image (<code>composer:2.11.1</code>, pinned by digest) already ships Composer, so no install step is needed. The job is <code>interruptible: true</code> with a <code>timeout: 30 minutes</code>. Its script changes into <code>working_dir</code> and runs <code>composer audit --locked</code> with <code>--abandoned</code> set to the <code>abandoned</code> input (see Abandoned packages below). The command exits non-zero when it finds advisories, which fails the job.</p>
+<p>The Composer image (<code>composer:2.11.1</code>, pinned by digest) already ships Composer, so no install step is needed. The job is <code>interruptible: true</code> with a <code>timeout: 30 minutes</code>. Its script changes into <code>working_dir</code>, then:</p>
+<ol>
+<li><strong>The lock sync check.</strong> While <code>lock_sync</code> is <code>true</code> (the default) and a <code>composer.lock</code> exists, the job runs
+<code>composer validate --no-check-all --no-check-publish --no-interaction</code> and fails when <code>composer.json</code> and the lock
+disagree, with <code>composer-audit: composer.json and composer.lock disagree in &lt;dir&gt;: run composer update --lock and commit the lock</code> followed by Composer's own message. When <code>lock_sync</code> is <code>false</code>, the step is skipped and the job
+says so in one line. A repo with no <code>composer.lock</code> has nothing to compare, so the audit decides.</li>
+<li><strong>The audit.</strong> <code>composer audit --locked</code> with <code>--abandoned</code> set to the <code>abandoned</code> input (see Abandoned packages
+below). The command exits non-zero when it finds advisories, which fails the job.</li>
+</ol>
+<p><code>composer audit --locked</code> reads only the lock, and the sync check compares the two files without installing: nothing
+is installed, so no package's script runs in this job.</p>
+<h3 id="why-the-lock-sync-check">Why the lock sync <span class="docs-heading-tail"><span>check</span><a class="docs-heading-link" aria-label="Link to this section" href="#why-the-lock-sync-check">#</a></span></h3>
+<p>A Renovate MR changes <code>composer.json</code> and updates the lock in the same commit; when the lock update fails, the MR can
+still merge green, because <code>composer install</code> only warns that the lock file is not up to date and carries on.
+<code>composer validate</code> refuses exactly that case (&quot;The lock file is not up to date with the latest changes in
+composer.json&quot;): it recomputes the lock's content hash from <code>composer.json</code> and fails when they disagree, without
+installing anything, running any script, or needing the network while the lock is in sync. The check runs before the
+audit, so a drifted lock cannot pass by auditing a lock that no longer matches the manifest. And where npm's check
+sees only a manifest that asks for more than the lock has, the hash covers the whole manifest: a require added, a
+require dropped or a constraint changed all fail it.</p>
 <aside class="docs-callout docs-callout--warning" role="note"><p class="docs-callout__label">Warning</p><p>The component carries no <code>allow_failure</code> input on purpose: a known advisory must fail the pipeline.</p></aside>
 <h2 id="what-fails-the-job">What fails the <span class="docs-heading-tail"><span>job</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-fails-the-job">#</a></span></h2>
 <p><code>composer audit --locked</code> reads only the lock file (it installs nothing) and fails the job on any of three findings:</p>
@@ -123,7 +148,9 @@ When Packagist cannot be reached the job fails rather than passes: the component
 <p>Preflight's own pipeline keeps these promises with the <code>must-fail-composer-audit</code> job: it runs this template's own
 lines on a clean app (must pass) and on three fixed locks, laravel/framework v9.0.0 (CVE-2024-52301), aikido/endpoint-test
 0.0.1 (Aikido's harmless package, flagged on purpose so scanners can be tested) and an abandoned package, which must
-fail (the abandoned one only in <code>fail</code> mode). A flight check that has never seen a red light is just a light.</p>
+fail (the abandoned one only in <code>fail</code> mode); a lock that disagrees with its <code>composer.json</code> fails the sync check with
+the &quot;run composer update --lock and commit the lock&quot; line and passes it when <code>lock_sync</code> is <code>false</code>. A flight check
+that has never seen a red light is just a light.</p>
 <h2 id="abandoned-packages">Abandoned <span class="docs-heading-tail"><span>packages</span><a class="docs-heading-link" aria-label="Link to this section" href="#abandoned-packages">#</a></span></h2>
 <p>An abandoned package is one its author no longer maintains; Composer marks it in the lock file. By default an abandoned package in the lock fails the job, and the component keeps that default: <code>fail</code> is what the <code>abandoned</code> input holds when you set nothing.</p>
 <p>The three modes:</p>
@@ -133,6 +160,11 @@ fail (the abandoned one only in <code>fail</code> mode). A flight check that has
 <li><code>ignore</code>: the job does not look at abandoned packages at all.</li>
 </ul>
 <p><code>report</code> is the right choice for an old app that carries abandoned transitive packages it cannot upgrade yet: the pipeline stays green while the job log names every abandoned package, so the debt is visible instead of hidden. Advisories still fail the job in every mode: <code>abandoned</code> relaxes only the abandoned check, never the advisory check.</p>
+<h2 id="caching"><span class="docs-heading-tail"><span>Caching</span><a class="docs-heading-link" aria-label="Link to this section" href="#caching">#</a></span></h2>
+<p>The job installs nothing, but Composer fetches Packagist metadata while it audits. It reads the app's own Composer cache: the
+fixed key <code>composer</code> and the path <code>.cache/composer/</code> (<code>COMPOSER_CACHE_DIR</code> points there), the ones Sourdough's generated
+pipelines use, with <code>policy: pull</code>. The audit never uploads, so an audit running next to the app's install job cannot
+overwrite the packages that job just downloaded. In an app with no Composer cache of its own the job simply starts cold.</p>
 <h2 id="run-it-on-a-schedule">Run it on a <span class="docs-heading-tail"><span>schedule</span><a class="docs-heading-link" aria-label="Link to this section" href="#run-it-on-a-schedule">#</a></span></h2>
 <p>New advisories are published after code is merged, so a green pipeline today can be stale tomorrow. Create a weekly pipeline schedule on the default branch: project settings, Build, Pipeline schedules. The component needs nothing extra; it carries only the <code>tag_pipeline</code> rule, which is off by default, so it runs in scheduled pipelines like any other. Creating the schedule is a project setting, not a file in the app's repo, and someone with Maintainer rights on the app must do it. It is the one Preflight check that books its own flight time.</p>
 <h2 id="related"><span class="docs-heading-tail"><span>Related</span><a class="docs-heading-link" aria-label="Link to this section" href="#related">#</a></span></h2>
@@ -144,7 +176,7 @@ fail (the abandoned one only in <code>fail</code> mode). A flight check that has
     </main>
     <nav class="docs-pager" aria-label="Pages"><a class="docs-pager__link" href="../../docs/guides/component-php-test.html"><span class="docs-pager__dir">Previous</span><span class="docs-pager__title">The php-test component</span></a><a class="docs-pager__link docs-pager__link--next" href="../../docs/guides/component-composer-ci.html"><span class="docs-pager__dir">Next</span><span class="docs-pager__title">The composer-ci component</span></a></nav>
   </div>
-  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#include-the-component">Include the component</a></li><li class="docs-toc__item"><a href="#inputs">Inputs</a></li><li class="docs-toc__item"><a href="#what-the-job-does">What the job does</a></li><li class="docs-toc__item"><a href="#what-fails-the-job">What fails the job</a></li><li class="docs-toc__item"><a href="#abandoned-packages">Abandoned packages</a></li><li class="docs-toc__item"><a href="#run-it-on-a-schedule">Run it on a schedule</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
+  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#include-the-component">Include the component</a></li><li class="docs-toc__item"><a href="#inputs">Inputs</a></li><li class="docs-toc__item"><a href="#what-the-job-does">What the job does</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#why-the-lock-sync-check">Why the lock sync check</a></li><li class="docs-toc__item"><a href="#what-fails-the-job">What fails the job</a></li><li class="docs-toc__item"><a href="#abandoned-packages">Abandoned packages</a></li><li class="docs-toc__item"><a href="#caching">Caching</a></li><li class="docs-toc__item"><a href="#run-it-on-a-schedule">Run it on a schedule</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
   <span>Documents Preflight <span data-docs-version>0.13.2</span></span>

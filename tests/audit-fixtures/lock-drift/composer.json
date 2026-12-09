@@ -1,0 +1,8 @@
+{
+    "name": "preflight/audit-fixture-lock-drift",
+    "description": "Preflight test fixture: composer.json requires a package that the lock does not have, so the lock's content hash no longer matches.",
+    "require": {
+        "psr/log": "^3.0",
+        "symfony/polyfill-mbstring": "^1.31"
+    }
+}

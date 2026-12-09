@@ -30,6 +30,10 @@ spec:
       type: string
       default: fail
       regex: '^(fail|report|ignore)$'
+    lock_sync:
+      type: boolean
+      default: true
+      description: "Whether the job checks that composer.json and composer.lock agree before auditing. A drifted lock (a Renovate MR that changed composer.json but not the lock) fails the job with a line that says to run composer update --lock and commit the lock; set it to false to audit a lock you know is drifting."
     tag_pipeline:
       description: "What this job does on a tag pipeline. full (default): it runs, as on any pipeline. release-only: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch."
       type: string
@@ -47,11 +51,55 @@ spec:
   # which fails the job. Abandoned packages fail by default (Composer's own
   # default); the abandoned input relaxes that on purpose: report lists them
   # without failing, ignore skips them. No allow_failure input: advisories
-  # must fail.
+  # must fail. With lock_sync (the default) the job first proves
+  # composer.json and the lock agree, so a Renovate MR that changed one but
+  # not the other cannot merge green.
   image: $[[ inputs.image_prefix ]]/$[[ inputs.image ]]
   interruptible: true
   timeout: 30 minutes
+  # composer audit installs nothing, but it fetches Packagist metadata, and
+  # the app's own composer jobs keep a cache. The key is fixed and is
+  # composer, with the path Sourdough's generated pipelines use, so this job
+  # reads the app's cache. It only pulls: an audit running next to the
+  # install job never overwrites the packages that job just downloaded.
+  cache:
+    key: composer
+    paths:
+      - .cache/composer/
+    policy: pull
+    when: always  # keep the cache when a job fails; with policy: pull nothing is uploaded
+  variables:
+    COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.cache/composer"
   script:
     - echo "Preflight component $[[ component.name ]] $[[ component.version ]] (ref $[[ component.reference ]], sha $[[ component.sha ]])"
     - cd "$[[ inputs.working_dir ]]"
+    - |
+      set -eu
+      # The sync check runs composer validate: it recomputes the lock's
+      # content hash from composer.json and fails when they disagree ("The
+      # lock file is not up to date with the latest changes in
+      # composer.json"). It installs nothing, runs no scripts and needs no
+      # network, and an in-sync lock passes even when composer.json carries
+      # unrelated warnings, so only a drifted lock fails here. A repo with
+      # no composer.lock keeps its old behaviour: the audit below decides.
+      if [ "$[[ inputs.lock_sync ]]" = "true" ]; then
+        if [ ! -f composer.lock ]; then
+          echo "composer-audit: no composer.lock in $[[ inputs.working_dir ]], so there is no lock to compare; the audit decides."
+        else
+          echo "composer-audit: checking that composer.json and composer.lock agree before auditing."
+          log=$(mktemp)
+          if composer validate --no-check-all --no-check-publish --no-interaction >"$log" 2>&1; then status=0; else status=$?; fi
+          if [ "$status" -ne 0 ]; then
+            echo "composer-audit: composer.json and composer.lock disagree in $[[ inputs.working_dir ]]: run composer update --lock and commit the lock"
+            cat "$log"
+            rm -f "$log"
+            exit "$status"
+          fi
+          rm -f "$log"
+        fi
+      else
+        echo "composer-audit: lock_sync is false, so the lock sync check is skipped."
+      fi
+    # The audit reads only the lock: nothing is installed, so no package's
+    # script runs here. It exits non-zero on findings, which fails the job.
     - composer audit --locked --abandoned=$[[ inputs.abandoned ]]

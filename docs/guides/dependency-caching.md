@@ -84,10 +84,12 @@ project so GitLab can save and restore them:
 | `eslint` | `.npm-cache/` | fixed (`preflight-eslint`) |
 | `a11y` | `.npm-cache/` | fixed (`preflight-a11y`), unchanged |
 
-`npm-audit` installs nothing, so it keeps no cache of its own. It reads the
-app's npm cache instead: key `npm`, path `.cache/npm/` (`npm_config_cache`),
-the ones Sourdough's generated pipelines use, with `policy: pull`, so an audit
-next to the app's install job never overwrites what that job downloaded.
+`npm-audit` and `composer-audit` install nothing, so they keep no cache of
+their own. They read the app's cache instead: key `npm`, path `.cache/npm/`
+(`npm_config_cache`) and key `composer`, path `.cache/composer/`
+(`COMPOSER_CACHE_DIR`), the ones Sourdough's generated pipelines use, with
+`policy: pull`, so an audit next to the app's install job never overwrites
+what that job downloaded.
 
 `COMPOSER_CACHE_DIR` and `NPM_CONFIG_CACHE` point the tools at those paths. The
 keys are fixed and installs still resolve from the lock, so a cached

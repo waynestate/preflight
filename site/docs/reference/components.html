@@ -429,6 +429,12 @@ php-test-next:
 <td>How composer audit treats abandoned packages: fail (default), report (list them, do not fail) or ignore.</td>
 </tr>
 <tr>
+<td><code>lock_sync</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>Whether the job checks that <code>composer.json</code> and <code>composer.lock</code> agree before auditing. A drifted lock fails the job with a line that says to run <code>composer update --lock</code> and commit the lock. Set it to <code>false</code> to audit a lock you know is drifting.</td>
+</tr>
+<tr>
 <td><code>tag_pipeline</code></td>
 <td>string</td>
 <td><code>full</code></td>
@@ -436,7 +442,7 @@ php-test-next:
 </tr>
 </tbody>
 </table></div>
-<p>From <code>templates/composer-audit/template.yml</code>: the Composer image (<code>composer:2.11.1</code>, pinned by digest) already ships Composer, so there is no install step. The job runs <code>composer audit --locked</code> with <code>--abandoned</code> set to the <code>abandoned</code> input (<code>fail</code> by default, <code>report</code> or <code>ignore</code> to relax the abandoned check), which exits non-zero when it finds advisories, and fails the job. There is no <code>allow_failure</code> input: advisories must fail. The job is <code>interruptible: true</code> with a timeout of 30 minutes.</p>
+<p>From <code>templates/composer-audit/template.yml</code>: the Composer image (<code>composer:2.11.1</code>, pinned by digest) already ships Composer, so there is no install step. While <code>lock_sync</code> is <code>true</code> (the default) and a <code>composer.lock</code> exists, the job first runs <code>composer validate --no-check-all --no-check-publish --no-interaction</code> and fails when <code>composer.json</code> and the lock disagree, naming the fix; a repo with no lock keeps its old behaviour, the audit decides. Then it runs <code>composer audit --locked</code> with <code>--abandoned</code> set to the <code>abandoned</code> input (<code>fail</code> by default, <code>report</code> or <code>ignore</code> to relax the abandoned check), which exits non-zero when it finds advisories, and fails the job. Nothing is installed. The cache is the app's own (key <code>composer</code>, path <code>.cache/composer/</code>, <code>policy: pull</code>). There is no <code>allow_failure</code> input: advisories must fail. The job is <code>interruptible: true</code> with a timeout of 30 minutes.</p>
 <h3 id="run-it-on-a-schedule">Run it on a <span class="docs-heading-tail"><span>schedule</span><a class="docs-heading-link" aria-label="Link to this section" href="#run-it-on-a-schedule">#</a></span></h3>
 <p>New advisories are published after code is merged, so a green pipeline today can be stale tomorrow. Create a weekly pipeline schedule on the default branch: project settings, Build, Pipeline schedules. The component needs nothing extra; it carries only the <code>tag_pipeline</code> rule, which is off by default, so it runs in scheduled pipelines like any other. Creating the schedule is a project setting, not a file in the app's repo, and someone with Maintainer rights on the app must do it. It is the one preflight check that books its own flight time.</p>
 <h2 id="composer-ci"><span class="docs-heading-tail"><span>composer-ci</span><a class="docs-heading-link" aria-label="Link to this section" href="#composer-ci">#</a></span></h2>
