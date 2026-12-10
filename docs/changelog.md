@@ -14,6 +14,7 @@ are Git tags.
 ## Unreleased
 
 - Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
+- Fixed: on the front page's departures board PEREGRINE turns over in split-flap cells like every other flight, and the flight column is wide enough that DRAWBRIDGE no longer runs into its role.
 
 ## 0.15.0 (2026-12-09)
 

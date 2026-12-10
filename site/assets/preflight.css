@@ -1459,6 +1459,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .flight__name { letter-spacing: 0; font-size: 1.1rem; }
 .flap { gap: 3px; }
 .flap__c { width: 1.3em; height: 1.7em; box-shadow: inset 0 0 0 1px #1E3E4E; }
+/* Ten cells (DRAWBRIDGE) take about 15.3rem at this size, so the flight column
+   is 15.5rem: the longest name lands before its role, never on top of it. */
+@media (min-width: 640px) { .flight { grid-template-columns: 52px minmax(0, 15.5rem) minmax(0, 1fr); } }
 @media (max-width: 639px) { .flap__c { width: 1.15em; } .flight__name { font-size: 1rem; } }
 @media (max-width: 359px) { .flight__name { font-size: .86rem; } }
 
