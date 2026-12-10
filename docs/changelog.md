@@ -13,6 +13,8 @@ are Git tags.
 
 ## Unreleased
 
+- Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
+
 ## 0.15.0 (2026-12-09)
 
 Tag commit: `8c31969773afb7666da75e6f5347a153fbe8f666` (pin this SHA, with `# 0.15.0` in a trailing comment).

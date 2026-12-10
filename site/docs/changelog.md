@@ -12,6 +12,8 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 
 ## Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
+
 ## 0.15.0 (2026-12-09) [#](https://preflight.apps.wayne.edu/docs/changelog.html#0-15-0-2026-12-09)
 
 Tag commit: `8c31969773afb7666da75e6f5347a153fbe8f666` (pin this SHA, with `# 0.15.0` in a trailing comment).
