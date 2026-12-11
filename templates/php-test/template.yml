@@ -40,6 +40,10 @@ spec:
       description: The test command to run.
       type: string
       default: vendor/bin/phpunit
+    display_deprecations:
+      description: Pass --display-deprecations to PHPUnit or Pest so a green job still prints each deprecation (it never fails the job). Set false for a test command that is neither.
+      type: boolean
+      default: true
     working_dir:
       description: Directory to run the command in, relative to the project root.
       type: string
@@ -97,7 +101,19 @@ spec:
     - rm composer-setup.php
     - cd "$[[ inputs.working_dir ]]"
     - composer install --no-interaction --no-progress
-    - $[[ inputs.test_command ]]
+    - cmd="$[[ inputs.test_command ]]"
+    # PHPUnit and Pest report deprecations as a count only unless
+    # --display-deprecations is passed, so a green job hides them. When
+    # display_deprecations is on and the command is PHPUnit or Pest, add the
+    # flag: it prints each deprecation and never fails the job. Any other
+    # command runs exactly as given.
+    - |
+      if [ "$[[ inputs.display_deprecations ]]" = "true" ]; then
+        case "${cmd%% *}" in
+          *phpunit|*pest) cmd="$cmd --display-deprecations" ;;
+        esac
+      fi
+    - $cmd
 
 "$[[ inputs.job_name ]]":
   extends: .$[[ inputs.job_name ]]-base

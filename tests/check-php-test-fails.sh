@@ -43,8 +43,11 @@ fail() {
 [ "$status" -eq 0 ] || exit 1
 
 # (a) the job runs the test command as its own script line, so the exit
-# code is the job result: no pipe, no || true.
-grep -Fxq -- '    - $[[ inputs.test_command ]]' "$TPL" \
+# code is the job result: no pipe, no || true. The command is captured in
+# cmd and then run bare, because display_deprecations may append a flag.
+grep -Fxq -- '    - cmd="$[[ inputs.test_command ]]"' "$TPL" \
+  || fail "php-test job does not capture the test command (no pipe, no || true)"
+grep -Fxq -- '    - $cmd' "$TPL" \
   || fail "php-test job does not run the test command as its own script line (no pipe, no || true)"
 
 # The php:*-cli images do not ship Composer, unzip or git, so the template

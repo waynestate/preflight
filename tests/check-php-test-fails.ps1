@@ -30,11 +30,18 @@ function Fail([string]$message) {
 }
 
 # (a) the job runs the test command as its own script line, so the exit
-# code is the job result: no pipe, no || true.
-$want = '    - $[[ inputs.test_command ]]'
+# code is the job result: no pipe, no || true. The command is captured in
+# cmd and then run bare, because display_deprecations may append a flag.
+$want = @(
+  '    - cmd="$[[ inputs.test_command ]]"',
+  '    - $cmd'
+)
 if (Test-Path -LiteralPath $Template) {
-  if (-not ([IO.File]::ReadAllLines($Template) -contains $want)) {
-    Fail "php-test job does not run the test command as its own script line (no pipe, no || true)"
+  $lines = [IO.File]::ReadAllLines($Template)
+  foreach ($line in $want) {
+    if (-not ($lines -contains $line)) {
+      Fail "php-test job does not run the test command as its own script line (no pipe, no || true)"
+    }
   }
 } else {
   Fail "template missing: templates/php-test/template.yml"

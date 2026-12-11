@@ -27,6 +27,7 @@
         { "name": "php_advisory_version", "type": "string", "default": "", "regex": "^$|^[0-9]+\\.[0-9]+([.-][0-9A-Za-z]+)*$" },
         { "name": "composer_version", "type": "string", "default": "2.11.1", "regex": "^2\\.(9\\.([6-9]|[1-9][0-9]+)|[1-9][0-9]+\\.[0-9]+)$" },
         { "name": "test_command", "type": "string", "default": "vendor/bin/phpunit" },
+        { "name": "display_deprecations", "type": "boolean", "default": true },
         { "name": "working_dir", "type": "string", "default": ".", "regex": "^(\\.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$" },
         { "name": "tag_pipeline", "type": "string", "default": "full", "regex": "^(full|release-only)$" },
         { "name": "tier", "type": "string", "default": "always", "regex": "^(always|full)$" }
