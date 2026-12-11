@@ -1793,7 +1793,7 @@ Preflight is one stop on the way to Citadel. Here is everyone else on the board.
 - Preflight Shared CI on every push. **You are here.**
 - [Squire](https://squire.apps.wayne.edu/) Carries the cleared release to Citadel.
 - [Parity](https://parity.apps.wayne.edu/) Citadel on your computer: the flight simulator before the real runway.
-- PEREGRINE Markdown to accessible PDF.
+- [PEREGRINE](https://peregrine.apps.wayne.edu/) Markdown to accessible PDF.
 - [Rollcall](https://rollcall.apps.wayne.edu/) Every app answers "present". Skipped gates show up here.
 - [Booster](https://booster.apps.wayne.edu/) Keeps an app's PHP current, so it stays on the test matrix.
 - [HELMET](https://helmet.apps.wayne.edu/) Security headers and runtime hardening.
@@ -1813,6 +1813,7 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 
 ### Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Changed: PEREGRINE is out (0.1.0), so it joins the cast as a full member: its README cast tile links to its repository on git.wayne.edu (it was a bare image, so it could not be clicked), and its flight on the front page's departures board links to peregrine.apps.wayne.edu.
 - Changed: PEREGRINE's cast mark is now the rounded tile rendered from its traced app icon (`site/assets/marks/peregrine.png`, and the README cast tile where there is one), so it sits in the cast like its neighbors instead of as a square. Same falcon, better posture.
 - Added: php-test shows each deprecation (`display_deprecations`, on by default).
 - Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
