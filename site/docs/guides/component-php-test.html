@@ -109,6 +109,12 @@
 <td>The test command to run.</td>
 </tr>
 <tr>
+<td><code>display_deprecations</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>Pass --display-deprecations to PHPUnit or Pest so a green job still prints each deprecation (it never fails the job). Set false for a test command that is neither.</td>
+</tr>
+<tr>
 <td><code>working_dir</code></td>
 <td>string</td>
 <td><code>.</code></td>
@@ -141,7 +147,7 @@
 <li>Copies the official Composer installer from <code>getcomposer.org</code> and verifies its SHA-384 against the signature fetched at runtime from <code>composer.github.io/installer.sig</code>. On a mismatch the check deletes the installer and exits 1. No <code>$</code> variables appear in the <code>php -r</code> code, so GitLab CI variable expansion cannot corrupt it.</li>
 <li>Runs the installer quietly with <code>--install-dir=/usr/local/bin --filename=composer</code> and the pinned <code>composer_version</code>, so Composer lands on PATH, then removes <code>composer-setup.php</code>.</li>
 <li>Changes into <code>working_dir</code> and runs <code>composer install --no-interaction --no-progress</code>.</li>
-<li>Runs <code>test_command</code>.</li>
+<li>Runs <code>test_command</code>, adding <code>--display-deprecations</code> when it is PHPUnit or Pest and <code>display_deprecations</code> is on (the flag prints each deprecation and never fails the job).</li>
 </ol>
 <h2 id="caching"><span class="docs-heading-tail"><span>Caching</span><a class="docs-heading-link" aria-label="Link to this section" href="#caching">#</a></span></h2>
 <p>The jobs always cache Composer downloads in <code>.composer-cache/</code> so repeat runs do not re-download every package. The cache key is fixed per PHP version, not a <code>composer.lock</code> hash, so a lock change downloads only the packages that changed and each PHP version gets its own cache:</p>

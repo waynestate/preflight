@@ -13,6 +13,7 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 ## Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
 - Changed: PEREGRINE's cast mark is now the rounded tile rendered from its traced app icon (`site/assets/marks/peregrine.png`, and the README cast tile where there is one), so it sits in the cast like its neighbors instead of as a square. Same falcon, better posture.
+- Added: php-test shows each deprecation (`display_deprecations`, on by default).
 - Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
 - Fixed: on the front page's departures board PEREGRINE turns over in split-flap cells like every other flight, and the flight column is wide enough that DRAWBRIDGE no longer runs into its role.
 
