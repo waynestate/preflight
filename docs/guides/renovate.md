@@ -109,6 +109,27 @@ lists and does not write new ones. The
 [`squire-kit` component](./component-squire-kit.md) catches both cases, and
 any hand edit, by running `squire init --check` in the pipeline.
 
+## The ADVISOR pin
+
+Every stack member's `stack-parts` CI job installs ADVISOR at one exact
+release (`composer create-project waynestate/advisor ../advisor 1.0.3 ...` in
+`.gitlab-ci.yml`) and checks the README's generated parts table against it.
+A custom manager in the preset reads that version and opens a merge request
+for each new `waynestate/advisor` on Packagist, so a new ADVISOR part reaches
+every member without anyone remembering to move the pin.
+
+The merge request is its own group ("ADVISOR pin", labels `advisor-pin` and
+`needs-review`), never auto-merges, and its body says what it asks of you:
+**regenerate the parts table in the same merge request.** A new ADVISOR
+usually adds or changes a part, so the table no longer matches and the
+`stack-parts` job is red until it does. On the branch, with ADVISOR checked
+out beside the repository at the new release, run `composer stack-parts`,
+commit `README.md` and push. Renovate cannot do that step for you: its
+runner's allow-list holds only the two Squire kit commands (the `renovate`
+component's `squire_kit_tasks` input), so a `postUpgradeTasks` entry for
+ADVISOR would be refused. Widening that allow-list is a decision for the
+runner's owner, not a preset change.
+
 ## Why MySQL and HA-Proxy get digests only
 
 The `mysql` and `haproxy` images mirror the versions Citadel actually runs,

@@ -160,6 +160,7 @@ contract:
     - sh tests/check-renovate-review.sh
     - sh tests/check-renovate-buildah.sh
     - sh tests/check-renovate-a11y.sh
+    - sh tests/check-renovate-advisor-pin.sh
     - sh tests/check-sha-pins.sh
     - sh tests/check-release-job.sh
     - sh tests/check-a11y-inline.sh

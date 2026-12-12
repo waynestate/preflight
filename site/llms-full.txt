@@ -1836,6 +1836,7 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 
 ### Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Added: the shared Renovate preset reads the ADVISOR pin in each member's `stack-parts` job (`composer create-project waynestate/advisor ../advisor X.Y.Z`) and opens one needs-review merge request per new ADVISOR release, in its own "ADVISOR pin" group. The merge request body asks the maintainer to run `composer stack-parts` and commit the regenerated parts table in the same merge request. `tests/check-renovate-advisor-pin` (`.sh` and `.ps1`) proves the regex against the real line and lines that only look alike.
 - Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between `stack-parts` markers, so it matches every other README in the stack. `composer stack-parts` rewrites it (with ADVISOR cloned beside this repo), and the new `stack-parts` CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.
 - Site: `assets/stack-env.js` knows PEREGRINE, so a pre-production page links PEREGRINE's pre-production site and a dev page links its local `site/` folder. Until now the falcon flew every preview straight to production.
 - Changed: PEREGRINE is out (0.1.0), so it joins the cast as a full member: its README cast tile links to its repository on git.wayne.edu (it was a bare image, so it could not be clicked), and its flight on the front page's departures board links to peregrine.apps.wayne.edu.
@@ -4538,6 +4539,12 @@ A Squire deploy kit (the `deploy` folder in the stack's repos) is files Squire w
 Renovate only runs a post-upgrade command its runner allows. The [`renovate` component](https://preflight.apps.wayne.edu/docs/guides/component-renovate.html)'s `squire_kit_tasks` input (default `false`) writes the allow-list into the runner's `config.js`: two anchored patterns that match the exact `composer create-project` and `squire update` commands, with the version and paths limited to safe characters. No shell runs the commands. Without the input, the merge request bumps the version only and shows an artifact error; refresh it by hand with `vendor/bin/squire update --path=deploy`, review the diff and commit it to the branch.
 
 A Squire release that adds a kit file needs `vendor/bin/squire init --path=deploy` as well: `squire update` refreshes the files the kit already lists and does not write new ones. The [`squire-kit` component](https://preflight.apps.wayne.edu/docs/guides/component-squire-kit.html) catches both cases, and any hand edit, by running `squire init --check` in the pipeline.
+
+### The ADVISOR pin [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#the-advisor-pin)
+
+Every stack member's `stack-parts` CI job installs ADVISOR at one exact release (`composer create-project waynestate/advisor ../advisor 1.0.3 ...` in `.gitlab-ci.yml`) and checks the README's generated parts table against it. A custom manager in the preset reads that version and opens a merge request for each new `waynestate/advisor` on Packagist, so a new ADVISOR part reaches every member without anyone remembering to move the pin.
+
+The merge request is its own group ("ADVISOR pin", labels `advisor-pin` and `needs-review`), never auto-merges, and its body says what it asks of you: **regenerate the parts table in the same merge request.** A new ADVISOR usually adds or changes a part, so the table no longer matches and the `stack-parts` job is red until it does. On the branch, with ADVISOR checked out beside the repository at the new release, run `composer stack-parts`, commit `README.md` and push. Renovate cannot do that step for you: its runner's allow-list holds only the two Squire kit commands (the `renovate` component's `squire_kit_tasks` input), so a `postUpgradeTasks` entry for ADVISOR would be refused. Widening that allow-list is a decision for the runner's owner, not a preset change.
 
 ### Why MySQL and HA-Proxy get digests only [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#why-mysql-and-ha-proxy-get-digests-only)
 

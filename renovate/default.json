@@ -112,6 +112,20 @@
       "prBodyNotes": [
         "A new Squire is out. On a runner that allows the Squire kit commands (the renovate component's `squire_kit_tasks` input), Renovate already ran `squire update` on this kit, so this branch carries the refreshed files. If the merge request shows an artifact error instead, run `vendor/bin/squire update --path=<kit folder>` yourself, review the diff and commit it to this branch; a release that adds a kit file also needs `vendor/bin/squire init --path=<kit folder>`. The `squire-kit` CI job fails until the kit matches the recorded version."
       ]
+    },
+    {
+      "description": "ADVISOR pin: every stack member's stack-parts CI job installs one exact ADVISOR release. A new release changes the generated parts table, so the bump gets its own merge request and waits for a person who regenerates the table.",
+      "matchDepNames": ["waynestate/advisor"],
+      "matchManagers": ["custom.regex"],
+      "groupName": "ADVISOR pin",
+      "groupSlug": "advisor-pin",
+      "commitMessageTopic": "the ADVISOR pin",
+      "automerge": false,
+      "platformAutomerge": false,
+      "labels": ["auto-deps", "advisor-pin", "needs-review"],
+      "prBodyNotes": [
+        "**Regenerate the parts table in this merge request.** The `stack-parts` CI job installs this ADVISOR release and fails when the parts table in README.md no longer matches its parts list. Renovate cannot run ADVISOR on the runner (its allow-list holds only the Squire kit commands), so on this branch run `composer stack-parts` with ADVISOR cloned beside the repository (`../advisor`, checked out at the new release), commit README.md and push. The job turns green once the table matches."
+      ]
     }
   ],
   "lockFileMaintenance": {
@@ -171,6 +185,15 @@
         "\"squire\"\\s*:\\s*\"Written by SQUIRE[^\\n]*\\n\\s*\"version\"\\s*:\\s*\"(?<currentValue>[^\"]+)\""
       ],
       "depNameTemplate": "waynestate/squire",
+      "datasourceTemplate": "packagist"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)\\.gitlab-ci\\.yml$/"],
+      "matchStrings": [
+        "composer create-project\\s+waynestate/advisor\\s+\\S+\\s+(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)(\\s|$)"
+      ],
+      "depNameTemplate": "waynestate/advisor",
       "datasourceTemplate": "packagist"
     }
   ]
