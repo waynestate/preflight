@@ -29,7 +29,10 @@
 # 9.52.17), a permanent advisory; aikido/endpoint-test 0.0.1 is Aikido's
 # own harmless package, published to be flagged so scanners can be tested
 # (the EICAR file of Packagist); phpunit/php-token-stream is abandoned
-# upstream. Nothing is installed: audit --locked reads only the lock.
+# upstream. Nothing is installed: audit --locked reads only the lock. That
+# holds for the failing fixtures; the clean one (tests/fixture-app) needs a
+# lock bump whenever a new advisory lands on one of its packages (Pint,
+# 2026-12-12).
 #
 # It needs the network: composer audit asks Packagist for advisories and
 # filter lists on every run, so the CI job (must-fail-composer-audit in
