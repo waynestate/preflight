@@ -532,6 +532,13 @@ stack-parts:
   extends: .skip-on-tag
   stage: test
   image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0
+  cache:
+    key: preflight-stack-parts
+    paths:
+      - .composer-cache/
+    when: always  # a failed job still keeps every package that finished downloading
+  variables:
+    COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.composer-cache"
   script:
     - rm -rf ../advisor
     - composer create-project waynestate/advisor ../advisor --no-dev --no-scripts --no-interaction --no-progress --prefer-dist
