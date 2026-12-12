@@ -8,10 +8,10 @@
 <meta name="description" content="Opens the app&#039;s pages in a real browser and fails the pipeline on accessibility violations (axe-core in Playwright).">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="component-a11y.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -97,100 +97,100 @@ commit SHA of a commit at or after it.</p></aside>
 </thead>
 <tbody>
 <tr>
-<td><code>stage</code></td>
-<td>string</td>
-<td><code>test</code></td>
-<td>Pipeline stage for the job.</td>
+<td data-label="Input"><code>stage</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>test</code></td>
+<td data-label="What it does">Pipeline stage for the job.</td>
 </tr>
 <tr>
-<td><code>job_name</code></td>
-<td>string</td>
-<td><code>a11y</code></td>
-<td>Name of the job. Set it when you include this component more than once.</td>
+<td data-label="Input"><code>job_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>a11y</code></td>
+<td data-label="What it does">Name of the job. Set it when you include this component more than once.</td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>string</td>
-<td><code>mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5</code></td>
-<td>Playwright image the job runs in (amd64 and arm64). It carries Node and Chromium; its <code>vX.Y.Z</code> tag sets the playwright npm version.</td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>mcr.<wbr>microsoft.<wbr>com/<wbr>playwright:<wbr>v1.65.2-noble@sha256:<wbr>d25b33f3d4d72b7c<wbr>dc149823ebe8ced8<wbr>df5d9cd2ceb543cf<wbr>c92e1bfac071d2e5</code></td>
+<td data-label="What it does">Playwright image the job runs in (amd64 and arm64). It carries Node and Chromium; its <code>vX.Y.Z</code> tag sets the playwright npm version.</td>
 </tr>
 <tr>
-<td><code>allow_failure</code></td>
-<td>boolean</td>
-<td><code>false</code></td>
-<td>Whether the job can fail without failing the pipeline. Set it to <code>true</code> while a site fixes its first findings.</td>
+<td data-label="Input"><code>allow_failure</code></td>
+<td data-label="Type">boolean</td>
+<td data-label="Default"><code>false</code></td>
+<td data-label="What it does">Whether the job can fail without failing the pipeline. Set it to <code>true</code> while a site fixes its first findings.</td>
 </tr>
 <tr>
-<td><code>site_dir</code></td>
-<td>string</td>
-<td><code>site</code></td>
-<td>Static folder to serve, relative to the project root. Page globs expand in it. A relative path; GitLab refuses the pipeline at creation if it is not.</td>
+<td data-label="Input"><code>site_dir</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>site</code></td>
+<td data-label="What it does">Static folder to serve, relative to the project root. Page globs expand in it. A relative path; GitLab refuses the pipeline at creation if it is not.</td>
 </tr>
 <tr>
-<td><code>pages</code></td>
-<td>array</td>
-<td><code>[&quot;**/*.html&quot;]</code></td>
-<td>Pages to check, relative to the site root: paths (<code>index.html</code>, <code>docs/</code>) or globs (<code>docs/**/*.html</code>). A glob must match at least one file.</td>
+<td data-label="Input"><code>pages</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[&quot;**/<wbr>*.html&quot;]</code></td>
+<td data-label="What it does">Pages to check, relative to the site root: paths (<code>index.html</code>, <code>docs/</code>) or globs (<code>docs/**/*.html</code>). A glob must match at least one file.</td>
 </tr>
 <tr>
-<td><code>required_routes_file</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>Optional file of routes the page list must cover, one path per line (a leading <code>/</code> is allowed; blank lines and lines starting with <code>#</code> are ignored). The job fails when a listed route is not one of the checked pages. Generate it from the app's router so a new route cannot go unchecked.</td>
+<td data-label="Input"><code>required_routes_file</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">Optional file of routes the page list must cover, one path per line (a leading <code>/</code> is allowed; blank lines and lines starting with <code>#</code> are ignored). The job fails when a listed route is not one of the checked pages. Generate it from the app's router so a new route cannot go unchecked.</td>
 </tr>
 <tr>
-<td><code>base_url</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>Check a running site at this URL instead of serving <code>site_dir</code>, for example <code>$CI_ENVIRONMENT_URL</code>. Empty serves <code>site_dir</code>.</td>
+<td data-label="Input"><code>base_url</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">Check a running site at this URL instead of serving <code>site_dir</code>, for example <code>$CI_<wbr>ENVIRONMENT_<wbr>URL</code>. Empty serves <code>site_dir</code>.</td>
 </tr>
 <tr>
-<td><code>wcag_tags</code></td>
-<td>array</td>
-<td><code>[&quot;wcag2a&quot;, &quot;wcag2aa&quot;, &quot;wcag21a&quot;, &quot;wcag21aa&quot;]</code></td>
-<td>axe-core tags to run. The default is WCAG 2.1 AA; add <code>wcag22aa</code> for WCAG 2.2 AA.</td>
+<td data-label="Input"><code>wcag_tags</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[&quot;wcag2a&quot;, &quot;wcag2aa&quot;, &quot;wcag21a&quot;, &quot;wcag21aa&quot;]</code></td>
+<td data-label="What it does">axe-core tags to run. The default is WCAG 2.1 AA; add <code>wcag22aa</code> for WCAG 2.2 AA.</td>
 </tr>
 <tr>
-<td><code>color_schemes</code></td>
-<td>array</td>
-<td><code>[&quot;light&quot;, &quot;dark&quot;]</code></td>
-<td>Color schemes each page is checked in: <code>light</code>, <code>dark</code> or <code>no-preference</code>.</td>
+<td data-label="Input"><code>color_schemes</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[&quot;light&quot;, &quot;dark&quot;]</code></td>
+<td data-label="What it does">Color schemes each page is checked in: <code>light</code>, <code>dark</code> or <code>no-preference</code>.</td>
 </tr>
 <tr>
-<td><code>widths</code></td>
-<td>array</td>
-<td><code>[320, 1280]</code></td>
-<td>Viewport widths in CSS pixels. At 320 or less the job also checks reflow.</td>
+<td data-label="Input"><code>widths</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[320, 1280]</code></td>
+<td data-label="What it does">Viewport widths in CSS pixels. At 320 or less the job also checks reflow.</td>
 </tr>
 <tr>
-<td><code>playwright_version</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>playwright npm version. Empty reads it from the image tag; set it only for an image whose tag does not carry <code>vX.Y.Z</code>.</td>
+<td data-label="Input"><code>playwright_version</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">playwright npm version. Empty reads it from the image tag; set it only for an image whose tag does not carry <code>vX.Y.Z</code>.</td>
 </tr>
 <tr>
-<td><code>axe_core_version</code></td>
-<td>string</td>
-<td><code>4.14.1</code></td>
-<td>axe-core version, the rules engine. The job fails if a different axe-core ran.</td>
+<td data-label="Input"><code>axe_core_version</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>4.14.1</code></td>
+<td data-label="What it does">axe-core version, the rules engine. The job fails if a different axe-core ran.</td>
 </tr>
 <tr>
-<td><code>axe_playwright_version</code></td>
-<td>string</td>
-<td><code>4.14.1</code></td>
-<td>@axe-core/playwright version, the bridge to Playwright. Its axe-core range must include <code>axe_core_version</code>.</td>
+<td data-label="Input"><code>axe_playwright_version</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>4.14.1</code></td>
+<td data-label="What it does">@axe-core/playwright version, the bridge to Playwright. Its axe-core range must include <code>axe_<wbr>core_<wbr>version</code>.</td>
 </tr>
 <tr>
-<td><code>tag_pipeline</code></td>
-<td>string</td>
-<td><code>full</code></td>
-<td>What the job does on a tag pipeline. <code>full</code> (the default) runs it as on any pipeline; <code>release-only</code> skips it on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component.</td>
+<td data-label="Input"><code>tag_pipeline</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>full</code></td>
+<td data-label="What it does">What the job does on a tag pipeline. <code>full</code> (the default) runs it as on any pipeline; <code>release-only</code> skips it on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component.</td>
 </tr>
 <tr>
-<td><code>tier</code></td>
-<td>string</td>
-<td><code>always</code></td>
-<td>When this job runs. <code>always</code> (default): on every pipeline, as before. <code>full</code>: only when the pipeline sets <code>PREFLIGHT_TIER</code> to <code>full</code> (nightly schedules, tags and manual runs in a repo that follows the recommended pipeline shape). Set <code>full</code> only when the repo's workflow rules set <code>PREFLIGHT_TIER</code>, or the job never runs.</td>
+<td data-label="Input"><code>tier</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>always</code></td>
+<td data-label="What it does">When this job runs. <code>always</code> (default): on every pipeline, as before. <code>full</code>: only when the pipeline sets <code>PREFLIGHT_TIER</code> to <code>full</code> (nightly schedules, tags and manual runs in a repo that follows the recommended pipeline shape). Set <code>full</code> only when the repo's workflow rules set <code>PREFLIGHT_TIER</code>, or the job never runs.</td>
 </tr>
 </tbody>
 </table></div>

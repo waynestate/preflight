@@ -8,10 +8,10 @@
 <meta name="description" content="Runs `vendor/bin/proctor check --format=codequality` and publishes the result as a GitLab Code Quality report.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="component-proctor.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -63,70 +63,70 @@
 </thead>
 <tbody>
 <tr>
-<td><code>stage</code></td>
-<td>string</td>
-<td><code>test</code></td>
-<td>Pipeline stage for the job.</td>
+<td data-label="Input"><code>stage</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>test</code></td>
+<td data-label="What it does">Pipeline stage for the job.</td>
 </tr>
 <tr>
-<td><code>job_name</code></td>
-<td>string</td>
-<td><code>proctor</code></td>
-<td>Name of the job. Set it when you include this component more than once.</td>
+<td data-label="Input"><code>job_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>proctor</code></td>
+<td data-label="What it does">Name of the job. Set it when you include this component more than once.</td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>string</td>
-<td><code>php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13</code></td>
-<td>Docker image for the job.</td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>php:<wbr>8.6-cli-trixie@sha256:<wbr>9bc69093cdff73d2<wbr>dcf12bc34f4c308b<wbr>8496a27dc3e6a4d0<wbr>c332877289c6bf13</code></td>
+<td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
-<td><code>image_prefix</code></td>
-<td>string</td>
-<td><code>${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}</code></td>
-<td>Registry path in front of <code>image</code>: the job pulls <code>image_prefix/image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
+<td data-label="Input"><code>image_prefix</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>${CI_<wbr>DEPENDENCY_<wbr>PROXY_<wbr>GROUP_<wbr>IMAGE_<wbr>PREFIX}</code></td>
+<td data-label="What it does">Registry path in front of <code>image</code>: the job pulls <code>image_<wbr>prefix/<wbr>image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
 </tr>
 <tr>
-<td><code>composer_version</code></td>
-<td>string</td>
-<td><code>2.11.1</code></td>
-<td>Composer version to install, 2.9.6 or later.</td>
+<td data-label="Input"><code>composer_version</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>2.11.1</code></td>
+<td data-label="What it does">Composer version to install, 2.9.6 or later.</td>
 </tr>
 <tr>
-<td><code>allow_failure</code></td>
-<td>boolean</td>
-<td><code>false</code></td>
-<td>Whether the job can fail without failing the pipeline.</td>
+<td data-label="Input"><code>allow_failure</code></td>
+<td data-label="Type">boolean</td>
+<td data-label="Default"><code>false</code></td>
+<td data-label="What it does">Whether the job can fail without failing the pipeline.</td>
 </tr>
 <tr>
-<td><code>proctor_command</code></td>
-<td>string</td>
-<td><code>vendor/bin/proctor check --format=codequality</code></td>
-<td>The proctor command to run.</td>
+<td data-label="Input"><code>proctor_command</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>vendor/<wbr>bin/<wbr>proctor check --format=codequality</code></td>
+<td data-label="What it does">The proctor command to run.</td>
 </tr>
 <tr>
-<td><code>working_dir</code></td>
-<td>string</td>
-<td><code>.</code></td>
-<td>Directory to run the command in, relative to the project root.</td>
+<td data-label="Input"><code>working_dir</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>.</code></td>
+<td data-label="What it does">Directory to run the command in, relative to the project root.</td>
 </tr>
 <tr>
-<td><code>git_depth</code></td>
-<td>string</td>
-<td><code>&quot;0&quot;</code></td>
-<td>How many commits the job clones (GitLab's <code>GIT_DEPTH</code>); the default <code>0</code> clones the full history, so PROCTOR's override-approver check can see who wrote each override.</td>
+<td data-label="Input"><code>git_depth</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;0&quot;</code></td>
+<td data-label="What it does">How many commits the job clones (GitLab's <code>GIT_DEPTH</code>); the default <code>0</code> clones the full history, so PROCTOR's override-approver check can see who wrote each override.</td>
 </tr>
 <tr>
-<td><code>check_path</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>Directory to run the proctor command in, relative to the project root, after the install. Empty (the default) runs it in <code>working_dir</code>; set it to <code>.</code> to install in a folder such as <code>deploy</code> and run the check from the project root.</td>
+<td data-label="Input"><code>check_path</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">Directory to run the proctor command in, relative to the project root, after the install. Empty (the default) runs it in <code>working_dir</code>; set it to <code>.</code> to install in a folder such as <code>deploy</code> and run the check from the project root.</td>
 </tr>
 <tr>
-<td><code>tag_pipeline</code></td>
-<td>string</td>
-<td><code>full</code></td>
-<td>What this job does on a tag pipeline. <code>full</code> (default): it runs, as on any pipeline. <code>release-only</code>: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch.</td>
+<td data-label="Input"><code>tag_pipeline</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>full</code></td>
+<td data-label="What it does">What this job does on a tag pipeline. <code>full</code> (default): it runs, as on any pipeline. <code>release-only</code>: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch.</td>
 </tr>
 </tbody>
 </table></div>

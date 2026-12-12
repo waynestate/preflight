@@ -8,10 +8,10 @@
 <meta name="description" content="The workflow block the stack recommends: a fast tier on pushes, the full tier nightly, on tags and on manual runs.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="recommended-pipeline-shape.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -55,24 +55,24 @@ pipeline it supersedes.</p>
 </thead>
 <tbody>
 <tr>
-<td>Merge request event</td>
-<td>Nothing: branch pipelines only, so no duplicates</td>
+<td data-label="Pipeline">Merge request event</td>
+<td data-label="Runs">Nothing: branch pipelines only, so no duplicates</td>
 </tr>
 <tr>
-<td>Push to any branch</td>
-<td>Fast tier: tests on the latest PHP, audits, secret scan, PROCTOR</td>
+<td data-label="Pipeline">Push to any branch</td>
+<td data-label="Runs">Fast tier: tests on the latest PHP, audits, secret scan, PROCTOR</td>
 </tr>
 <tr>
-<td>Nightly schedule with <code>PREFLIGHT_TIER=full</code></td>
-<td>Everything</td>
+<td data-label="Pipeline">Nightly schedule with <code>PREFLIGHT_<wbr>TIER=full</code></td>
+<td data-label="Runs">Everything</td>
 </tr>
 <tr>
-<td>Tag</td>
-<td>Everything, then the release jobs</td>
+<td data-label="Pipeline">Tag</td>
+<td data-label="Runs">Everything, then the release jobs</td>
 </tr>
 <tr>
-<td>Manual &quot;Run pipeline&quot;</td>
-<td>Everything</td>
+<td data-label="Pipeline">Manual &quot;Run pipeline&quot;</td>
+<td data-label="Runs">Everything</td>
 </tr>
 </tbody>
 </table></div>

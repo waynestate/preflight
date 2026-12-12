@@ -8,10 +8,10 @@
 <meta name="description" content="Fails the pipeline when a Squire deploy kit drifts from the Squire release recorded in its .squire.json.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="component-squire-kit.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -66,16 +66,16 @@ the Squire version it used and a SHA-256 of every file in <code>.squire.json</co
 </thead>
 <tbody>
 <tr>
-<td>0</td>
-<td>The kit matches the recorded release.</td>
+<td data-label="Exit">0</td>
+<td data-label="Meaning">The kit matches the recorded release.</td>
 </tr>
 <tr>
-<td>1</td>
-<td>The kit drifted: a file was edited (<code>modified</code>), is missing, is not the template of the recorded release (<code>outdated</code>), or is new in the kit's groups (<code>untracked</code>).</td>
+<td data-label="Exit">1</td>
+<td data-label="Meaning">The kit drifted: a file was edited (<code>modified</code>), is missing, is not the template of the recorded release (<code>outdated</code>), or is new in the kit's groups (<code>untracked</code>).</td>
 </tr>
 <tr>
-<td>2</td>
-<td>The check could not run: no <code>.squire.json</code> in <code>working_dir</code>, no released <code>x.y.z</code> version recorded, or no such release on Packagist.</td>
+<td data-label="Exit">2</td>
+<td data-label="Meaning">The check could not run: no <code>.squire.json</code> in <code>working_dir</code>, no released <code>x.y.z</code> version recorded, or no such release on Packagist.</td>
 </tr>
 </tbody>
 </table></div>
@@ -105,52 +105,52 @@ full commit SHA of a commit at or after it.</p></aside>
 </thead>
 <tbody>
 <tr>
-<td><code>stage</code></td>
-<td>string</td>
-<td><code>test</code></td>
-<td>Pipeline stage for the job.</td>
+<td data-label="Input"><code>stage</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>test</code></td>
+<td data-label="What it does">Pipeline stage for the job.</td>
 </tr>
 <tr>
-<td><code>job_name</code></td>
-<td>string</td>
-<td><code>squire-kit</code></td>
-<td>Name of the job. Set it when you include this component more than once.</td>
+<td data-label="Input"><code>job_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>squire-kit</code></td>
+<td data-label="What it does">Name of the job. Set it when you include this component more than once.</td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>string</td>
-<td><code>composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0</code></td>
-<td>Docker image for the job. It needs PHP 8.3 or later and Composer.</td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="What it does">Docker image for the job. It needs PHP 8.3 or later and Composer.</td>
 </tr>
 <tr>
-<td><code>image_prefix</code></td>
-<td>string</td>
-<td><code>${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}</code></td>
-<td>Registry path in front of <code>image</code>: the job pulls <code>image_prefix/image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
+<td data-label="Input"><code>image_prefix</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>${CI_<wbr>DEPENDENCY_<wbr>PROXY_<wbr>GROUP_<wbr>IMAGE_<wbr>PREFIX}</code></td>
+<td data-label="What it does">Registry path in front of <code>image</code>: the job pulls <code>image_<wbr>prefix/<wbr>image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
 </tr>
 <tr>
-<td><code>working_dir</code></td>
-<td>string</td>
-<td><code>.</code></td>
-<td>The kit folder: the one holding <code>.squire.json</code>, relative to the project root.</td>
+<td data-label="Input"><code>working_dir</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>.</code></td>
+<td data-label="What it does">The kit folder: the one holding <code>.squire.json</code>, relative to the project root.</td>
 </tr>
 <tr>
-<td><code>squire_version</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>Squire release to check against. Empty reads the version recorded in <code>.squire.json</code>.</td>
+<td data-label="Input"><code>squire_version</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">Squire release to check against. Empty reads the version recorded in <code>.squire.json</code>.</td>
 </tr>
 <tr>
-<td><code>allow_failure</code></td>
-<td>boolean</td>
-<td><code>false</code></td>
-<td>Whether the job can fail without failing the pipeline, for a repository cleaning up its first findings.</td>
+<td data-label="Input"><code>allow_failure</code></td>
+<td data-label="Type">boolean</td>
+<td data-label="Default"><code>false</code></td>
+<td data-label="What it does">Whether the job can fail without failing the pipeline, for a repository cleaning up its first findings.</td>
 </tr>
 <tr>
-<td><code>tag_pipeline</code></td>
-<td>string</td>
-<td><code>full</code></td>
-<td>What the job does on a tag pipeline. <code>full</code> (the default) runs it as on any pipeline; <code>release-only</code> skips it on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component.</td>
+<td data-label="Input"><code>tag_pipeline</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>full</code></td>
+<td data-label="What it does">What the job does on a tag pipeline. <code>full</code> (the default) runs it as on any pipeline; <code>release-only</code> skips it on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component.</td>
 </tr>
 </tbody>
 </table></div>

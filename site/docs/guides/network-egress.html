@@ -8,10 +8,10 @@
 <meta name="description" content="Every host a Preflight job or its image pull reaches, by component, for a runner whose network is locked down.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="network-egress.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -69,94 +69,94 @@ Playwright image (<code>mcr.microsoft.com</code> and its blob hosts, <code>*.dat
 </thead>
 <tbody>
 <tr>
-<td><code>proctor</code></td>
-<td><code>unzip</code> and <code>git</code> with <code>apt-get</code>; Composer, by the official installer, checked against its signature; the app's dependencies</td>
-<td><code>deb.debian.org</code>, <code>getcomposer.org</code>, <code>composer.github.io</code>, <code>repo.packagist.org</code>, <code>api.github.com</code>, <code>codeload.github.com</code>, <code>github.com</code></td>
+<td data-label="Component"><code>proctor</code></td>
+<td data-label="What the job downloads"><code>unzip</code> and <code>git</code> with <code>apt-get</code>; Composer, by the official installer, checked against its signature; the app's dependencies</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>deb.debian.org</code>, <code>getcomposer.org</code>, <code>composer.<wbr>github.<wbr>io</code>, <code>repo.<wbr>packagist.<wbr>org</code>, <code>api.github.com</code>, <code>codeload.<wbr>github.<wbr>com</code>, <code>github.com</code></td>
 </tr>
 <tr>
-<td><code>php-test</code></td>
-<td>The same as <code>proctor</code>, once per PHP version</td>
-<td><code>deb.debian.org</code>, <code>getcomposer.org</code>, <code>composer.github.io</code>, <code>repo.packagist.org</code>, <code>api.github.com</code>, <code>codeload.github.com</code>, <code>github.com</code></td>
+<td data-label="Component"><code>php-test</code></td>
+<td data-label="What the job downloads">The same as <code>proctor</code>, once per PHP version</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>deb.debian.org</code>, <code>getcomposer.org</code>, <code>composer.<wbr>github.<wbr>io</code>, <code>repo.<wbr>packagist.<wbr>org</code>, <code>api.github.com</code>, <code>codeload.<wbr>github.<wbr>com</code>, <code>github.com</code></td>
 </tr>
 <tr>
-<td><code>composer-audit</code></td>
-<td>Package metadata and the advisory list; it installs nothing</td>
-<td><code>repo.packagist.org</code>, <code>packagist.org</code></td>
+<td data-label="Component"><code>composer-audit</code></td>
+<td data-label="What the job downloads">Package metadata and the advisory list; it installs nothing</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>repo.<wbr>packagist.<wbr>org</code>, <code>packagist.org</code></td>
 </tr>
 <tr>
-<td><code>composer-ci</code></td>
-<td>The app's dependencies, installed from the lock file</td>
-<td><code>repo.packagist.org</code>, <code>packagist.org</code>, <code>api.github.com</code>, <code>codeload.github.com</code>, <code>github.com</code></td>
+<td data-label="Component"><code>composer-ci</code></td>
+<td data-label="What the job downloads">The app's dependencies, installed from the lock file</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>repo.<wbr>packagist.<wbr>org</code>, <code>packagist.org</code>, <code>api.github.com</code>, <code>codeload.<wbr>github.<wbr>com</code>, <code>github.com</code></td>
 </tr>
 <tr>
-<td><code>nodev-smoke</code></td>
-<td>The app's dependencies, installed from the lock file with <code>--no-dev</code></td>
-<td><code>repo.packagist.org</code>, <code>packagist.org</code>, <code>api.github.com</code>, <code>codeload.github.com</code>, <code>github.com</code></td>
+<td data-label="Component"><code>nodev-smoke</code></td>
+<td data-label="What the job downloads">The app's dependencies, installed from the lock file with <code>--no-dev</code></td>
+<td data-label="Hosts (besides the GitLab instance)"><code>repo.<wbr>packagist.<wbr>org</code>, <code>packagist.org</code>, <code>api.github.com</code>, <code>codeload.<wbr>github.<wbr>com</code>, <code>github.com</code></td>
 </tr>
 <tr>
-<td><code>npm-audit</code></td>
-<td>npm's bulk advisory lookup; it installs nothing</td>
-<td><code>registry.npmjs.org</code></td>
+<td data-label="Component"><code>npm-audit</code></td>
+<td data-label="What the job downloads">npm's bulk advisory lookup; it installs nothing</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>registry.<wbr>npmjs.<wbr>org</code></td>
 </tr>
 <tr>
-<td><code>sbom</code></td>
-<td>The app's dependencies and the CycloneDX Composer plugin</td>
-<td><code>repo.packagist.org</code>, <code>api.github.com</code>, <code>codeload.github.com</code>, <code>github.com</code></td>
+<td data-label="Component"><code>sbom</code></td>
+<td data-label="What the job downloads">The app's dependencies and the CycloneDX Composer plugin</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>repo.<wbr>packagist.<wbr>org</code>, <code>api.github.com</code>, <code>codeload.<wbr>github.<wbr>com</code>, <code>github.com</code></td>
 </tr>
 <tr>
-<td><code>pint</code></td>
-<td>The app's dependencies (Pint is one of them)</td>
-<td><code>repo.packagist.org</code>, <code>api.github.com</code>, <code>codeload.github.com</code>, <code>github.com</code></td>
+<td data-label="Component"><code>pint</code></td>
+<td data-label="What the job downloads">The app's dependencies (Pint is one of them)</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>repo.<wbr>packagist.<wbr>org</code>, <code>api.github.com</code>, <code>codeload.<wbr>github.<wbr>com</code>, <code>github.com</code></td>
 </tr>
 <tr>
-<td><code>phpstan</code></td>
-<td>The app's dependencies (PHPStan is one of them)</td>
-<td><code>repo.packagist.org</code>, <code>api.github.com</code>, <code>codeload.github.com</code>, <code>github.com</code></td>
+<td data-label="Component"><code>phpstan</code></td>
+<td data-label="What the job downloads">The app's dependencies (PHPStan is one of them)</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>repo.<wbr>packagist.<wbr>org</code>, <code>api.github.com</code>, <code>codeload.<wbr>github.<wbr>com</code>, <code>github.com</code></td>
 </tr>
 <tr>
-<td><code>eslint</code></td>
-<td>The app's npm dependencies, with install scripts off</td>
-<td><code>registry.npmjs.org</code></td>
+<td data-label="Component"><code>eslint</code></td>
+<td data-label="What the job downloads">The app's npm dependencies, with install scripts off</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>registry.<wbr>npmjs.<wbr>org</code></td>
 </tr>
 <tr>
-<td><code>a11y</code></td>
-<td><code>playwright</code>, <code>axe-core</code> and <code>@axe-core/playwright</code> at exact versions, scripts off; the browsers are in the image</td>
-<td><code>registry.npmjs.org</code></td>
+<td data-label="Component"><code>a11y</code></td>
+<td data-label="What the job downloads"><code>playwright</code>, <code>axe-core</code> and <code>@axe-core/<wbr>playwright</code> at exact versions, scripts off; the browsers are in the image</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>registry.<wbr>npmjs.<wbr>org</code></td>
 </tr>
 <tr>
-<td><code>secret-detection</code></td>
-<td>Nothing: Gitleaks and its rules are in the image</td>
-<td>none</td>
+<td data-label="Component"><code>secret-detection</code></td>
+<td data-label="What the job downloads">Nothing: Gitleaks and its rules are in the image</td>
+<td data-label="Hosts (besides the GitLab instance)">none</td>
 </tr>
 <tr>
-<td><code>squire-kit</code></td>
-<td>The Squire release the kit records, by <code>composer create-project</code></td>
-<td><code>repo.packagist.org</code>, <code>api.github.com</code>, <code>codeload.github.com</code>, <code>github.com</code></td>
+<td data-label="Component"><code>squire-kit</code></td>
+<td data-label="What the job downloads">The Squire release the kit records, by <code>composer create-project</code></td>
+<td data-label="Hosts (besides the GitLab instance)"><code>repo.<wbr>packagist.<wbr>org</code>, <code>api.github.com</code>, <code>codeload.<wbr>github.<wbr>com</code>, <code>github.com</code></td>
 </tr>
 <tr>
-<td><code>mysql56-migrate</code></td>
-<td><code>git</code> and <code>unzip</code> with <code>apt-get</code> and the Composer 2.11.1 phar (checked by SHA-256) when the image has no Composer; the app's dependencies. The MySQL 5.6.51 service is an image, pulled by the runner</td>
-<td><code>deb.debian.org</code>, <code>getcomposer.org</code>, <code>repo.packagist.org</code>, <code>api.github.com</code>, <code>codeload.github.com</code>, <code>github.com</code></td>
+<td data-label="Component"><code>mysql56-migrate</code></td>
+<td data-label="What the job downloads"><code>git</code> and <code>unzip</code> with <code>apt-get</code> and the Composer 2.11.1 phar (checked by SHA-256) when the image has no Composer; the app's dependencies. The MySQL 5.6.51 service is an image, pulled by the runner</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>deb.debian.org</code>, <code>getcomposer.org</code>, <code>repo.<wbr>packagist.<wbr>org</code>, <code>api.github.com</code>, <code>codeload.<wbr>github.<wbr>com</code>, <code>github.com</code></td>
 </tr>
 <tr>
-<td><code>portability</code></td>
-<td>Nothing for the probe itself. The build pulls the app's base images and runs its Dockerfile, so it reaches whatever they name</td>
-<td>the app's own</td>
+<td data-label="Component"><code>portability</code></td>
+<td data-label="What the job downloads">Nothing for the probe itself. The build pulls the app's base images and runs its Dockerfile, so it reaches whatever they name</td>
+<td data-label="Hosts (besides the GitLab instance)">the app's own</td>
 </tr>
 <tr>
-<td><code>package-publish</code></td>
-<td>The group's Composer registry index and the package's metadata; then the publish request</td>
-<td>none</td>
+<td data-label="Component"><code>package-publish</code></td>
+<td data-label="What the job downloads">The group's Composer registry index and the package's metadata; then the publish request</td>
+<td data-label="Hosts (besides the GitLab instance)">none</td>
 </tr>
 <tr>
-<td><code>release-gate</code></td>
-<td>Nothing: it asks the GitLab API for a successful pipeline of the tagged commit on the default branch, and falls back to a <code>git fetch</code> of the default branch, both on the instance itself</td>
-<td>none</td>
+<td data-label="Component"><code>release-gate</code></td>
+<td data-label="What the job downloads">Nothing: it asks the GitLab API for a successful pipeline of the tagged commit on the default branch, and falls back to a <code>git fetch</code> of the default branch, both on the instance itself</td>
+<td data-label="Hosts (besides the GitLab instance)">none</td>
 </tr>
 <tr>
-<td><code>renovate</code></td>
-<td>Every registry it looks up updates in, and release notes</td>
-<td><code>registry.npmjs.org</code>, <code>repo.packagist.org</code>, <code>packagist.org</code>, <code>registry-1.docker.io</code>, <code>auth.docker.io</code>, <code>quay.io</code>, <code>mcr.microsoft.com</code>, <code>api.github.com</code>, <code>github.com</code></td>
+<td data-label="Component"><code>renovate</code></td>
+<td data-label="What the job downloads">Every registry it looks up updates in, and release notes</td>
+<td data-label="Hosts (besides the GitLab instance)"><code>registry.<wbr>npmjs.<wbr>org</code>, <code>repo.<wbr>packagist.<wbr>org</code>, <code>packagist.org</code>, <code>registry-1.<wbr>docker.<wbr>io</code>, <code>auth.docker.io</code>, <code>quay.io</code>, <code>mcr.<wbr>microsoft.<wbr>com</code>, <code>api.github.com</code>, <code>github.com</code></td>
 </tr>
 </tbody>
 </table></div>

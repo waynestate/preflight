@@ -8,10 +8,10 @@
 <meta name="description" content="Runs a package&#039;s bin commands after `composer install --no-dev` and fails on PHP fatals.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="component-nodev-smoke.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -61,52 +61,52 @@
 </thead>
 <tbody>
 <tr>
-<td><code>stage</code></td>
-<td>string</td>
-<td><code>test</code></td>
-<td>Pipeline stage for the job.</td>
+<td data-label="Input"><code>stage</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>test</code></td>
+<td data-label="What it does">Pipeline stage for the job.</td>
 </tr>
 <tr>
-<td><code>job_name</code></td>
-<td>string</td>
-<td><code>nodev-smoke</code></td>
-<td>Name of the job. Set it when you include this component more than once.</td>
+<td data-label="Input"><code>job_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>nodev-smoke</code></td>
+<td data-label="What it does">Name of the job. Set it when you include this component more than once.</td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>string</td>
-<td><code>composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0</code></td>
-<td>Docker image for the job.</td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
-<td><code>image_prefix</code></td>
-<td>string</td>
-<td><code>${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}</code></td>
-<td>Registry path in front of <code>image</code>: the job pulls <code>image_prefix/image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
+<td data-label="Input"><code>image_prefix</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>${CI_<wbr>DEPENDENCY_<wbr>PROXY_<wbr>GROUP_<wbr>IMAGE_<wbr>PREFIX}</code></td>
+<td data-label="What it does">Registry path in front of <code>image</code>: the job pulls <code>image_<wbr>prefix/<wbr>image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
 </tr>
 <tr>
-<td><code>working_dir</code></td>
-<td>string</td>
-<td><code>.</code></td>
-<td>Directory that holds composer.json, relative to the project root.</td>
+<td data-label="Input"><code>working_dir</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>.</code></td>
+<td data-label="What it does">Directory that holds composer.json, relative to the project root.</td>
 </tr>
 <tr>
-<td><code>commands</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>Space-separated list of bin paths to run after the install, each with php in front. Empty (the default): every entry of composer.json <code>bin</code>.</td>
+<td data-label="Input"><code>commands</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">Space-separated list of bin paths to run after the install, each with php in front. Empty (the default): every entry of composer.json <code>bin</code>.</td>
 </tr>
 <tr>
-<td><code>args</code></td>
-<td>string</td>
-<td><code>--help</code></td>
-<td>Arguments passed to each command, after the bin path.</td>
+<td data-label="Input"><code>args</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>--help</code></td>
+<td data-label="What it does">Arguments passed to each command, after the bin path.</td>
 </tr>
 <tr>
-<td><code>tag_pipeline</code></td>
-<td>string</td>
-<td><code>full</code></td>
-<td>What this job does on a tag pipeline. <code>full</code> (default): it runs, as on any pipeline. <code>release-only</code>: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch.</td>
+<td data-label="Input"><code>tag_pipeline</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>full</code></td>
+<td data-label="What it does">What this job does on a tag pipeline. <code>full</code> (default): it runs, as on any pipeline. <code>release-only</code>: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch.</td>
 </tr>
 </tbody>
 </table></div>

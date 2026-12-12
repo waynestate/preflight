@@ -8,10 +8,10 @@
 <meta name="description" content="Docker Hub images come through GitLab&#039;s Dependency Proxy and Composer and npm downloads are cached, so busy pipelines do not get the runner rate limited.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="dependency-caching.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -63,12 +63,12 @@ The job pulls <code>image_prefix/image</code>:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>image_prefix</code></td>
-<td><code>${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}</code></td>
+<td data-label="Input"><code>image_prefix</code></td>
+<td data-label="Default"><code>${CI_<wbr>DEPENDENCY_<wbr>PROXY_<wbr>GROUP_<wbr>IMAGE_<wbr>PREFIX}</code></td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>the component's image, for example <code>composer:2.11.1@sha256:...</code></td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Default">the component's image, for example <code>composer:<wbr>2.11.1@sha256:...</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -117,29 +117,29 @@ project so GitLab can save and restore them:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>php-test</code></td>
-<td><code>.composer-cache/</code></td>
-<td>fixed per PHP version (<code>preflight-php-${PHP_VERSION}</code>)</td>
+<td data-label="Component"><code>php-test</code></td>
+<td data-label="Path"><code>.composer-cache/</code></td>
+<td data-label="Key">fixed per PHP version (<code>preflight-php-${PHP_<wbr>VERSION}</code>)</td>
 </tr>
 <tr>
-<td><code>proctor</code>, <code>pint</code>, <code>phpstan</code>, <code>sbom</code></td>
-<td><code>.composer-cache/</code></td>
-<td>fixed (<code>preflight-proctor</code>, <code>preflight-pint</code>, <code>preflight-phpstan</code>, <code>preflight-sbom</code>)</td>
+<td data-label="Component"><code>proctor</code>, <code>pint</code>, <code>phpstan</code>, <code>sbom</code></td>
+<td data-label="Path"><code>.composer-cache/</code></td>
+<td data-label="Key">fixed (<code>preflight-proctor</code>, <code>preflight-pint</code>, <code>preflight-phpstan</code>, <code>preflight-sbom</code>)</td>
 </tr>
 <tr>
-<td><code>squire-kit</code></td>
-<td><code>.composer-cache/</code></td>
-<td>fixed (<code>preflight-squire-kit</code>), unchanged</td>
+<td data-label="Component"><code>squire-kit</code></td>
+<td data-label="Path"><code>.composer-cache/</code></td>
+<td data-label="Key">fixed (<code>preflight-squire-kit</code>), unchanged</td>
 </tr>
 <tr>
-<td><code>eslint</code></td>
-<td><code>.npm-cache/</code></td>
-<td>fixed (<code>preflight-eslint</code>)</td>
+<td data-label="Component"><code>eslint</code></td>
+<td data-label="Path"><code>.npm-cache/</code></td>
+<td data-label="Key">fixed (<code>preflight-eslint</code>)</td>
 </tr>
 <tr>
-<td><code>a11y</code></td>
-<td><code>.npm-cache/</code></td>
-<td>fixed (<code>preflight-a11y</code>), unchanged</td>
+<td data-label="Component"><code>a11y</code></td>
+<td data-label="Path"><code>.npm-cache/</code></td>
+<td data-label="Key">fixed (<code>preflight-a11y</code>), unchanged</td>
 </tr>
 </tbody>
 </table></div>

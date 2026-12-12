@@ -8,10 +8,10 @@
 <meta name="description" content="Fails a tag pipeline unless the default branch already ran a successful pipeline on the tagged commit.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="component-release-gate.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -104,28 +104,28 @@ to a full commit SHA with the tag in a trailing comment:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>stage</code></td>
-<td>string</td>
-<td><code>.pre</code></td>
-<td>Pipeline stage for the release-gate job. The default, .pre, runs before every other stage, so a failed gate stops the whole tag pipeline.</td>
+<td data-label="Input"><code>stage</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>.pre</code></td>
+<td data-label="What it does">Pipeline stage for the release-gate job. The default, .pre, runs before every other stage, so a failed gate stops the whole tag pipeline.</td>
 </tr>
 <tr>
-<td><code>job_name</code></td>
-<td>string</td>
-<td><code>release-gate</code></td>
-<td>Name of the job. Set it when you include this component more than once.</td>
+<td data-label="Input"><code>job_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>release-gate</code></td>
+<td data-label="What it does">Name of the job. Set it when you include this component more than once.</td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>string</td>
-<td><code>composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0</code></td>
-<td>Docker image for the release-gate job. The default ships git and curl, which the job uses for the API check and the git fallback.</td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="What it does">Docker image for the release-gate job. The default ships git and curl, which the job uses for the API check and the git fallback.</td>
 </tr>
 <tr>
-<td><code>image_prefix</code></td>
-<td>string</td>
-<td><code>${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}</code></td>
-<td>Registry path put in front of the image input. The default is this group's GitLab Dependency Proxy, so Docker Hub images are pulled once and then served from GitLab's cache. On a GitLab or group without the proxy, set it to docker.io. No trailing slash.</td>
+<td data-label="Input"><code>image_prefix</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>${CI_<wbr>DEPENDENCY_<wbr>PROXY_<wbr>GROUP_<wbr>IMAGE_<wbr>PREFIX}</code></td>
+<td data-label="What it does">Registry path put in front of the image input. The default is this group's GitLab Dependency Proxy, so Docker Hub images are pulled once and then served from GitLab's cache. On a GitLab or group without the proxy, set it to docker.io. No trailing slash.</td>
 </tr>
 </tbody>
 </table></div>

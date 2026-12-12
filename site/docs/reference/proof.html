@@ -8,10 +8,10 @@
 <meta name="description" content="Preflight&#039;s components run against 82 Wayne State applications on 2026-11-05: what ran, what held, what it caught in Preflight itself, what it does not prove, and how to run the same on your app.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="proof.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -57,39 +57,39 @@
 </thead>
 <tbody>
 <tr>
-<td>composer-audit</td>
-<td><code>composer.lock</code></td>
-<td>51</td>
+<td data-label="Component">composer-audit</td>
+<td data-label="Runs when the app has"><code>composer.lock</code></td>
+<td data-label="Apps">51</td>
 </tr>
 <tr>
-<td>proctor</td>
-<td><code>composer.json</code></td>
-<td>51</td>
+<td data-label="Component">proctor</td>
+<td data-label="Runs when the app has"><code>composer.json</code></td>
+<td data-label="Apps">51</td>
 </tr>
 <tr>
-<td>sbom</td>
-<td><code>composer.json</code></td>
-<td>51</td>
+<td data-label="Component">sbom</td>
+<td data-label="Runs when the app has"><code>composer.json</code></td>
+<td data-label="Apps">51</td>
 </tr>
 <tr>
-<td>php-test (8.3, 8.4, 8.5)</td>
-<td><code>tests/</code> or <code>phpunit.xml</code></td>
-<td>17</td>
+<td data-label="Component">php-test (8.3, 8.4, 8.5)</td>
+<td data-label="Runs when the app has"><code>tests/</code> or <code>phpunit.xml</code></td>
+<td data-label="Apps">17</td>
 </tr>
 <tr>
-<td>pint</td>
-<td><code>laravel/pint</code> in require-dev</td>
-<td>9</td>
+<td data-label="Component">pint</td>
+<td data-label="Runs when the app has"><code>laravel/pint</code> in require-dev</td>
+<td data-label="Apps">9</td>
 </tr>
 <tr>
-<td>phpstan</td>
-<td>PHPStan or Larastan in require-dev</td>
-<td>1</td>
+<td data-label="Component">phpstan</td>
+<td data-label="Runs when the app has">PHPStan or Larastan in require-dev</td>
+<td data-label="Apps">1</td>
 </tr>
 <tr>
-<td>eslint</td>
-<td><code>eslint</code> in <code>package.json</code></td>
-<td>2</td>
+<td data-label="Component">eslint</td>
+<td data-label="Runs when the app has"><code>eslint</code> in <code>package.json</code></td>
+<td data-label="Apps">2</td>
 </tr>
 </tbody>
 </table></div>
@@ -109,76 +109,76 @@
 </thead>
 <tbody>
 <tr>
-<td>composer-audit</td>
-<td>51</td>
-<td>27</td>
-<td>24</td>
-<td>0</td>
-<td>0</td>
+<td data-label="Component">composer-audit</td>
+<td data-label="Jobs">51</td>
+<td data-label="Pass">27</td>
+<td data-label="Flagged at its check">24</td>
+<td data-label="Stopped at the app&apos;s install">0</td>
+<td data-label="Tool error">0</td>
 </tr>
 <tr>
-<td>proctor</td>
-<td>51</td>
-<td>0</td>
-<td>15</td>
-<td>36</td>
-<td>0</td>
+<td data-label="Component">proctor</td>
+<td data-label="Jobs">51</td>
+<td data-label="Pass">0</td>
+<td data-label="Flagged at its check">15</td>
+<td data-label="Stopped at the app&apos;s install">36</td>
+<td data-label="Tool error">0</td>
 </tr>
 <tr>
-<td>sbom</td>
-<td>51</td>
-<td>15</td>
-<td>0</td>
-<td>36</td>
-<td>0</td>
+<td data-label="Component">sbom</td>
+<td data-label="Jobs">51</td>
+<td data-label="Pass">15</td>
+<td data-label="Flagged at its check">0</td>
+<td data-label="Stopped at the app&apos;s install">36</td>
+<td data-label="Tool error">0</td>
 </tr>
 <tr>
-<td>php-test 8.3</td>
-<td>17</td>
-<td>0</td>
-<td>1</td>
-<td>16</td>
-<td>0</td>
+<td data-label="Component">php-test 8.3</td>
+<td data-label="Jobs">17</td>
+<td data-label="Pass">0</td>
+<td data-label="Flagged at its check">1</td>
+<td data-label="Stopped at the app&apos;s install">16</td>
+<td data-label="Tool error">0</td>
 </tr>
 <tr>
-<td>php-test 8.4</td>
-<td>17</td>
-<td>0</td>
-<td>2</td>
-<td>15</td>
-<td>0</td>
+<td data-label="Component">php-test 8.4</td>
+<td data-label="Jobs">17</td>
+<td data-label="Pass">0</td>
+<td data-label="Flagged at its check">2</td>
+<td data-label="Stopped at the app&apos;s install">15</td>
+<td data-label="Tool error">0</td>
 </tr>
 <tr>
-<td>php-test 8.5</td>
-<td>17</td>
-<td>0</td>
-<td>1</td>
-<td>16</td>
-<td>0</td>
+<td data-label="Component">php-test 8.5</td>
+<td data-label="Jobs">17</td>
+<td data-label="Pass">0</td>
+<td data-label="Flagged at its check">1</td>
+<td data-label="Stopped at the app&apos;s install">16</td>
+<td data-label="Tool error">0</td>
 </tr>
 <tr>
-<td>pint</td>
-<td>9</td>
-<td>1</td>
-<td>0</td>
-<td>8</td>
-<td>0</td>
+<td data-label="Component">pint</td>
+<td data-label="Jobs">9</td>
+<td data-label="Pass">1</td>
+<td data-label="Flagged at its check">0</td>
+<td data-label="Stopped at the app&apos;s install">8</td>
+<td data-label="Tool error">0</td>
 </tr>
 <tr>
-<td>phpstan</td>
-<td>1</td>
-<td>1</td>
-<td>0</td>
-<td>0</td>
-<td>0</td>
+<td data-label="Component">phpstan</td>
+<td data-label="Jobs">1</td>
+<td data-label="Pass">1</td>
+<td data-label="Flagged at its check">0</td>
+<td data-label="Stopped at the app&apos;s install">0</td>
+<td data-label="Tool error">0</td>
 </tr>
 <tr>
-<td>eslint</td>
-<td>2</td>
-<td>0</td>
-<td>1</td>
-<td>1</td>
-<td>0</td>
+<td data-label="Component">eslint</td>
+<td data-label="Jobs">2</td>
+<td data-label="Pass">0</td>
+<td data-label="Flagged at its check">1</td>
+<td data-label="Stopped at the app&apos;s install">1</td>
+<td data-label="Tool error">0</td>
 </tr>
 </tbody>
 </table></div>

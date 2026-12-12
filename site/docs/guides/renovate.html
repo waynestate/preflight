@@ -8,10 +8,10 @@
 <meta name="description" content="Preflight owns the stack&#039;s version automation: the shared preset and the component that runs it.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="renovate.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -189,14 +189,14 @@ keep one stable author.</p></aside>
 </thead>
 <tbody>
 <tr>
-<td><code>RENOVATE_TOKEN</code></td>
-<td>yes</td>
-<td>Masked CI variable in the runner project; the job reads it straight from the project, the component does not map it. A project access token with Developer, or Maintainer where only Maintainers may merge.</td>
+<td data-label="Variable"><code>RENOVATE_TOKEN</code></td>
+<td data-label="Required">yes</td>
+<td data-label="What it does">Masked CI variable in the runner project; the job reads it straight from the project, the component does not map it. A project access token with Developer, or Maintainer where only Maintainers may merge.</td>
 </tr>
 <tr>
-<td><code>GITHUB_COM_TOKEN</code></td>
-<td>no</td>
-<td>Masked CI variable in the runner project; the job reads it straight from the project, the component does not map it. Lookups against github.com do not hit anonymous rate limits.</td>
+<td data-label="Variable"><code>GITHUB_COM_TOKEN</code></td>
+<td data-label="Required">no</td>
+<td data-label="What it does">Masked CI variable in the runner project; the job reads it straight from the project, the component does not map it. Lookups against github.com do not hit anonymous rate limits.</td>
 </tr>
 </tbody>
 </table></div>

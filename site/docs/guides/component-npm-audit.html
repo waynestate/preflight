@@ -8,10 +8,10 @@
 <meta name="description" content="Runs `npm audit` on the app&#039;s lock file and fails on advisories at or above a severity.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="component-npm-audit.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -68,58 +68,58 @@ trailing comment, or the full commit SHA of a commit at or after it. The <a href
 </thead>
 <tbody>
 <tr>
-<td><code>stage</code></td>
-<td>string</td>
-<td><code>test</code></td>
-<td>Pipeline stage for the job.</td>
+<td data-label="Input"><code>stage</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>test</code></td>
+<td data-label="What it does">Pipeline stage for the job.</td>
 </tr>
 <tr>
-<td><code>job_name</code></td>
-<td>string</td>
-<td><code>npm-audit</code></td>
-<td>Name of the job. Set it when you include this component more than once.</td>
+<td data-label="Input"><code>job_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>npm-audit</code></td>
+<td data-label="What it does">Name of the job. Set it when you include this component more than once.</td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>string</td>
-<td><code>node:22.13-alpine@sha256:e2b39f7b64281324929257d0f8004fb6cb4bf0fdfb9aa8cedb235a766aec31da</code></td>
-<td>Docker image for the job: the same Node image and digest the <code>eslint</code> component pins.</td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>node:<wbr>22.13-alpine@sha256:<wbr>e2b39f7b64281324<wbr>929257d0f8004fb6<wbr>cb4bf0fdfb9aa8ce<wbr>db235a766aec31da</code></td>
+<td data-label="What it does">Docker image for the job: the same Node image and digest the <code>eslint</code> component pins.</td>
 </tr>
 <tr>
-<td><code>image_prefix</code></td>
-<td>string</td>
-<td><code>${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}</code></td>
-<td>Registry path in front of <code>image</code>: the job pulls <code>image_prefix/image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
+<td data-label="Input"><code>image_prefix</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>${CI_<wbr>DEPENDENCY_<wbr>PROXY_<wbr>GROUP_<wbr>IMAGE_<wbr>PREFIX}</code></td>
+<td data-label="What it does">Registry path in front of <code>image</code>: the job pulls <code>image_<wbr>prefix/<wbr>image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
 </tr>
 <tr>
-<td><code>working_dir</code></td>
-<td>string</td>
-<td><code>.</code></td>
-<td>Directory that holds <code>package-lock.json</code>, relative to the project root.</td>
+<td data-label="Input"><code>working_dir</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>.</code></td>
+<td data-label="What it does">Directory that holds <code>package-lock.<wbr>json</code>, relative to the project root.</td>
 </tr>
 <tr>
-<td><code>audit_level</code></td>
-<td>string</td>
-<td><code>high</code></td>
-<td>Lowest severity that fails the job: <code>low</code>, <code>moderate</code>, <code>high</code> or <code>critical</code>. <code>medium</code> is accepted too and means <code>moderate</code> (see Severity words below).</td>
+<td data-label="Input"><code>audit_level</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>high</code></td>
+<td data-label="What it does">Lowest severity that fails the job: <code>low</code>, <code>moderate</code>, <code>high</code> or <code>critical</code>. <code>medium</code> is accepted too and means <code>moderate</code> (see Severity words below).</td>
 </tr>
 <tr>
-<td><code>omit_dev</code></td>
-<td>boolean</td>
-<td><code>true</code></td>
-<td>Whether the failing audit leaves dev dependencies out. The full report after it always lists them and never fails.</td>
+<td data-label="Input"><code>omit_dev</code></td>
+<td data-label="Type">boolean</td>
+<td data-label="Default"><code>true</code></td>
+<td data-label="What it does">Whether the failing audit leaves dev dependencies out. The full report after it always lists them and never fails.</td>
 </tr>
 <tr>
-<td><code>lock_sync</code></td>
-<td>boolean</td>
-<td><code>true</code></td>
-<td>Whether the job checks that <code>package.json</code> and the lock file agree before auditing. A drifted lock fails the job with a line that says to run <code>npm install</code> and commit the lock. Set it to <code>false</code> to audit a lock you know is drifting.</td>
+<td data-label="Input"><code>lock_sync</code></td>
+<td data-label="Type">boolean</td>
+<td data-label="Default"><code>true</code></td>
+<td data-label="What it does">Whether the job checks that <code>package.json</code> and the lock file agree before auditing. A drifted lock fails the job with a line that says to run <code>npm install</code> and commit the lock. Set it to <code>false</code> to audit a lock you know is drifting.</td>
 </tr>
 <tr>
-<td><code>tag_pipeline</code></td>
-<td>string</td>
-<td><code>full</code></td>
-<td>What the job does on a tag pipeline: <code>full</code> (default) runs it as on any pipeline; <code>release-only</code> skips it, for a repo whose tag points at a commit main already tested (D-125). Pair it with the <code>release-gate</code> component.</td>
+<td data-label="Input"><code>tag_pipeline</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>full</code></td>
+<td data-label="What it does">What the job does on a tag pipeline: <code>full</code> (default) runs it as on any pipeline; <code>release-only</code> skips it, for a repo whose tag points at a commit main already tested (D-125). Pair it with the <code>release-gate</code> component.</td>
 </tr>
 </tbody>
 </table></div>
@@ -179,20 +179,20 @@ does not accept: <code>none</code> would never fail and <code>info</code> fails 
 </thead>
 <tbody>
 <tr>
-<td><code>low</code></td>
-<td><code>low</code></td>
+<td data-label="CREED and Composer"><code>low</code></td>
+<td data-label="npm (--audit-level)"><code>low</code></td>
 </tr>
 <tr>
-<td><code>medium</code></td>
-<td><code>moderate</code></td>
+<td data-label="CREED and Composer"><code>medium</code></td>
+<td data-label="npm (--audit-level)"><code>moderate</code></td>
 </tr>
 <tr>
-<td><code>high</code></td>
-<td><code>high</code></td>
+<td data-label="CREED and Composer"><code>high</code></td>
+<td data-label="npm (--audit-level)"><code>high</code></td>
 </tr>
 <tr>
-<td><code>critical</code></td>
-<td><code>critical</code></td>
+<td data-label="CREED and Composer"><code>critical</code></td>
+<td data-label="npm (--audit-level)"><code>critical</code></td>
 </tr>
 </tbody>
 </table></div>

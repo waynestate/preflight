@@ -8,10 +8,10 @@
 <meta name="description" content="A reusable GitHub Actions workflow runs the same checks for packages mirrored to `github.com/waynestate`.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="github-mirrors.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -73,22 +73,22 @@ jobs:
 </thead>
 <tbody>
 <tr>
-<td><code>php-versions</code></td>
-<td>string (JSON array)</td>
-<td><code>'[&quot;8.3&quot;,&quot;8.4&quot;,&quot;8.5&quot;]'</code></td>
-<td>PHP versions to test, lowest first. The audit job runs on the first entry.</td>
+<td data-label="Input"><code>php-versions</code></td>
+<td data-label="Type">string (JSON array)</td>
+<td data-label="Default"><code>'[&quot;8.3&quot;,<wbr>&quot;8.4&quot;,<wbr>&quot;8.5&quot;]'</code></td>
+<td data-label="What it does">PHP versions to test, lowest first. The audit job runs on the first entry.</td>
 </tr>
 <tr>
-<td><code>ci-command</code></td>
-<td>string</td>
-<td><code>composer ci</code></td>
-<td>The command to run in each PHP version job.</td>
+<td data-label="Input"><code>ci-command</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>composer ci</code></td>
+<td data-label="What it does">The command to run in each PHP version job.</td>
 </tr>
 <tr>
-<td><code>working-directory</code></td>
-<td>string</td>
-<td><code>.</code></td>
-<td>Directory to run the command in, relative to the repository root.</td>
+<td data-label="Input"><code>working-directory</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>.</code></td>
+<td data-label="What it does">Directory to run the command in, relative to the repository root.</td>
 </tr>
 </tbody>
 </table></div>

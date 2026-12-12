@@ -8,10 +8,10 @@
 <meta name="description" content="Runs the app&#039;s migrations against MySQL 5.6.51, the version of the shared server on Citadel.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="component-mysql56-migrate.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -61,76 +61,76 @@
 </thead>
 <tbody>
 <tr>
-<td><code>stage</code></td>
-<td>string</td>
-<td><code>test</code></td>
-<td>Pipeline stage for the mysql56-migrate job.</td>
+<td data-label="Input"><code>stage</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>test</code></td>
+<td data-label="What it does">Pipeline stage for the mysql56-migrate job.</td>
 </tr>
 <tr>
-<td><code>job_name</code></td>
-<td>string</td>
-<td><code>mysql56-migrate</code></td>
-<td>Name of the job. Set it when you include this component more than once.</td>
+<td data-label="Input"><code>job_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>mysql56-migrate</code></td>
+<td data-label="What it does">Name of the job. Set it when you include this component more than once.</td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>string</td>
-<td><code>php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13</code></td>
-<td>Container image for the job. It needs PHP 8.3 or later; the job installs any missing <code>php_extensions</code> itself.</td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>php:<wbr>8.6-cli-trixie@sha256:<wbr>9bc69093cdff73d2<wbr>dcf12bc34f4c308b<wbr>8496a27dc3e6a4d0<wbr>c332877289c6bf13</code></td>
+<td data-label="What it does">Container image for the job. It needs PHP 8.3 or later; the job installs any missing <code>php_extensions</code> itself.</td>
 </tr>
 <tr>
-<td><code>image_prefix</code></td>
-<td>string</td>
-<td><code>${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}</code></td>
-<td>Registry path put in front of the image and service_image values. The default is this group's GitLab Dependency Proxy, so Docker Hub images are pulled once and then served from GitLab's cache. On a GitLab or group without the proxy, set it to <code>docker.io</code>. No trailing slash.</td>
+<td data-label="Input"><code>image_prefix</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>${CI_<wbr>DEPENDENCY_<wbr>PROXY_<wbr>GROUP_<wbr>IMAGE_<wbr>PREFIX}</code></td>
+<td data-label="What it does">Registry path put in front of the image and service_image values. The default is this group's GitLab Dependency Proxy, so Docker Hub images are pulled once and then served from GitLab's cache. On a GitLab or group without the proxy, set it to <code>docker.io</code>. No trailing slash.</td>
 </tr>
 <tr>
-<td><code>service_image</code></td>
-<td>string</td>
-<td><code>mysql:5.6.51@sha256:20575ecebe6216036d25dab5903808211f1e9ba63dc7825ac20cb975e34cfcae</code></td>
-<td>MySQL 5.6.51 service image, the same pin Squire runs locally.</td>
+<td data-label="Input"><code>service_image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>mysql:<wbr>5.6.51@sha256:<wbr>20575ecebe621603<wbr>6d25dab590380821<wbr>1f1e9ba63dc7825a<wbr>c20cb975e34cfcae</code></td>
+<td data-label="What it does">MySQL 5.6.51 service image, the same pin Squire runs locally.</td>
 </tr>
 <tr>
-<td><code>db_name</code></td>
-<td>string</td>
-<td><code>app</code></td>
-<td>Database name created by the service.</td>
+<td data-label="Input"><code>db_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>app</code></td>
+<td data-label="What it does">Database name created by the service.</td>
 </tr>
 <tr>
-<td><code>db_user</code></td>
-<td>string</td>
-<td><code>app</code></td>
-<td>Database user created by the service.</td>
+<td data-label="Input"><code>db_user</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>app</code></td>
+<td data-label="What it does">Database user created by the service.</td>
 </tr>
 <tr>
-<td><code>db_password</code></td>
-<td>string</td>
-<td><code>preflight-mysql56-ci</code></td>
-<td>Throwaway password for the ephemeral service; nothing outside the job connects to it.</td>
+<td data-label="Input"><code>db_password</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>preflight-mysql56-ci</code></td>
+<td data-label="What it does">Throwaway password for the ephemeral service; nothing outside the job connects to it.</td>
 </tr>
 <tr>
-<td><code>migrate_command</code></td>
-<td>string</td>
-<td><code>php artisan migrate --force --no-interaction</code></td>
-<td>Command that runs the app's migrations.</td>
+<td data-label="Input"><code>migrate_command</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>php artisan migrate --force --no-interaction</code></td>
+<td data-label="What it does">Command that runs the app's migrations.</td>
 </tr>
 <tr>
-<td><code>tags</code></td>
-<td>array</td>
-<td><code>[&quot;amd64&quot;]</code></td>
-<td>Runner tags for the job. The official MySQL 5.6 images are amd64 only; set an empty list on an amd64 or emulating default runner.</td>
+<td data-label="Input"><code>tags</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[&quot;amd64&quot;]</code></td>
+<td data-label="What it does">Runner tags for the job. The official MySQL 5.6 images are amd64 only; set an empty list on an amd64 or emulating default runner.</td>
 </tr>
 <tr>
-<td><code>php_extensions</code></td>
-<td>array</td>
-<td><code>[&quot;pdo_mysql&quot;]</code></td>
-<td>PHP extensions installed with <code>docker-php-ext-install</code> unless <code>php -m</code> already lists them.</td>
+<td data-label="Input"><code>php_extensions</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[&quot;pdo_<wbr>mysql&quot;]</code></td>
+<td data-label="What it does">PHP extensions installed with <code>docker-php-ext-install</code> unless <code>php -m</code> already lists them.</td>
 </tr>
 <tr>
-<td><code>tag_pipeline</code></td>
-<td>string</td>
-<td><code>full</code></td>
-<td>What the job does on a tag pipeline: <code>full</code> (default) runs it as on any pipeline; <code>release-only</code> skips it, for a repo whose tag points at a commit main already tested (D-125). Pair it with the <code>release-gate</code> component.</td>
+<td data-label="Input"><code>tag_pipeline</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>full</code></td>
+<td data-label="What it does">What the job does on a tag pipeline: <code>full</code> (default) runs it as on any pipeline; <code>release-only</code> skips it, for a repo whose tag points at a commit main already tested (D-125). Pair it with the <code>release-gate</code> component.</td>
 </tr>
 </tbody>
 </table></div>

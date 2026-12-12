@@ -8,10 +8,10 @@
 <meta name="description" content="How maintainers build, test and release this project with Docker.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="local-checks.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -86,54 +86,54 @@ docker run --rm -v &quot;${PWD}:/app&quot; -v stack-composer-cache:/tmp/cache -w
 </thead>
 <tbody>
 <tr>
-<td><code>ci</code></td>
-<td>the array above</td>
-<td>The full CI gate: template lint, fixture tests, Pint, PHPStan, unit tests, agent-ready files, docs site.</td>
+<td data-label="Script"><code>ci</code></td>
+<td data-label="Runs">the array above</td>
+<td data-label="What it does">The full CI gate: template lint, fixture tests, Pint, PHPStan, unit tests, agent-ready files, docs site.</td>
 </tr>
 <tr>
-<td><code>lint</code></td>
-<td><code>pint --test</code></td>
-<td>Run Pint in test mode; fails on style errors without changing files.</td>
+<td data-label="Script"><code>lint</code></td>
+<td data-label="Runs"><code>pint --test</code></td>
+<td data-label="What it does">Run Pint in test mode; fails on style errors without changing files.</td>
 </tr>
 <tr>
-<td><code>fix</code></td>
-<td><code>pint</code></td>
-<td>Run Pint and rewrite the files it finds.</td>
+<td data-label="Script"><code>fix</code></td>
+<td data-label="Runs"><code>pint</code></td>
+<td data-label="What it does">Run Pint and rewrite the files it finds.</td>
 </tr>
 <tr>
-<td><code>analyse</code></td>
-<td><code>phpstan analyse --memory-limit=1G</code></td>
-<td>Run PHPStan with a 1G memory limit.</td>
+<td data-label="Script"><code>analyse</code></td>
+<td data-label="Runs"><code>phpstan analyse --memory-limit=1G</code></td>
+<td data-label="What it does">Run PHPStan with a 1G memory limit.</td>
 </tr>
 <tr>
-<td><code>test</code></td>
-<td><code>phpunit</code></td>
-<td>Run the PHPUnit suite: the inputs contract test (<code>tests/ComponentsContractTest.php</code>), the docs input-table test (<code>tests/DocsInputTablesTest.php</code>), which fails when an input table in the README, the components reference or a component guide disagrees with <code>contract/inputs.json</code>, the egress test (<code>tests/DocsEgressTest.php</code>), which fails when <a href="../guides/network-egress.html">Which hosts the jobs reach</a> misses a component, a fetched host or an image registry, the template jobs test (<code>tests/TemplateJobsTest.php</code>), which fails when a job loses <code>interruptible: true</code> or a timeout of an hour or less, or a template gains a credential, and the front page pins test (<code>tests/FrontPagePinsTest.php</code>), which fails when <code>site/index.html</code> pins a commit or tag other than the newest release the README pins, or a placard or the README art names another tag.</td>
+<td data-label="Script"><code>test</code></td>
+<td data-label="Runs"><code>phpunit</code></td>
+<td data-label="What it does">Run the PHPUnit suite: the inputs contract test (<code>tests/<wbr>ComponentsContra<wbr>ctTest.<wbr>php</code>), the docs input-table test (<code>tests/<wbr>DocsInputTablesTest.<wbr>php</code>), which fails when an input table in the README, the components reference or a component guide disagrees with <code>contract/<wbr>inputs.<wbr>json</code>, the egress test (<code>tests/<wbr>DocsEgressTest.<wbr>php</code>), which fails when <a href="../guides/network-egress.html">Which hosts the jobs reach</a> misses a component, a fetched host or an image registry, the template jobs test (<code>tests/<wbr>TemplateJobsTest.<wbr>php</code>), which fails when a job loses <code>interruptible: true</code> or a timeout of an hour or less, or a template gains a credential, and the front page pins test (<code>tests/<wbr>FrontPagePinsTest.<wbr>php</code>), which fails when <code>site/index.html</code> pins a commit or tag other than the newest release the README pins, or a placard or the README art names another tag.</td>
 </tr>
 <tr>
-<td><code>contract:update</code></td>
-<td><code>php bin/contract-update.php</code></td>
-<td>Rewrite <code>contract/inputs.json</code> from <code>templates/</code>. Run it only when the change is deliberate; a rename or a changed default is a breaking change that needs a new major version.</td>
+<td data-label="Script"><code>contract:update</code></td>
+<td data-label="Runs"><code>php bin/<wbr>contract-update.<wbr>php</code></td>
+<td data-label="What it does">Rewrite <code>contract/<wbr>inputs.<wbr>json</code> from <code>templates/</code>. Run it only when the change is deliberate; a rename or a changed default is a breaking change that needs a new major version.</td>
 </tr>
 <tr>
-<td><code>site:agent-ready</code></td>
-<td><code>php bin/agent-ready.php</code></td>
-<td>Rewrite the Markdown twins, llms.txt, llms-full.txt, robots.txt and sitemap.xml in <code>site/</code> (Squire's agent-ready kit).</td>
+<td data-label="Script"><code>site:agent-ready</code></td>
+<td data-label="Runs"><code>php bin/<wbr>agent-ready.<wbr>php</code></td>
+<td data-label="What it does">Rewrite the Markdown twins, llms.txt, llms-full.txt, robots.txt and sitemap.xml in <code>site/</code> (Squire's agent-ready kit).</td>
 </tr>
 <tr>
-<td><code>site:agent-ready-check</code></td>
-<td><code>php bin/agent-ready.php --check</code></td>
-<td>Fail when the agent-ready files are stale, a page lacks its Markdown link, a prompt drifts from the docs, or the kit was edited here.</td>
+<td data-label="Script"><code>site:agent-ready-check</code></td>
+<td data-label="Runs"><code>php bin/<wbr>agent-ready.<wbr>php --check</code></td>
+<td data-label="What it does">Fail when the agent-ready files are stale, a page lacks its Markdown link, a prompt drifts from the docs, or the kit was edited here.</td>
 </tr>
 <tr>
-<td><code>docs</code></td>
-<td><code>php bin/docs-site.php</code></td>
-<td>Build the docs site from <code>docs/</code> into <code>site/docs/</code> (Squire's docs builder): render the pages, fill the generated command and environment reference, and stamp the current version.</td>
+<td data-label="Script"><code>docs</code></td>
+<td data-label="Runs"><code>php bin/<wbr>docs-site.<wbr>php</code></td>
+<td data-label="What it does">Build the docs site from <code>docs/</code> into <code>site/docs/</code> (Squire's docs builder): render the pages, fill the generated command and environment reference, and stamp the current version.</td>
 </tr>
 <tr>
-<td><code>docs:check</code></td>
-<td><code>php bin/docs-site.php --check</code></td>
-<td>Fail when the built docs site is stale or the generated command or environment reference has drifted from the CLI or source.</td>
+<td data-label="Script"><code>docs:check</code></td>
+<td data-label="Runs"><code>php bin/<wbr>docs-site.<wbr>php --check</code></td>
+<td data-label="What it does">Fail when the built docs site is stale or the generated command or environment reference has drifted from the CLI or source.</td>
 </tr>
 </tbody>
 </table></div>

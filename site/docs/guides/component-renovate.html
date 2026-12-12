@@ -8,10 +8,10 @@
 <meta name="description" content="Runs Renovate as a scheduled or manual job that bumps versions across the group&#039;s repositories and merges the green ones itself.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="component-renovate.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -99,46 +99,46 @@ commit SHA with the tag in a trailing comment, and set <code>git_author</code>:<
 </thead>
 <tbody>
 <tr>
-<td><code>job_name</code></td>
-<td>string</td>
-<td><code>renovate</code></td>
-<td>Name of the job. Set it when you include this component more than once.</td>
+<td data-label="Input"><code>job_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>renovate</code></td>
+<td data-label="What it does">Name of the job. Set it when you include this component more than once.</td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>string</td>
-<td><code>renovate/renovate:44.261.0@sha256:c906ab3da4b0dcf3a278822a578a4850e35c1173677515654b3d2a40d81d00d1</code></td>
-<td>Docker image for the job.</td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>renovate/<wbr>renovate:<wbr>44.261.0@sha256:<wbr>c906ab3da4b0dcf3<wbr>a278822a578a4850<wbr>e35c117367751565<wbr>4b3d2a40d81d00d1</code></td>
+<td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
-<td><code>image_prefix</code></td>
-<td>string</td>
-<td><code>${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}</code></td>
-<td>Registry path in front of <code>image</code>: the job pulls <code>image_prefix/image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
+<td data-label="Input"><code>image_prefix</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>${CI_<wbr>DEPENDENCY_<wbr>PROXY_<wbr>GROUP_<wbr>IMAGE_<wbr>PREFIX}</code></td>
+<td data-label="What it does">Registry path in front of <code>image</code>: the job pulls <code>image_<wbr>prefix/<wbr>image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
 </tr>
 <tr>
-<td><code>autodiscover_filter</code></td>
-<td>string</td>
-<td><code>$CI_PROJECT_NAMESPACE/*</code></td>
-<td>Glob limiting which projects Renovate discovers, relative to the runner project's namespace.</td>
+<td data-label="Input"><code>autodiscover_filter</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>$CI_<wbr>PROJECT_<wbr>NAMESPACE/<wbr>*</code></td>
+<td data-label="What it does">Glob limiting which projects Renovate discovers, relative to the runner project's namespace.</td>
 </tr>
 <tr>
-<td><code>dry_run</code></td>
-<td>string</td>
-<td><code>&quot;null&quot;</code></td>
-<td>Dry run mode: <code>null</code> (disabled), <code>lookup</code> or <code>full</code>.</td>
+<td data-label="Input"><code>dry_run</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;null&quot;</code></td>
+<td data-label="What it does">Dry run mode: <code>null</code> (disabled), <code>lookup</code> or <code>full</code>.</td>
 </tr>
 <tr>
-<td><code>git_author</code></td>
-<td>string</td>
-<td>none</td>
-<td>Author of the commits and merge requests Renovate creates, in the form <code>Name &lt;email&gt;</code>. Required.</td>
+<td data-label="Input"><code>git_author</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default">none</td>
+<td data-label="What it does">Author of the commits and merge requests Renovate creates, in the form <code>Name &lt;email&gt;</code>. Required.</td>
 </tr>
 <tr>
-<td><code>squire_kit_tasks</code></td>
-<td>boolean</td>
-<td><code>false</code></td>
-<td>Allow the Squire kit commands of Preflight's preset (install the new <code>waynestate/squire</code> from Packagist, then <code>squire update</code> on the kit folder), so a Squire kit merge request arrives with its files refreshed. Off, the merge request bumps the version only and shows an artifact error.</td>
+<td data-label="Input"><code>squire_kit_tasks</code></td>
+<td data-label="Type">boolean</td>
+<td data-label="Default"><code>false</code></td>
+<td data-label="What it does">Allow the Squire kit commands of Preflight's preset (install the new <code>waynestate/<wbr>squire</code> from Packagist, then <code>squire update</code> on the kit folder), so a Squire kit merge request arrives with its files refreshed. Off, the merge request bumps the version only and shows an artifact error.</td>
 </tr>
 </tbody>
 </table></div>

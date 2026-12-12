@@ -8,10 +8,10 @@
 <meta name="description" content="Proves the app image runs the way OpenShift, Coolify and plain Docker run it, not only on Citadel.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="component-portability.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -54,44 +54,44 @@
 </thead>
 <tbody>
 <tr>
-<td><code>strict-boot</code></td>
-<td>Starts the image as <code>uid:0</code> (default <code>100123:0</code>) with no <code>/etc/passwd</code> entry and every capability dropped. Fails if the app root is writable by that user, if a writable path is missing or not writable by group 0, if the second replica does not listen on the port its <code>port_env</code> variable names, or if the app wrote anywhere outside <code>writable_paths</code> and <code>runtime_paths</code> while it ran (what a read-only root filesystem would refuse).</td>
-<td>The image expects root, a named user, a fixed port, or writes caches next to the code.</td>
+<td data-label="Check"><code>strict-boot</code></td>
+<td data-label="What it does">Starts the image as <code>uid:0</code> (default <code>100123:0</code>) with no <code>/etc/passwd</code> entry and every capability dropped. Fails if the app root is writable by that user, if a writable path is missing or not writable by group 0, if the second replica does not listen on the port its <code>port_env</code> variable names, or if the app wrote anywhere outside <code>writable_paths</code> and <code>runtime_paths</code> while it ran (what a read-only root filesystem would refuse).</td>
+<td data-label="What a failure usually means">The image expects root, a named user, a fixed port, or writes caches next to the code.</td>
 </tr>
 <tr>
-<td><code>health</code></td>
-<td>Asks for <code>health_path</code> with a bare IP address in <code>Host</code> (<code>Host: &lt;ip&gt;:&lt;port&gt;</code>), no forwarded headers, at the job's own address, and expects 200. That is what a platform's probe sends.</td>
-<td>Trusted-host lists, HTTPS redirects, sessions or auth run before the health route.</td>
+<td data-label="Check"><code>health</code></td>
+<td data-label="What it does">Asks for <code>health_path</code> with a bare IP address in <code>Host</code> (<code>Host: &lt;ip&gt;:<wbr>&lt;port&gt;</code>), no forwarded headers, at the job's own address, and expects 200. That is what a platform's probe sends.</td>
+<td data-label="What a failure usually means">Trusted-host lists, HTTPS redirects, sessions or auth run before the health route.</td>
 </tr>
 <tr>
-<td><code>env-only</code></td>
-<td>Fails on a <code>.env</code> file or a Laravel config cache (<code>bootstrap/cache/config.php</code>) baked into the image; the app must boot on the <code>env</code> input alone.</td>
-<td>Config was copied or cached at build time.</td>
+<td data-label="Check"><code>env-only</code></td>
+<td data-label="What it does">Fails on a <code>.env</code> file or a Laravel config cache (<code>bootstrap/<wbr>cache/<wbr>config.<wbr>php</code>) baked into the image; the app must boot on the <code>env</code> input alone.</td>
+<td data-label="What a failure usually means">Config was copied or cached at build time.</td>
 </tr>
 <tr>
-<td><code>forwarded-headers</code></td>
-<td>Requests <code>probe_path</code> twice: plain, then with forged <code>X-Forwarded-Host</code>, <code>-Proto</code>, <code>-Port</code> and the <code>identity_header</code>, sent from an untrusted peer. Fails if the status or <code>Location</code> changes or a forged value shows up in the answer.</td>
-<td>The app trusts every proxy, so anyone can set its host, scheme or user.</td>
+<td data-label="Check"><code>forwarded-headers</code></td>
+<td data-label="What it does">Requests <code>probe_path</code> twice: plain, then with forged <code>X-Forwarded-Host</code>, <code>-Proto</code>, <code>-Port</code> and the <code>identity_header</code>, sent from an untrusted peer. Fails if the status or <code>Location</code> changes or a forged value shows up in the answer.</td>
+<td data-label="What a failure usually means">The app trusts every proxy, so anyone can set its host, scheme or user.</td>
 </tr>
 <tr>
-<td><code>logs</code></td>
-<td>Fails if nothing reached stdout or stderr during the run, or if anything was written under <code>logs_path</code> (default <code>storage/logs</code>).</td>
-<td>Logs go to files that vanish with the container.</td>
+<td data-label="Check"><code>logs</code></td>
+<td data-label="What it does">Fails if nothing reached stdout or stderr during the run, or if anything was written under <code>logs_path</code> (default <code>storage/logs</code>).</td>
+<td data-label="What a failure usually means">Logs go to files that vanish with the container.</td>
 </tr>
 <tr>
-<td><code>session-hop</code></td>
-<td>Signs in on replica A with <code>session_login_path</code>, then sends that cookie to replica B's <code>session_check_path</code> and expects 200. The replicas have separate disks.</td>
-<td>Sessions live in local files instead of a shared store or a signed cookie.</td>
+<td data-label="Check"><code>session-hop</code></td>
+<td data-label="What it does">Signs in on replica A with <code>session_<wbr>login_<wbr>path</code>, then sends that cookie to replica B's <code>session_<wbr>check_<wbr>path</code> and expects 200. The replicas have separate disks.</td>
+<td data-label="What a failure usually means">Sessions live in local files instead of a shared store or a signed cookie.</td>
 </tr>
 <tr>
-<td><code>sigterm</code></td>
-<td>Sends SIGTERM to the main process and expects it to exit by itself within <code>stop_timeout</code> seconds, as PID 1 must.</td>
-<td>The process has no SIGTERM handler (PID 1 ignores the signal by default), or the handler hangs.</td>
+<td data-label="Check"><code>sigterm</code></td>
+<td data-label="What it does">Sends SIGTERM to the main process and expects it to exit by itself within <code>stop_timeout</code> seconds, as PID 1 must.</td>
+<td data-label="What a failure usually means">The process has no SIGTERM handler (PID 1 ignores the signal by default), or the handler hangs.</td>
 </tr>
 <tr>
-<td><code>healthcheck</code></td>
-<td>Runs the image's own <code>HEALTHCHECK</code> command, if it declares one, inside replica A as the app's uid with the same environment, up to three times two seconds apart, and expects exit 0. Fails when the command exits non-zero, or when the image declares no HEALTHCHECK and <code>require_healthcheck</code> is true.</td>
-<td>The image's own health command fails, so Docker and Coolify would mark the container unhealthy.</td>
+<td data-label="Check"><code>healthcheck</code></td>
+<td data-label="What it does">Runs the image's own <code>HEALTHCHECK</code> command, if it declares one, inside replica A as the app's uid with the same environment, up to three times two seconds apart, and expects exit 0. Fails when the command exits non-zero, or when the image declares no HEALTHCHECK and <code>require_<wbr>healthcheck</code> is true.</td>
+<td data-label="What a failure usually means">The image's own health command fails, so Docker and Coolify would mark the container unhealthy.</td>
 </tr>
 </tbody>
 </table></div>
@@ -173,178 +173,178 @@
 </thead>
 <tbody>
 <tr>
-<td><code>stage</code></td>
-<td>string</td>
-<td><code>test</code></td>
-<td>Pipeline stage for the portability job.</td>
+<td data-label="Input"><code>stage</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>test</code></td>
+<td data-label="What it does">Pipeline stage for the portability job.</td>
 </tr>
 <tr>
-<td><code>job_name</code></td>
-<td>string</td>
-<td><code>portability</code></td>
-<td>Name of the job. Set it when you include this component more than once.</td>
+<td data-label="Input"><code>job_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>portability</code></td>
+<td data-label="What it does">Name of the job. Set it when you include this component more than once.</td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>string</td>
-<td><code>quay.io/buildah/stable:v1.45.1-immutable@sha256:e5a33092657823b0830186ea525054cf4cdeef29b6a44833444c59d86f561f29</code></td>
-<td>Buildah image the job runs in. It builds the app image and runs the probe, so it needs buildah, curl, awk and find.</td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>quay.<wbr>io/<wbr>buildah/<wbr>stable:<wbr>v1.45.1-immutable@sha256:<wbr>e5a33092657823b0<wbr>830186ea525054cf<wbr>4cdeef29b6a44833<wbr>444c59d86f561f29</code></td>
+<td data-label="What it does">Buildah image the job runs in. It builds the app image and runs the probe, so it needs buildah, curl, awk and find.</td>
 </tr>
 <tr>
-<td><code>dockerfile</code></td>
-<td>string</td>
-<td><code>Dockerfile</code></td>
-<td>Dockerfile to build, relative to the context.</td>
+<td data-label="Input"><code>dockerfile</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>Dockerfile</code></td>
+<td data-label="What it does">Dockerfile to build, relative to the context.</td>
 </tr>
 <tr>
-<td><code>context</code></td>
-<td>string</td>
-<td><code>.</code></td>
-<td>Build context, relative to the project root.</td>
+<td data-label="Input"><code>context</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>.</code></td>
+<td data-label="What it does">Build context, relative to the project root.</td>
 </tr>
 <tr>
-<td><code>build_args</code></td>
-<td>array</td>
-<td><code>[]</code></td>
-<td>Build arguments as <code>NAME=value</code>. <code>$NAME</code> and <code>${NAME}</code> in a value are replaced from the job's variables.</td>
+<td data-label="Input"><code>build_args</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[]</code></td>
+<td data-label="What it does">Build arguments as <code>NAME=value</code>. <code>$NAME</code> and <code>${NAME}</code> in a value are replaced from the job's variables.</td>
 </tr>
 <tr>
-<td><code>app_root</code></td>
-<td>string</td>
-<td><code>/app</code></td>
-<td>Directory inside the image where the app lives.</td>
+<td data-label="Input"><code>app_root</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>/app</code></td>
+<td data-label="What it does">Directory inside the image where the app lives.</td>
 </tr>
 <tr>
-<td><code>writable_paths</code></td>
-<td>array</td>
-<td><code>[&quot;storage&quot;, &quot;bootstrap/cache&quot;]</code></td>
-<td>Paths the app may write to, relative to <code>app_root</code>. Each must be writable by the uid in group 0.</td>
+<td data-label="Input"><code>writable_paths</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[&quot;storage&quot;, &quot;bootstrap/<wbr>cache&quot;]</code></td>
+<td data-label="What it does">Paths the app may write to, relative to <code>app_root</code>. Each must be writable by the uid in group 0.</td>
 </tr>
 <tr>
-<td><code>runtime_paths</code></td>
-<td>array</td>
-<td><code>[&quot;/tmp&quot;, &quot;/var/tmp&quot;, &quot;/run&quot;, &quot;/var/run&quot;]</code></td>
-<td>Absolute paths the platform mounts as tmpfs. Writes there are allowed.</td>
+<td data-label="Input"><code>runtime_paths</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[&quot;/<wbr>tmp&quot;, &quot;/<wbr>var/<wbr>tmp&quot;, &quot;/<wbr>run&quot;, &quot;/<wbr>var/<wbr>run&quot;]</code></td>
+<td data-label="What it does">Absolute paths the platform mounts as tmpfs. Writes there are allowed.</td>
 </tr>
 <tr>
-<td><code>port</code></td>
-<td>number</td>
-<td><code>8080</code></td>
-<td>Port the app listens on by default. The second replica gets <code>port + 1</code> through <code>port_env</code>.</td>
+<td data-label="Input"><code>port</code></td>
+<td data-label="Type">number</td>
+<td data-label="Default"><code>8080</code></td>
+<td data-label="What it does">Port the app listens on by default. The second replica gets <code>port + 1</code> through <code>port_env</code>.</td>
 </tr>
 <tr>
-<td><code>port_env</code></td>
-<td>string</td>
-<td><code>PORT</code></td>
-<td>Environment variable that sets the app's listen port.</td>
+<td data-label="Input"><code>port_env</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>PORT</code></td>
+<td data-label="What it does">Environment variable that sets the app's listen port.</td>
 </tr>
 <tr>
-<td><code>health_path</code></td>
-<td>string</td>
-<td><code>/up</code></td>
-<td>Path that must answer 200 for any Host, before trusted hosts, HTTPS redirects, sessions and auth.</td>
+<td data-label="Input"><code>health_path</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>/up</code></td>
+<td data-label="What it does">Path that must answer 200 for any Host, before trusted hosts, HTTPS redirects, sessions and auth.</td>
 </tr>
 <tr>
-<td><code>uid</code></td>
-<td>number</td>
-<td><code>100123</code></td>
-<td>Numeric uid the app runs as, with no <code>/etc/passwd</code> entry. The gid is always 0.</td>
+<td data-label="Input"><code>uid</code></td>
+<td data-label="Type">number</td>
+<td data-label="Default"><code>100123</code></td>
+<td data-label="What it does">Numeric uid the app runs as, with no <code>/etc/passwd</code> entry. The gid is always 0.</td>
 </tr>
 <tr>
-<td><code>start_command</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>Command that starts the app, run with <code>sh -c</code>. Empty runs the image's own <code>ENTRYPOINT</code> and <code>CMD</code>.</td>
+<td data-label="Input"><code>start_command</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">Command that starts the app, run with <code>sh -c</code>. Empty runs the image's own <code>ENTRYPOINT</code> and <code>CMD</code>.</td>
 </tr>
 <tr>
-<td><code>setup_command</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>Command run once with <code>sh -c</code> before either replica starts, in a fresh container of the built image, as the same uid (gid 0) with the same env as replica A. Use it for one-time work a release does, such as <code>php artisan migrate --force</code> against a database in <code>services</code>. Empty runs nothing. A non-zero exit fails the job and no replica starts.</td>
+<td data-label="Input"><code>setup_command</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">Command run once with <code>sh -c</code> before either replica starts, in a fresh container of the built image, as the same uid (gid 0) with the same env as replica A. Use it for one-time work a release does, such as <code>php artisan migrate --force</code> against a database in <code>services</code>. Empty runs nothing. A non-zero exit fails the job and no replica starts.</td>
 </tr>
 <tr>
-<td><code>env</code></td>
-<td>array</td>
-<td><code>[]</code></td>
-<td>Environment for both replicas, as <code>NAME=value</code> (or <code>NAME</code> to pass the job's variable through). Keep secrets in CI/CD variables.</td>
+<td data-label="Input"><code>env</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[]</code></td>
+<td data-label="What it does">Environment for both replicas, as <code>NAME=value</code> (or <code>NAME</code> to pass the job's variable through). Keep secrets in CI/CD variables.</td>
 </tr>
 <tr>
-<td><code>services</code></td>
-<td>array</td>
-<td><code>[]</code></td>
-<td>Service containers for the job, as GitLab's <code>services:</code> keyword takes them (an image string, or a map with <code>name</code>, <code>alias</code> and <code>variables</code>). A database or cache the replicas share lets <code>session-hop</code> pass for an app that keeps sessions there. Pin each image by digest.</td>
+<td data-label="Input"><code>services</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[]</code></td>
+<td data-label="What it does">Service containers for the job, as GitLab's <code>services:</code> keyword takes them (an image string, or a map with <code>name</code>, <code>alias</code> and <code>variables</code>). A database or cache the replicas share lets <code>session-hop</code> pass for an app that keeps sessions there. Pin each image by digest.</td>
 </tr>
 <tr>
-<td><code>boot_timeout</code></td>
-<td>number</td>
-<td><code>60</code></td>
-<td>Seconds each replica has to answer the health path.</td>
+<td data-label="Input"><code>boot_timeout</code></td>
+<td data-label="Type">number</td>
+<td data-label="Default"><code>60</code></td>
+<td data-label="What it does">Seconds each replica has to answer the health path.</td>
 </tr>
 <tr>
-<td><code>stop_timeout</code></td>
-<td>number</td>
-<td><code>10</code></td>
-<td>Seconds the main process has to exit after SIGTERM.</td>
+<td data-label="Input"><code>stop_timeout</code></td>
+<td data-label="Type">number</td>
+<td data-label="Default"><code>10</code></td>
+<td data-label="What it does">Seconds the main process has to exit after SIGTERM.</td>
 </tr>
 <tr>
-<td><code>probe_path</code></td>
-<td>string</td>
-<td><code>/</code></td>
-<td>Page probed with and without forged forwarded headers; one that redirects or builds absolute URLs shows the most.</td>
+<td data-label="Input"><code>probe_path</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>/</code></td>
+<td data-label="What it does">Page probed with and without forged forwarded headers; one that redirects or builds absolute URLs shows the most.</td>
 </tr>
 <tr>
-<td><code>identity_header</code></td>
-<td>string</td>
-<td><code>X-Forwarded-User</code></td>
-<td>Identity header a gateway would set (forged in <code>forwarded-headers</code>).</td>
+<td data-label="Input"><code>identity_header</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>X-Forwarded-User</code></td>
+<td data-label="What it does">Identity header a gateway would set (forged in <code>forwarded-headers</code>).</td>
 </tr>
 <tr>
-<td><code>session_login_path</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>GET path that signs in a test user and sets the session cookie. Needed by <code>session-hop</code>.</td>
+<td data-label="Input"><code>session_login_path</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">GET path that signs in a test user and sets the session cookie. Needed by <code>session-hop</code>.</td>
 </tr>
 <tr>
-<td><code>session_check_path</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>Path that answers 200 only for a signed-in user. Needed by <code>session-hop</code>.</td>
+<td data-label="Input"><code>session_check_path</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">Path that answers 200 only for a signed-in user. Needed by <code>session-hop</code>.</td>
 </tr>
 <tr>
-<td><code>session_header</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>Optional <code>Name: $VARIABLE</code> header sent on every <code>session-hop</code> request, for example <code>session_header: &quot;X-Portability-Token: $PORTABILITY_PROBE_TOKEN&quot;</code>. The job reads the variable at run time and never prints it. Use it when the sign-in route needs a secret.</td>
+<td data-label="Input"><code>session_header</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">Optional <code>Name: $VARIABLE</code> header sent on every <code>session-hop</code> request, for example <code>session_<wbr>header: &quot;X-Portability-Token: $PORTABILITY_<wbr>PROBE_<wbr>TOKEN&quot;</code>. The job reads the variable at run time and never prints it. Use it when the sign-in route needs a secret.</td>
 </tr>
 <tr>
-<td><code>logs_path</code></td>
-<td>string</td>
-<td><code>storage/logs</code></td>
-<td>Directory, relative to <code>app_root</code>, where nothing may be written.</td>
+<td data-label="Input"><code>logs_path</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>storage/logs</code></td>
+<td data-label="What it does">Directory, relative to <code>app_root</code>, where nothing may be written.</td>
 </tr>
 <tr>
-<td><code>require_healthcheck</code></td>
-<td>boolean</td>
-<td><code>false</code></td>
-<td>Fail when the image declares no HEALTHCHECK. Docker and Coolify use it; OpenShift and Kubernetes use their own probes.</td>
+<td data-label="Input"><code>require_healthcheck</code></td>
+<td data-label="Type">boolean</td>
+<td data-label="Default"><code>false</code></td>
+<td data-label="What it does">Fail when the image declares no HEALTHCHECK. Docker and Coolify use it; OpenShift and Kubernetes use their own probes.</td>
 </tr>
 <tr>
-<td><code>checks</code></td>
-<td>array</td>
-<td><code>[&quot;health&quot;, &quot;env-only&quot;, &quot;forwarded-headers&quot;, &quot;logs&quot;, &quot;session-hop&quot;, &quot;sigterm&quot;, &quot;healthcheck&quot;]</code></td>
-<td>The checks to run. Leave one out only on purpose; the strict boot always runs.</td>
+<td data-label="Input"><code>checks</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[&quot;health&quot;, &quot;env-only&quot;, &quot;forwarded-headers&quot;, &quot;logs&quot;, &quot;session-hop&quot;, &quot;sigterm&quot;, &quot;healthcheck&quot;]</code></td>
+<td data-label="What it does">The checks to run. Leave one out only on purpose; the strict boot always runs.</td>
 </tr>
 <tr>
-<td><code>tag_pipeline</code></td>
-<td>string</td>
-<td><code>full</code></td>
-<td>What the job does on a tag pipeline: <code>full</code> (default) runs it as on any pipeline; <code>release-only</code> skips it, for a repo whose tag points at a commit main already tested (D-125). Pair it with the <code>release-gate</code> component.</td>
+<td data-label="Input"><code>tag_pipeline</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>full</code></td>
+<td data-label="What it does">What the job does on a tag pipeline: <code>full</code> (default) runs it as on any pipeline; <code>release-only</code> skips it, for a repo whose tag points at a commit main already tested (D-125). Pair it with the <code>release-gate</code> component.</td>
 </tr>
 <tr>
-<td><code>tier</code></td>
-<td>string</td>
-<td><code>always</code></td>
-<td>When this job runs. <code>always</code> (default): on every pipeline, as before. <code>full</code>: only when the pipeline sets <code>PREFLIGHT_TIER</code> to <code>full</code> (nightly schedules, tags and manual runs in a repo that follows the recommended pipeline shape). Set <code>full</code> only when the repo's workflow rules set <code>PREFLIGHT_TIER</code>, or the job never runs.</td>
+<td data-label="Input"><code>tier</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>always</code></td>
+<td data-label="What it does">When this job runs. <code>always</code> (default): on every pipeline, as before. <code>full</code>: only when the pipeline sets <code>PREFLIGHT_TIER</code> to <code>full</code> (nightly schedules, tags and manual runs in a repo that follows the recommended pipeline shape). Set <code>full</code> only when the repo's workflow rules set <code>PREFLIGHT_TIER</code>, or the job never runs.</td>
 </tr>
 </tbody>
 </table></div>

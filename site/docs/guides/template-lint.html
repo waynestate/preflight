@@ -8,10 +8,10 @@
 <meta name="description" content="`composer ci` scans the templates for unsafe CI patterns before the fixture tests.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="template-lint.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -58,36 +58,36 @@ patterns.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>privileged</code></td>
-<td><code>privileged: true</code></td>
+<td data-label="Rule"><code>privileged</code></td>
+<td data-label="Catches"><code>privileged: true</code></td>
 </tr>
 <tr>
-<td><code>dind-service</code></td>
-<td>Docker-in-Docker services</td>
+<td data-label="Rule"><code>dind-service</code></td>
+<td data-label="Catches">Docker-in-Docker services</td>
 </tr>
 <tr>
-<td><code>docker-sock</code></td>
-<td>references to <code>docker.sock</code></td>
+<td data-label="Rule"><code>docker-sock</code></td>
+<td data-label="Catches">references to <code>docker.sock</code></td>
 </tr>
 <tr>
-<td><code>kaniko-image</code></td>
-<td>Kaniko images</td>
+<td data-label="Rule"><code>kaniko-image</code></td>
+<td data-label="Catches">Kaniko images</td>
 </tr>
 <tr>
-<td><code>unpinned-action</code></td>
-<td>GitHub <code>uses:</code> entries that are not pinned to a 40-character SHA</td>
+<td data-label="Rule"><code>unpinned-action</code></td>
+<td data-label="Catches">GitHub <code>uses:</code> entries that are not pinned to a 40-character SHA</td>
 </tr>
 <tr>
-<td><code>image-no-tag</code></td>
-<td>image references with no tag</td>
+<td data-label="Rule"><code>image-no-tag</code></td>
+<td data-label="Catches">image references with no tag</td>
 </tr>
 <tr>
-<td><code>image-latest</code></td>
-<td>image references with <code>latest</code></td>
+<td data-label="Rule"><code>image-latest</code></td>
+<td data-label="Catches">image references with <code>latest</code></td>
 </tr>
 <tr>
-<td><code>image-no-digest</code></td>
-<td>a warning for a tagged image that is not pinned by digest</td>
+<td data-label="Rule"><code>image-no-digest</code></td>
+<td data-label="Catches">a warning for a tagged image that is not pinned by digest</td>
 </tr>
 </tbody>
 </table></div>

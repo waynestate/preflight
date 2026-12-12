@@ -8,10 +8,10 @@
 <meta name="description" content="Runs the test command on each supported PHP version through `parallel:matrix`.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css">
-<link rel="stylesheet" href="../../docs/theme/preflight.css">
+<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
 <link rel="alternate" type="text/markdown" href="component-php-test.md">
-<script src="../../assets/docs.js" defer></script>
+<script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -61,76 +61,76 @@
 </thead>
 <tbody>
 <tr>
-<td><code>stage</code></td>
-<td>string</td>
-<td><code>test</code></td>
-<td>Pipeline stage for the jobs.</td>
+<td data-label="Input"><code>stage</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>test</code></td>
+<td data-label="What it does">Pipeline stage for the jobs.</td>
 </tr>
 <tr>
-<td><code>job_name</code></td>
-<td>string</td>
-<td><code>php-test</code></td>
-<td>Name of the job. Set it when you include this component more than once.</td>
+<td data-label="Input"><code>job_name</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>php-test</code></td>
+<td data-label="What it does">Name of the job. Set it when you include this component more than once.</td>
 </tr>
 <tr>
-<td><code>image</code></td>
-<td>string</td>
-<td><code>php:${PHP_VERSION}-cli-trixie</code></td>
-<td>Docker image for the jobs. The default carries the literal <code>${PHP_VERSION}</code>, which GitLab expands in the image at job time.</td>
+<td data-label="Input"><code>image</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>php:<wbr>${PHP_<wbr>VERSION}-cli-trixie</code></td>
+<td data-label="What it does">Docker image for the jobs. The default carries the literal <code>${PHP_VERSION}</code>, which GitLab expands in the image at job time.</td>
 </tr>
 <tr>
-<td><code>image_prefix</code></td>
-<td>string</td>
-<td><code>${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}</code></td>
-<td>Registry path in front of <code>image</code>: the job pulls <code>image_prefix/image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
+<td data-label="Input"><code>image_prefix</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>${CI_<wbr>DEPENDENCY_<wbr>PROXY_<wbr>GROUP_<wbr>IMAGE_<wbr>PREFIX}</code></td>
+<td data-label="What it does">Registry path in front of <code>image</code>: the job pulls <code>image_<wbr>prefix/<wbr>image</code>. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set <code>docker.io</code>. No trailing slash.</td>
 </tr>
 <tr>
-<td><code>php_versions</code></td>
-<td>array</td>
-<td><code>[&quot;8.3&quot;, &quot;8.4&quot;, &quot;8.5&quot;, &quot;8.6&quot;]</code></td>
-<td>PHP versions to test against.</td>
+<td data-label="Input"><code>php_versions</code></td>
+<td data-label="Type">array</td>
+<td data-label="Default"><code>[&quot;8.3&quot;, &quot;8.4&quot;, &quot;8.5&quot;, &quot;8.6&quot;]</code></td>
+<td data-label="What it does">PHP versions to test against.</td>
 </tr>
 <tr>
-<td><code>php_advisory_version</code></td>
-<td>string</td>
-<td><code>&quot;&quot;</code></td>
-<td>One more PHP version tested in a separate <code>&lt;job_name&gt;-advisory</code> job that may fail (<code>allow_failure: true</code>). Defaults to empty, so there is no advisory job unless you set it. A release candidate tag still works (for example <code>8.7-rc</code>). Never add a release candidate to <code>php_versions</code>.</td>
+<td data-label="Input"><code>php_advisory_version</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>&quot;&quot;</code></td>
+<td data-label="What it does">One more PHP version tested in a separate <code>&lt;job_<wbr>name&gt;-advisory</code> job that may fail (<code>allow_<wbr>failure: true</code>). Defaults to empty, so there is no advisory job unless you set it. A release candidate tag still works (for example <code>8.7-rc</code>). Never add a release candidate to <code>php_versions</code>.</td>
 </tr>
 <tr>
-<td><code>composer_version</code></td>
-<td>string</td>
-<td><code>2.11.1</code></td>
-<td>Composer version to install, 2.9.6 or later.</td>
+<td data-label="Input"><code>composer_version</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>2.11.1</code></td>
+<td data-label="What it does">Composer version to install, 2.9.6 or later.</td>
 </tr>
 <tr>
-<td><code>test_command</code></td>
-<td>string</td>
-<td><code>vendor/bin/phpunit</code></td>
-<td>The test command to run.</td>
+<td data-label="Input"><code>test_command</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>vendor/<wbr>bin/<wbr>phpunit</code></td>
+<td data-label="What it does">The test command to run.</td>
 </tr>
 <tr>
-<td><code>display_deprecations</code></td>
-<td>boolean</td>
-<td><code>true</code></td>
-<td>Pass --display-deprecations to PHPUnit or Pest so a green job still prints each deprecation (it never fails the job). Set false for a test command that is neither.</td>
+<td data-label="Input"><code>display_deprecations</code></td>
+<td data-label="Type">boolean</td>
+<td data-label="Default"><code>true</code></td>
+<td data-label="What it does">Pass --display-deprecations to PHPUnit or Pest so a green job still prints each deprecation (it never fails the job). Set false for a test command that is neither.</td>
 </tr>
 <tr>
-<td><code>working_dir</code></td>
-<td>string</td>
-<td><code>.</code></td>
-<td>Directory to run the command in, relative to the project root.</td>
+<td data-label="Input"><code>working_dir</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>.</code></td>
+<td data-label="What it does">Directory to run the command in, relative to the project root.</td>
 </tr>
 <tr>
-<td><code>tag_pipeline</code></td>
-<td>string</td>
-<td><code>full</code></td>
-<td>What this job does on a tag pipeline. <code>full</code> (default): it runs, as on any pipeline. <code>release-only</code>: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch.</td>
+<td data-label="Input"><code>tag_pipeline</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>full</code></td>
+<td data-label="What it does">What this job does on a tag pipeline. <code>full</code> (default): it runs, as on any pipeline. <code>release-only</code>: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch.</td>
 </tr>
 <tr>
-<td><code>tier</code></td>
-<td>string</td>
-<td><code>always</code></td>
-<td>When this job runs. <code>always</code> (default): on every pipeline, as before. <code>full</code>: only when the pipeline sets <code>PREFLIGHT_TIER</code> to <code>full</code> (nightly schedules, tags and manual runs in a repo that follows the recommended pipeline shape). Set <code>full</code> only when the repo's workflow rules set <code>PREFLIGHT_TIER</code>, or the job never runs.</td>
+<td data-label="Input"><code>tier</code></td>
+<td data-label="Type">string</td>
+<td data-label="Default"><code>always</code></td>
+<td data-label="What it does">When this job runs. <code>always</code> (default): on every pipeline, as before. <code>full</code>: only when the pipeline sets <code>PREFLIGHT_TIER</code> to <code>full</code> (nightly schedules, tags and manual runs in a repo that follows the recommended pipeline shape). Set <code>full</code> only when the repo's workflow rules set <code>PREFLIGHT_TIER</code>, or the job never runs.</td>
 </tr>
 </tbody>
 </table></div>
