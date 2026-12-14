@@ -8,8 +8,8 @@
 <meta name="description" content="Runs the test command on each supported PHP version through `parallel:matrix`.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="component-php-test.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -44,10 +44,10 @@
 <p>Every engine gets its own check: this component runs your test command once per supported PHP version. The default matrix is 8.3, 8.4, 8.5 and 8.6, all required; <code>php_advisory_version</code> defaults to empty, so there is no advisory job unless you set one. This page shows how to add the <code>php-test</code> component to your app's <code>.gitlab-ci.yml</code>, how the matrix and the cache work, and how to trial the next PHP release. Next, add the <a href="component-composer-audit.html">composer-audit component</a>.</p>
 <h2 id="include-the-component">Include the <span class="docs-heading-tail"><span>component</span><a class="docs-heading-link" aria-label="Link to this section" href="#include-the-component">#</a></span></h2>
 <p>Goal: your app's test suite runs on each supported PHP version. The component runs the test command on each supported PHP version through <code>parallel:matrix</code>. Add the include to your app's <code>.gitlab-ci.yml</code>:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      test_command: vendor/bin/phpunit
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">test_command</span>: vendor/bin/phpunit
 </code></pre>
 <h2 id="inputs"><span class="docs-heading-tail"><span>Inputs</span><a class="docs-heading-link" aria-label="Link to this section" href="#inputs">#</a></span></h2>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
@@ -151,36 +151,36 @@
 </ol>
 <h2 id="caching"><span class="docs-heading-tail"><span>Caching</span><a class="docs-heading-link" aria-label="Link to this section" href="#caching">#</a></span></h2>
 <p>The jobs always cache Composer downloads in <code>.composer-cache/</code> so repeat runs do not re-download every package. The cache key is fixed per PHP version, not a <code>composer.lock</code> hash, so a lock change downloads only the packages that changed and each PHP version gets its own cache:</p>
-<pre tabindex="0"><code class="language-yaml">cache:
-  key: preflight-php-${PHP_VERSION}
-  paths:
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">cache</span>:
+  <span class="hl-property">key</span>: preflight-php-${PHP_VERSION}
+  <span class="hl-property">paths</span>:
     - .composer-cache/
-  policy: pull-push
-variables:
-  COMPOSER_CACHE_DIR: &quot;$CI_PROJECT_DIR/.composer-cache&quot;
+  <span class="hl-property">policy</span>: pull-push
+<span class="hl-property">variables</span>:
+  <span class="hl-property">COMPOSER_CACHE_DIR</span>: <span class="hl-string">&quot;$CI_PROJECT_DIR/.composer-cache&quot;</span>
 </code></pre>
 <p><code>COMPOSER_CACHE_DIR</code> points Composer at a path inside the project so GitLab can cache it.</p>
 <h2 id="try-the-next-php-release-without-breaking-the-pipeline">Try the next PHP release without breaking the <span class="docs-heading-tail"><span>pipeline</span><a class="docs-heading-link" aria-label="Link to this section" href="#try-the-next-php-release-without-breaking-the-pipeline">#</a></span></h2>
 <p>The default matrix stops at the newest supported release, and <code>php_advisory_version</code> defaults to empty, so this second include is how you trial the release that is not supported yet. Include <code>php-test</code> a second time for that release, name that job, and let it fail. While the release only has release candidate images, name the rc tag in <code>image</code>. The name is what lets your own <code>.gitlab-ci.yml</code> loosen only that job:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@&lt;full commit SHA&gt; # &lt;tag&gt;
-    inputs:
-      php_versions: [&quot;8.7&quot;]
-      job_name: php-test-next
-      # While 8.7 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie
-      # image: &quot;php:${PHP_VERSION}-rc-cli-trixie&quot;
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@&lt;full commit SHA&gt; <span class="hl-comment"># &lt;tag&gt;</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">php_versions</span>: [<span class="hl-string">&quot;8.7&quot;</span>]
+      <span class="hl-property">job_name</span>: php-test-next
+      <span class="hl-comment"># While 8.7 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie</span>
+      <span class="hl-comment"># image: &quot;php:${PHP_VERSION}-rc-cli-trixie&quot;</span>
 
-php-test-next:
-  allow_failure: true
+<span class="hl-property">php-test-next</span>:
+  <span class="hl-property">allow_failure</span>: <span class="hl-constant">true</span>
 </code></pre>
 <p>A red <code>php-test-next</code> job is an early warning, not a stop. Drop the <code>allow_failure</code> and move the version into the main <code>php_versions</code> list once the release is supported (the supported versions follow <code>policy.json</code>).</p>
 <h2 id="testing-the-next-php-release">Testing the next PHP <span class="docs-heading-tail"><span>release</span><a class="docs-heading-link" aria-label="Link to this section" href="#testing-the-next-php-release">#</a></span></h2>
 <p>The input defaults to empty, so there is no advisory job unless you set it. Set <code>php_advisory_version</code> to a release candidate tag to add one:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      test_command: vendor/bin/phpunit
-      php_advisory_version: &quot;8.7-rc&quot;
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">test_command</span>: vendor/bin/phpunit
+      <span class="hl-property">php_advisory_version</span>: <span class="hl-string">&quot;8.7-rc&quot;</span>
 </code></pre>
 <p>The value goes into the image tag, <code>php:&lt;version&gt;-cli-trixie</code>, so any tag the official <code>php</code> image publishes works:
 <code>8.7-rc</code> follows the newest release candidate, and an exact one such as <code>8.7.0RC5</code> stays put. Set the input to an

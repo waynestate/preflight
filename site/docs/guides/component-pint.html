@@ -8,8 +8,8 @@
 <meta name="description" content="Runs the app&#039;s own Laravel Pint in test mode and fails the pipeline on style errors.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="component-pint.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -51,10 +51,10 @@
 </ul>
 <h2 id="include-the-component">Include the <span class="docs-heading-tail"><span>component</span><a class="docs-heading-link" aria-label="Link to this section" href="#include-the-component">#</a></span></h2>
 <p>Add the include to the app's <code>.gitlab-ci.yml</code>, pinned to a commit SHA with the tag in a trailing comment:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      config: pint.json
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">config</span>: pint.json
 </code></pre>
 <p>A tag or branch can move; a SHA cannot.</p>
 <h2 id="what-the-job-does">What the job <span class="docs-heading-tail"><span>does</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-the-job-does">#</a></span></h2>
@@ -65,12 +65,12 @@
 </li>
 <li>
 <p>Install the app's dependencies:</p>
-<pre tabindex="0"><code class="language-sh">composer install --no-interaction --no-progress --prefer-dist
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">composer</span> install <span class="hl-attribute">--no-interaction --no-progress --prefer-dist</span>
 </code></pre>
 </li>
 <li>
 <p>Run Pint in test mode against the app's own config:</p>
-<pre tabindex="0"><code class="language-sh">vendor/bin/pint --test --config=pint.json
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">vendor/bin/pint</span> <span class="hl-attribute">--test --config=pint.json</span>
 </code></pre>
 <p><code>--config</code> takes the <code>config</code> input (default <code>pint.json</code>). A style error fails the job, and with it the pipeline.</p>
 </li>

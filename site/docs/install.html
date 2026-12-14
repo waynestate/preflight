@@ -8,8 +8,8 @@
 <meta name="description" content="Add Preflight&#039;s components to an app&#039;s .gitlab-ci.yml with one include per component.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="install.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -53,19 +53,19 @@ mirroring.</li>
 </ul>
 <h2 id="install-1"><span class="docs-heading-tail"><span>Install</span><a class="docs-heading-link" aria-label="Link to this section" href="#install-1">#</a></span></h2>
 <p>Add the include to the app's <code>.gitlab-ci.yml</code>:</p>
-<div class="docs-tabs" data-tabs="all seven components|one component"><div class="docs-tabs__panel" data-tab-label="All seven components"><p class="docs-tabs__label">All seven components</p><pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
+<div class="docs-tabs" data-tabs="all seven components|one component"><div class="docs-tabs__panel" data-tab-label="All seven components"><p class="docs-tabs__label">All seven components</p><pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
 </code></pre></div>
-<div class="docs-tabs__panel" data-tab-label="One component"><p class="docs-tabs__label">One component</p><pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      test_command: vendor/bin/phpunit
+<div class="docs-tabs__panel" data-tab-label="One component"><p class="docs-tabs__label">One component</p><pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">test_command</span>: vendor/bin/phpunit
 </code></pre></div></div>
 <h2 id="verify"><span class="docs-heading-tail"><span>Verify</span><a class="docs-heading-link" aria-label="Link to this section" href="#verify">#</a></span></h2>
 <p>Push the change. The components are ordinary jobs, so they run whenever the

@@ -8,8 +8,8 @@
 <meta name="description" content="Every component, with its include example, inputs and defaults.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="components.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -191,15 +191,15 @@
 <p>Every job the templates define is <code>interruptible: true</code>. Every component takes a <code>job_name</code> input whose default is the job's usual name; set it when one project includes the same component more than once.</p>
 <h2 id="the-inputs-contract">The inputs <span class="docs-heading-tail"><span>contract</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-inputs-contract">#</a></span></h2>
 <p>The inputs and job names on this page are a promise, written down in <code>contract/inputs.json</code>: every input's name, type, default and allowed pattern, and every job each component adds. Preflight's own build fails when a template drifts from it (<code>tests/ComponentsContractTest.php</code> in <code>composer ci</code>, and the <code>contract</code> job), so a change reaches a tag only on purpose, with the file rewritten by <code>composer contract:update</code> in the same commit. An input or job is renamed or removed only in a release whose <a href="../upgrading.html">Upgrading</a> section lists it under Breaking; before 1.0 that is a new minor, never a patch. To see exactly what moved between your pin and the next tag:</p>
-<pre tabindex="0"><code>git diff 0.9.0 0.10.0 -- contract/inputs.json
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">git</span> diff <span class="hl-constant">0.9.0 0.10.0</span> <span class="hl-attribute">--</span> contract/inputs.json
 </code></pre>
 <p><a href="../guides/inputs-contract.html">The inputs contract</a> has the whole story: what counts as breaking, why defaults still move, and how to read the diff.</p>
 <h2 id="proctor"><span class="docs-heading-tail"><span>proctor</span><a class="docs-heading-link" aria-label="Link to this section" href="#proctor">#</a></span></h2>
 <p>Runs <code>vendor/bin/proctor check --format=codequality</code> and publishes the result as a GitLab Code Quality report. The job installs the app's dependencies with <code>composer install --no-plugins --no-scripts --ignore-platform-reqs</code>, so the app's plugins and scripts never run inside the job, and an app locked to an older PHP or needing an extension the image lacks still gets its report.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      proctor_command: vendor/bin/proctor check --format=codequality
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">proctor_command</span>: vendor/bin/proctor check --format=codequality
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -282,10 +282,10 @@
 <p>From <code>templates/proctor/template.yml</code>: the single job (named by <code>job_name</code>) runs in the <code>test</code> stage by default, is <code>interruptible: true</code>, and has a timeout of 30 minutes. It installs Composer with the official getcomposer.org installer, verifies the installer's SHA-384 against composer.github.io/installer.sig, and pins the installed version to <code>composer_version</code>. It then runs <code>composer install --no-interaction --no-progress --no-plugins --no-scripts --ignore-platform-reqs</code>, so the app's plugins and scripts never run with the job's access and the app's PHP version and extensions are not required. The command's output goes through a plain redirect (not <code>tee</code>) to <code>gl-code-quality-report.json</code> at the project root, which keeps PROCTOR's exit code as the job result and gives the artifact the same path for every <code>working_dir</code>, including <code>.</code>. The report is published as a Code Quality report with <code>when: always</code>. Before the command runs, a guard adds <code>--record &quot;$CI_PROJECT_DIR/proctor.json&quot;</code> when the command is a plain <code>proctor check</code> line (letters, digits, spaces and <code>/ . _ = : , @ % + -</code> only, no <code>--record</code> of its own) and the app's PROCTOR lists <code>--record</code> in its help (0.11.0 and later); the guard reads the command from the job variable <code>PREFLIGHT_PROCTOR_COMMAND</code> and cannot change the job's result. The artifact keeps <code>proctor.json</code> (<code>paths</code>, <code>expire_in: 30 days</code>), PROCTOR's JSON report for Rollcall's <code>ROLLCALL_PROCTOR_SOURCE=gitlab</code> reader; on PROCTOR 0.10.0 or older no file is written and the runner only warns.</p>
 <h2 id="php-test"><span class="docs-heading-tail"><span>php-test</span><a class="docs-heading-link" aria-label="Link to this section" href="#php-test">#</a></span></h2>
 <p>Runs the test command on each supported PHP version through <code>parallel:matrix</code>. The default matrix is 8.3, 8.4, 8.5 and 8.6, all required; <code>php_advisory_version</code> defaults to empty, so there is no advisory job unless you set one.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      test_command: vendor/bin/phpunit
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">test_command</span>: vendor/bin/phpunit
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -376,24 +376,24 @@
 <p>The jobs always cache Composer downloads in <code>.composer-cache/</code> so repeat runs do not re-download every package. The cache key is fixed per PHP version, not a <code>composer.lock</code> hash, so a lock change downloads only the packages that changed and each PHP version gets its own cache. The template sets <code>COMPOSER_CACHE_DIR</code> to <code>$CI_PROJECT_DIR/.composer-cache</code>, uses the fixed key <code>preflight-php-${PHP_VERSION}</code>, caches the path <code>.composer-cache/</code>, and uses the policy <code>pull-push</code>.</p>
 <h3 id="try-the-next-php-release-without-breaking-the-pipeline">Try the next PHP release without breaking the <span class="docs-heading-tail"><span>pipeline</span><a class="docs-heading-link" aria-label="Link to this section" href="#try-the-next-php-release-without-breaking-the-pipeline">#</a></span></h3>
 <p>The default matrix stops at the newest supported release, and <code>php_advisory_version</code> defaults to empty, so this second include is how you trial the release that is not supported yet. Include <code>php-test</code> a second time for that release, name that job, and let it fail. While the release only has release candidate images, name the rc tag in <code>image</code>. The name is what lets your own <code>.gitlab-ci.yml</code> loosen only that job:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@&lt;full commit SHA&gt; # &lt;tag&gt;
-    inputs:
-      php_versions: [&quot;8.7&quot;]
-      job_name: php-test-next
-      # While 8.7 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie
-      # image: &quot;php:${PHP_VERSION}-rc-cli-trixie&quot;
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@&lt;full commit SHA&gt; <span class="hl-comment"># &lt;tag&gt;</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">php_versions</span>: [<span class="hl-string">&quot;8.7&quot;</span>]
+      <span class="hl-property">job_name</span>: php-test-next
+      <span class="hl-comment"># While 8.7 only has release candidate images, name the tag: php:${PHP_VERSION}-rc-cli-trixie</span>
+      <span class="hl-comment"># image: &quot;php:${PHP_VERSION}-rc-cli-trixie&quot;</span>
 
-php-test-next:
-  allow_failure: true
+<span class="hl-property">php-test-next</span>:
+  <span class="hl-property">allow_failure</span>: <span class="hl-constant">true</span>
 </code></pre>
 <p>A red <code>php-test-next</code> job is an early warning, not a stop. Drop the <code>allow_failure</code> and move the version into the main <code>php_versions</code> list once the release is supported (the supported versions follow <code>policy.json</code>).</p>
 <h2 id="composer-audit"><span class="docs-heading-tail"><span>composer-audit</span><a class="docs-heading-link" aria-label="Link to this section" href="#composer-audit">#</a></span></h2>
 <p>Runs <code>composer audit --locked</code> and fails on advisories.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      working_dir: .
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-audit@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">working_dir</span>: <span class="hl-constant">.</span>
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -460,10 +460,10 @@ php-test-next:
 <p>New advisories are published after code is merged, so a green pipeline today can be stale tomorrow. Create a weekly pipeline schedule on the default branch: project settings, Build, Pipeline schedules. The component needs nothing extra; it carries only the <code>tag_pipeline</code> rule, which is off by default, so it runs in scheduled pipelines like any other. Creating the schedule is a project setting, not a file in the app's repo, and someone with Maintainer rights on the app must do it. It is the one preflight check that books its own flight time.</p>
 <h2 id="composer-ci"><span class="docs-heading-tail"><span>composer-ci</span><a class="docs-heading-link" aria-label="Link to this section" href="#composer-ci">#</a></span></h2>
 <p>Runs <code>composer install</code> and then <code>composer ci</code>, and fails the pipeline when either fails, for example on a lock file that is missing a package <code>composer.json</code> requires. The nine stack repos that hand-write this job can replace their copies with one include. The image stays on <code>composer:2.11.1</code>, which ships PHP 8.5: Composer's official image has no 8.6 build.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      working_dir: .
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">working_dir</span>: <span class="hl-constant">.</span>
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -516,10 +516,10 @@ php-test-next:
 <p>From <code>templates/composer-ci/template.yml</code>: the Composer image (<code>composer:2.11.1</code>, pinned by digest) already ships Composer, so there is no install step for the tool. The job changes into <code>working_dir</code>, runs <code>composer install --no-interaction --no-progress --prefer-dist</code>, and then <code>composer ci</code>, the project's own ci script, whose exit code decides the job. There is no <code>allow_failure</code> input: a failing <code>composer ci</code> must fail the pipeline. The Composer cache uses the fixed key <code>preflight-composer-ci</code> and the path <code>.composer-cache/</code>, saved with <code>when: always</code>. The job is <code>interruptible: true</code> with a timeout of 30 minutes.</p>
 <h2 id="nodev-smoke"><span class="docs-heading-tail"><span>nodev-smoke</span><a class="docs-heading-link" aria-label="Link to this section" href="#nodev-smoke">#</a></span></h2>
 <p>Runs a package's bin commands after <code>composer install --no-dev</code> and fails the pipeline on a PHP fatal: the fault that shipped broken in ADVISOR 0.4.1 and 1.0.0, where <code>symfony/event-dispatcher</code> only arrived through <code>require-dev</code>, so every dev-installing pipeline was green while consumers got a fatal error.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/nodev-smoke@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      working_dir: .
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/nodev-smoke@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">working_dir</span>: <span class="hl-constant">.</span>
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -584,10 +584,10 @@ php-test-next:
 <p>From <code>templates/nodev-smoke/template.yml</code>: the Composer image (<code>composer:2.11.1</code>, pinned by digest) already ships Composer and PHP, so there is no install step for the tools. The job copies the project to a temp dir (so the main checkout keeps its dev install untouched), runs <code>composer install --no-dev --no-interaction --no-progress --prefer-dist</code> there, scripts included, then runs each command with <code>php</code>: every entry of composer.json <code>bin</code>, or the <code>commands</code> input when it names the paths explicitly. A command that exits 255 or prints <code>PHP Fatal error</code> or <code>Uncaught Error: Class</code> fails the job with <code>nodev-smoke: &lt;bin&gt; FATAL after composer install --no-dev: a class it needs is only in require-dev? &lt;first fatal line&gt;</code>; a clean run prints <code>nodev-smoke: &lt;bin&gt; ok</code>, and a non-fatal non-zero exit is reported, not failing. A package with no <code>bin</code> and no <code>commands</code> input prints one line and passes. There is no <code>allow_failure</code> input: a fatal without dev dependencies must fail the pipeline. The cache is the app's own (key <code>composer</code>, path <code>.cache/composer/</code>, <code>policy: pull</code>). The job is <code>interruptible: true</code> with a timeout of 30 minutes.</p>
 <h2 id="npm-audit"><span class="docs-heading-tail"><span>npm-audit</span><a class="docs-heading-link" aria-label="Link to this section" href="#npm-audit">#</a></span></h2>
 <p>Runs <code>npm audit</code> on the app's <code>package-lock.json</code> and fails on advisories at or above <code>audit_level</code> in runtime dependencies, then prints a full report with dev dependencies that never fails. New in 0.5.0; 0.4.0 does not include it.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      audit_level: high
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">audit_level</span>: high
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -658,10 +658,10 @@ php-test-next:
 <p>From <code>templates/npm-audit/template.yml</code>: with no <code>package-lock.json</code> (or <code>npm-shrinkwrap.json</code>) the job prints &quot;nothing to audit&quot; and passes. Otherwise, while <code>lock_sync</code> is <code>true</code> (the default), it first runs <code>npm ci --dry-run --ignore-scripts --no-audit --no-fund</code> and fails when <code>package.json</code> and the lock disagree, naming the fix; then it runs <code>npm audit --omit=dev --audit-level=&lt;audit_level&gt; --audit=true --offline=false</code> and keeps npm's exit code; the two flags stop an <code>.npmrc</code> with <code>audit=false</code> or <code>offline=true</code> from faking a pass. An unreachable registry fails the job with a message saying so. Nothing is installed. The cache is the app's own (key <code>npm</code>, path <code>.cache/npm/</code>, <code>policy: pull</code>). There is no <code>allow_failure</code> input. The job is <code>interruptible: true</code> with a timeout of 10 minutes. <a href="../guides/component-npm-audit.html">The npm-audit component</a> has the severity map and the proof.</p>
 <h2 id="sbom"><span class="docs-heading-tail"><span>sbom</span><a class="docs-heading-link" aria-label="Link to this section" href="#sbom">#</a></span></h2>
 <p>Generates a CycloneDX SBOM with <code>cyclonedx/cyclonedx-php-composer</code>, validates it, and publishes it as an artifact. The plugin is installed globally, so the app's <code>composer.json</code> is never touched.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      output: sbom.cdx.json
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/sbom@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">output</span>: sbom.cdx.json
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -721,10 +721,10 @@ php-test-next:
 <h2 id="pint"><span class="docs-heading-tail"><span>pint</span><a class="docs-heading-link" aria-label="Link to this section" href="#pint">#</a></span></h2>
 <p>Version 1 · Category: Testing/Validation · Tags: php,style,pint</p>
 <p>Runs the app's own <a rel="noopener" href="https://laravel.com/docs/12.x/pint">Laravel Pint</a> in test mode and fails the pipeline on style errors. The app must require <code>laravel/pint</code> as a dev dependency and ship a <code>pint.json</code> (or point <code>config</code> at its own file).</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      config: pint.json
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/pint@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">config</span>: pint.json
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -784,11 +784,11 @@ php-test-next:
 <h2 id="phpstan"><span class="docs-heading-tail"><span>phpstan</span><a class="docs-heading-link" aria-label="Link to this section" href="#phpstan">#</a></span></h2>
 <p>Version 1 · Category: Testing/Validation · Tags: php,static-analysis,phpstan</p>
 <p>Runs the app's own <a rel="noopener" href="https://phpstan.org/">PHPStan</a> and fails the pipeline on static analysis errors, writing a GitLab Code Quality report. The app must require <code>phpstan/phpstan</code> as a dev dependency and ship a <code>phpstan.neon</code> (or point <code>config</code> at its own file).</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      config: phpstan.neon
-      memory_limit: 1G
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">config</span>: phpstan.neon
+      <span class="hl-property">memory_limit</span>: 1G
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -854,10 +854,10 @@ php-test-next:
 <h2 id="eslint"><span class="docs-heading-tail"><span>eslint</span><a class="docs-heading-link" aria-label="Link to this section" href="#eslint">#</a></span></h2>
 <p>Version 1 · Category: Testing/Validation · Tags: javascript,style,eslint,prettier</p>
 <p>Runs the app's own <a rel="noopener" href="https://eslint.org/">ESLint</a> (and <a rel="noopener" href="https://prettier.io/">Prettier</a>) and fails the pipeline on lint or format errors. The app must require <code>@waynestate/pinstripe</code>, <code>eslint</code> and <code>prettier</code> as dev dependencies and ship an <code>eslint.config.js</code> (or point <code>eslint_args</code> at its own files).</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      eslint_args: .
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/eslint@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">eslint_args</span>: <span class="hl-constant">.</span>
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -929,8 +929,8 @@ php-test-next:
 <h2 id="secret-detection"><span class="docs-heading-tail"><span>secret-detection</span><a class="docs-heading-link" aria-label="Link to this section" href="#secret-detection">#</a></span></h2>
 <p>Version 1 · Category: Security/Secrets · Tags: security,secrets,gitleaks</p>
 <p>Runs <a rel="noopener" href="https://github.com/gitleaks/gitleaks">Gitleaks</a> over the checked-out tree and fails the pipeline when a rule matches, with every match redacted in the job log and the <code>gitleaks.json</code> report artifact. By default it runs the built-in rules plus a path allowlist for <code>vendor/</code> and <code>node_modules/</code>, which a CI cache can restore into the checkout; point <code>config_path</code> at your own <code>.gitleaks.toml</code> to replace the default, and add the same <code>vendor</code> and <code>node_modules</code> path allowlist to your file.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/secret-detection@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/secret-detection@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -990,10 +990,10 @@ php-test-next:
 <h2 id="package-publish"><span class="docs-heading-tail"><span>package-publish</span><a class="docs-heading-link" aria-label="Link to this section" href="#package-publish">#</a></span></h2>
 <p>Version 1 · Category: Release/Publishing · Tags: composer,publish,release</p>
 <p>Publishes a semantic version tag to the GitLab group's built-in Composer registry. The job runs only on tags, reads the registry first, and refuses a moved version: a version already published from this commit passes quietly, and a version published from a different commit fails the pipeline, because GitLab would otherwise overwrite it without a word. The default image ships curl and PHP, which the job uses for the registry round trip.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      group_id: &quot;&lt;your group id&gt;&quot;
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">group_id</span>: <span class="hl-string">&quot;&lt;your group id&gt;&quot;</span>
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -1048,8 +1048,8 @@ php-test-next:
 <h2 id="release-gate"><span class="docs-heading-tail"><span>release-gate</span><a class="docs-heading-link" aria-label="Link to this section" href="#release-gate">#</a></span></h2>
 <p>Version 1 · Category: Release/Publishing · Tags: release,gate,tag-pipeline</p>
 <p>Fails a tag pipeline unless the default branch already ran a successful pipeline on the tagged commit (D-125). The job runs only on tags, in the <code>.pre</code> stage before every other stage, so a failure stops the whole tag pipeline before any release job starts. It asks the GitLab API first, with the job token only, and falls back to git when the API cannot be read; the fallback proves the commit is on the default branch, not that it passed there, so in fallback mode the green-ness rests on the release procedure, which says to tag only after the default branch is green. A repo with no release jobs gets no tag pipeline at all: GitLab does not run a pipeline whose only jobs sit in <code>.pre</code>, so the gate matters only where release jobs exist. See <a href="../guides/component-release-gate.html">The release-gate component</a>.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/release-gate@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -1090,10 +1090,10 @@ php-test-next:
 <p>From <code>templates/release-gate/template.yml</code>: the single job (named by <code>job_name</code>) runs in the <code>.pre</code> stage by default, is <code>interruptible: true</code>, and has a timeout of 5 minutes. It runs only when <code>$CI_COMMIT_TAG</code> is set, clones the full history (<code>GIT_DEPTH: &quot;0&quot;</code>), and asks the GitLab API with the <code>JOB-TOKEN</code> header for a successful pipeline of <code>$CI_COMMIT_SHA</code> on <code>$CI_DEFAULT_BRANCH</code>; a hit passes, an empty list fails the job. When the API cannot be read, it fetches the default branch and passes only if the tagged commit is an ancestor of it, and says in its log that this proves the commit is on the branch, not that it passed there.</p>
 <h2 id="renovate"><span class="docs-heading-tail"><span>renovate</span><a class="docs-heading-link" aria-label="Link to this section" href="#renovate">#</a></span></h2>
 <p>Runs <a rel="noopener" href="https://docs.renovatebot.com/">Renovate</a> as a scheduled or manual job that bumps image digests, GitHub action SHAs and package versions across the group's repositories, and merges the green ones itself. Bumps of <code>component:</code> include pins are covered by the preset and wait for review. Majors open a merge request and wait for a person. See <a href="../guides/renovate.html">Renovate</a> for what auto-merges and what waits.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      git_author: &quot;Preflight Bot &lt;preflight-bot@example.com&gt;&quot;
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">git_author</span>: <span class="hl-string">&quot;Preflight Bot &lt;preflight-bot@example.com&gt;&quot;</span>
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -1152,12 +1152,12 @@ php-test-next:
 <p>From <code>templates/renovate/template.yml</code>: the job has no <code>stage</code> input and sets no stage. It runs only on scheduled and manual pipelines (<code>$CI_PIPELINE_SOURCE == &quot;schedule&quot;</code> or <code>&quot;web&quot;</code>). It writes its <code>config.js</code> at job time, so the <code>registryAliases</code> entry for the GitLab instance comes from the predefined <code>CI_SERVER_FQDN</code> variable; no hostname is stored in the repository, so the public mirror stays clean. It does not set <code>RENOVATE_TOKEN</code> or <code>GITHUB_COM_TOKEN</code> in the job <code>variables:</code> on purpose: a self-reference such as <code>X: $X</code> arrives as literal text on GitLab 19.5 and would shadow the masked project CI/CD variables, so the job reads both tokens straight from the project. With <code>squire_kit_tasks</code> set to <code>true</code>, <code>config.js</code> also carries an <code>allowedCommands</code> list of two anchored patterns, the exact <code>composer create-project</code> and <code>squire update</code> commands of the preset's Squire rule, with the version and paths limited to safe characters; otherwise the list is empty. The job is <code>interruptible: true</code> with a timeout of 1 hour.</p>
 <h2 id="portability"><span class="docs-heading-tail"><span>portability</span><a class="docs-heading-link" aria-label="Link to this section" href="#portability">#</a></span></h2>
 <p>Proves the app image runs the way OpenShift, Coolify and plain Docker run it, not only on Citadel (ADR-0010). One job builds the image with Buildah (vfs storage, chroot isolation: no Docker daemon, no privileged runner, no registry), boots it twice side by side as an arbitrary uid in group 0 with no capabilities, and probes it with curl. It fails unless the strict boot holds (no passwd entry for the uid, app root not writable, writable paths writable by group 0, the port variable honored, no writes outside the allowed paths) and seven checks pass: <code>health</code>, <code>env-only</code>, <code>forwarded-headers</code>, <code>logs</code>, <code>session-hop</code>, <code>sigterm</code> and <code>healthcheck</code> (the image's own HEALTHCHECK, run inside a replica). <code>services</code> starts a database or cache both replicas share, and <code>setup_command</code> runs once (a migration, say) before either replica starts. See <a href="../guides/component-portability.html">The portability component</a>. No takeoff without a clean pre-flight.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/portability@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      env: [&quot;APP_KEY=${PORTABILITY_APP_KEY}&quot;, &quot;APP_URL=https://myapp.example.edu&quot;]
-      session_login_path: /_portability/login
-      session_check_path: /_portability/me
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/portability@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">env</span>: [<span class="hl-string">&quot;APP_KEY=${PORTABILITY_APP_KEY}&quot;</span>, <span class="hl-string">&quot;APP_URL=https://myapp.example.edu&quot;</span>]
+      <span class="hl-property">session_login_path</span>: /_portability/login
+      <span class="hl-property">session_check_path</span>: /_portability/me
 </code></pre>
 <p>The one-job form ships in 0.2.0; 0.1.4 carries the earlier two-job form (<code>portability-build</code>, <code>portability-run</code>). The runner must allow user namespaces, which ordinary unprivileged Docker-executor runners do.</p>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
@@ -1351,11 +1351,11 @@ php-test-next:
 <h2 id="a11y"><span class="docs-heading-tail"><span>a11y</span><a class="docs-heading-link" aria-label="Link to this section" href="#a11y">#</a></span></h2>
 <p>Version 1 · Category: Testing/Validation · Tags: accessibility,a11y,wcag,axe-core,playwright</p>
 <p>Opens the app's pages in a real Chromium browser with Playwright and runs axe-core through @axe-core/playwright, in light and dark mode at 320 px and 1280 px, and fails the pipeline on any violation. The default tags are WCAG 2.1 Level AA (the ADA Title II level); add <code>wcag22aa</code> for WCAG 2.2 AA, the stack's floor. At 320 px it also checks WCAG 1.4.10 Reflow, which axe-core cannot. It writes a JUnit report and a JSON report. See <a href="../guides/component-a11y.html">The a11y component</a>.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      pages: [&quot;index.html&quot;, &quot;docs/**/*.html&quot;]
-      wcag_tags: [&quot;wcag2a&quot;, &quot;wcag2aa&quot;, &quot;wcag21a&quot;, &quot;wcag21aa&quot;, &quot;wcag22aa&quot;]
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/a11y@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">pages</span>: [<span class="hl-string">&quot;index.html&quot;</span>, <span class="hl-string">&quot;docs/**/*.html&quot;</span>]
+      <span class="hl-property">wcag_tags</span>: [<span class="hl-string">&quot;wcag2a&quot;</span>, <span class="hl-string">&quot;wcag2aa&quot;</span>, <span class="hl-string">&quot;wcag21a&quot;</span>, <span class="hl-string">&quot;wcag21aa&quot;</span>, <span class="hl-string">&quot;wcag22aa&quot;</span>]
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -1469,10 +1469,10 @@ php-test-next:
 <h2 id="squire-kit"><span class="docs-heading-tail"><span>squire-kit</span><a class="docs-heading-link" aria-label="Link to this section" href="#squire-kit">#</a></span></h2>
 <p>Version 1 · Category: Testing/Validation · Tags: squire,deploy,drift</p>
 <p>Installs the Squire release a deploy kit records in its <code>.squire.json</code> and runs <code>squire init --check</code> on the kit folder, so the pipeline fails when a kit file was edited, is missing or is not that release's template. It checks the recorded version, so a new Squire release never turns main red by itself; Renovate's Squire rule moves the version. See <a href="../guides/component-squire-kit.html">The squire-kit component</a>.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      working_dir: deploy
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">working_dir</span>: deploy
 </code></pre>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>
 <thead>
@@ -1537,8 +1537,8 @@ php-test-next:
 <p>From <code>templates/squire-kit/template.yml</code>: the single job (named by <code>job_name</code>) runs in the <code>test</code> stage by default, is <code>interruptible: true</code>, and has a timeout of 10 minutes. It installs <code>waynestate/squire</code> at the recorded version with <code>composer create-project --no-dev --no-scripts</code> into a temporary folder outside the project and runs <code>squire init --check --path=.</code> in <code>working_dir</code>. It exits 0 when the kit matches, 1 when it drifted, and 2 when the check could not run (no <code>.squire.json</code>, no released version recorded, or no such release). <code>allow_failure</code> is interpolated as a real YAML boolean.</p>
 <h2 id="mysql56-migrate"><span class="docs-heading-tail"><span>mysql56-migrate</span><a class="docs-heading-link" aria-label="Link to this section" href="#mysql56-migrate">#</a></span></h2>
 <p>Runs the app's migrations against MySQL 5.6.51, the version of Citadel's shared server, so DDL that 5.6 rejects (a <code>JSON</code> column, a utf8mb4 index longer than 767 bytes) fails the pipeline instead of the release. It starts the same <code>mysql:5.6.51</code> pin Squire runs locally as a GitLab service and runs <code>migrate_command</code> with the <code>DB_*</code> variables Laravel reads. See <a href="../guides/component-mysql56-migrate.html">The mysql56-migrate component</a>.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/mysql56-migrate@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/mysql56-migrate@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
 </code></pre>
 <p>mysql56-migrate ships in 0.6.0. A raw PHP app sets <code>migrate_command</code> to its own script.</p>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>

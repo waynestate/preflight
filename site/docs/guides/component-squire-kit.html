@@ -8,8 +8,8 @@
 <meta name="description" content="Fails the pipeline when a Squire deploy kit drifts from the Squire release recorded in its .squire.json.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="component-squire-kit.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -84,10 +84,10 @@ by itself. Renovate moves the version: the <a href="renovate.html">Renovate</a> 
 on a runner that allows it, that merge request already carries the refreshed kit.</p>
 <h2 id="include-the-component">Include the <span class="docs-heading-tail"><span>component</span><a class="docs-heading-link" aria-label="Link to this section" href="#include-the-component">#</a></span></h2>
 <p>Add the include to the app's <code>.gitlab-ci.yml</code>, pinned to a full commit SHA with the tag in a trailing comment:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      working_dir: deploy
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">working_dir</span>: deploy
 </code></pre>
 <aside class="docs-callout docs-callout--note" role="note"><p class="docs-callout__label">Note</p><p>The squire-kit component ships in Preflight 0.2.0; 0.1.4 does not include it. Pin that tag's full commit SHA, or the
 full commit SHA of a commit at or after it.</p></aside>
@@ -177,11 +177,11 @@ templates and let the next Squire release carry it.</p>
 </blockquote>
 <h2 id="adopt-it-with-findings">Adopt it with <span class="docs-heading-tail"><span>findings</span><a class="docs-heading-link" aria-label="Link to this section" href="#adopt-it-with-findings">#</a></span></h2>
 <p>To include the component before the kit is clean, let the job fail without failing the pipeline:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      working_dir: deploy
-      allow_failure: true # until 2026-12-01: kit cleanup
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/squire-kit@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">working_dir</span>: deploy
+      <span class="hl-property">allow_failure</span>: <span class="hl-constant">true</span> <span class="hl-comment"># until 2026-12-01: kit cleanup</span>
 </code></pre>
 <p>While <code>allow_failure</code> is <code>true</code>, a red job shows as a warning. Remove the input once the job is green, and leave a date
 in a comment so the warning does not become the new normal.</p>

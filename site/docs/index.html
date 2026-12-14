@@ -8,8 +8,8 @@
 <meta name="description" content="Preflight is a set of GitLab CI/CD components that give every WSU app the same checks.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="index.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -54,10 +54,10 @@
 same checks: PROCTOR, PHP tests on each supported version, Composer audit,
 an SBOM, Pint, PHPStan and ESLint. One include per component, pinned to a
 commit SHA, and the same checklist flies on every push.</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      test_command: vendor/bin/phpunit
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">test_command</span>: vendor/bin/phpunit
 </code></pre>
 <h2 id="pick-your-path">Pick your <span class="docs-heading-tail"><span>path</span><a class="docs-heading-link" aria-label="Link to this section" href="#pick-your-path">#</a></span></h2>
 <ul>

@@ -8,8 +8,8 @@
 <meta name="description" content="Docker Hub images come through GitLab&#039;s Dependency Proxy and Composer and npm downloads are cached, so busy pipelines do not get the runner rate limited.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="dependency-caching.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -79,15 +79,15 @@ every later pull of the same digest is served from GitLab. Digest pins still
 hold: the proxy serves the exact image the digest names.</p>
 <p><code>image</code> is the path after the prefix. Set it to change the image, not the
 registry:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;sha&gt; # &lt;version&gt;
-    inputs:
-      image: php:8.6-cli-trixie@sha256:&lt;digest&gt;
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;sha&gt; <span class="hl-comment"># &lt;version&gt;</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">image</span>: php:8.6-cli-trixie@sha256:&lt;digest&gt;
 </code></pre>
 <h3 id="on-a-gitlab-or-group-without-the-proxy">On a GitLab or group without the <span class="docs-heading-tail"><span>proxy</span><a class="docs-heading-link" aria-label="Link to this section" href="#on-a-gitlab-or-group-without-the-proxy">#</a></span></h3>
 <p>Set <code>image_prefix</code> to Docker Hub itself:</p>
-<pre tabindex="0"><code class="language-yaml">    inputs:
-      image_prefix: docker.io
+<pre tabindex="0"><code class="language-yaml">    <span class="hl-property">inputs</span>:
+      <span class="hl-property">image_prefix</span>: docker.io
 </code></pre>
 <p><code>docker.io</code> works for every Docker Hub image. <code>docker.io/library</code> also works
 for the official images (<code>php</code>, <code>composer</code>, <code>node</code>) but not for
@@ -157,17 +157,17 @@ dropped download fetches only what is missing.</p>
 <h2 id="your-own-jobs">Your own <span class="docs-heading-tail"><span>jobs</span><a class="docs-heading-link" aria-label="Link to this section" href="#your-own-jobs">#</a></span></h2>
 <p>The same pattern fits an app's own jobs, such as <code>composer-ci</code> or a front-end
 build. Sourdough's app templates ship it:</p>
-<pre tabindex="0"><code class="language-yaml">variables:
-  IMAGE_PREFIX: &quot;${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}&quot;
-  COMPOSER_CACHE_DIR: &quot;$CI_PROJECT_DIR/.cache/composer&quot;
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">variables</span>:
+  <span class="hl-property">IMAGE_PREFIX</span>: <span class="hl-string">&quot;${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}&quot;</span>
+  <span class="hl-property">COMPOSER_CACHE_DIR</span>: <span class="hl-string">&quot;$CI_PROJECT_DIR/.cache/composer&quot;</span>
 
-composer-ci:
-  image: ${IMAGE_PREFIX}/composer:2.11.1
-  cache:
-    key: composer
-    paths: [.cache/composer/]
-    when: always
-  script:
+<span class="hl-property">composer-ci</span>:
+  <span class="hl-property">image</span>: ${IMAGE_PREFIX}/composer:2.11.1
+  <span class="hl-property">cache</span>:
+    <span class="hl-property">key</span>: composer
+    <span class="hl-property">paths</span>: [.cache/composer/]
+    <span class="hl-property">when</span>: always
+  <span class="hl-property">script</span>:
     - composer install --no-interaction --no-progress --prefer-dist
     - composer ci
 </code></pre>

@@ -53,7 +53,7 @@ When a change to the surface is made on purpose, the same commit rewrites the fi
 
 From a clone of Preflight, diff the contract between the tag you pin and the one you are moving to:
 
-```
+```sh
 git diff 0.4.0 0.5.0 -- contract/inputs.json
 ```
 

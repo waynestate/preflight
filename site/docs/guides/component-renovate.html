@@ -8,8 +8,8 @@
 <meta name="description" content="Runs Renovate as a scheduled or manual job that bumps versions across the group&#039;s repositories and merges the green ones itself.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="component-renovate.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -82,10 +82,10 @@ project and the masked values reach the job unchanged.</p></aside>
 <h2 id="include-the-component">Include the <span class="docs-heading-tail"><span>component</span><a class="docs-heading-link" aria-label="Link to this section" href="#include-the-component">#</a></span></h2>
 <p>Add the include to the runner project's <code>.gitlab-ci.yml</code>, pinned to a full
 commit SHA with the tag in a trailing comment, and set <code>git_author</code>:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      git_author: &quot;Preflight Bot &lt;preflight-bot@example.com&gt;&quot;
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/renovate@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">git_author</span>: <span class="hl-string">&quot;Preflight Bot &lt;preflight-bot@example.com&gt;&quot;</span>
 </code></pre>
 <h2 id="inputs"><span class="docs-heading-tail"><span>Inputs</span><a class="docs-heading-link" aria-label="Link to this section" href="#inputs">#</a></span></h2>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>

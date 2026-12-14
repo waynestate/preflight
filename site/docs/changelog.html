@@ -8,8 +8,8 @@
 <meta name="description" content="All notable changes to this project.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="changelog.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -47,6 +47,7 @@
 are Git tags.</p>
 <h2 id="unreleased"><span class="docs-heading-tail"><span>Unreleased</span><a class="docs-heading-link" aria-label="Link to this section" href="#unreleased">#</a></span></h2>
 <ul>
+<li>Docs: code blocks on the docs pages are syntax highlighted at build time by Squire's docs builder (phiki/phiki in require-dev, TextMate grammars), with no JavaScript, in WayneUI's colors at 4.5:1 or better in light and dark; untagged blocks and other languages stay plain. The 2 code blocks that were plainly shell commands, PowerShell, JSON or Markdown but carried no language are now tagged, so they color too; sample output and command synopses stay untagged.</li>
 <li>Fixed: the test fixtures lock laravel/pint v1.32.3 (was v1.32.1, which Packagist flagged with GHSA-x3fj-vxgr-g763), so the clean case of <code>tests/check-composer-audit-fails.sh</code> audits clean again. That fixture needs a lock bump whenever a new advisory lands on one of its packages.</li>
 <li>Changed: Docs pages link the docs kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.</li>
 <li>Added: the shared Renovate preset reads the ADVISOR pin in each member's <code>stack-parts</code> job (<code>composer create-project waynestate/advisor ../advisor X.Y.Z</code>) and opens one needs-review merge request per new ADVISOR release, in its own &quot;ADVISOR pin&quot; group. The merge request body asks the maintainer to run <code>composer stack-parts</code> and commit the regenerated parts table in the same merge request. <code>tests/check-renovate-advisor-pin</code> (<code>.sh</code> and <code>.ps1</code>) proves the regex against the real line and lines that only look alike.</li>

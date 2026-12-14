@@ -8,8 +8,8 @@
 <meta name="description" content="How to move an app from one Preflight pin to the next.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="upgrading.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -63,7 +63,7 @@ a longer checklist, and the paperwork finally matches the plane.</p>
 <p>The job most stack repos wrote by hand, as one include: <code>composer install</code>, then <code>composer ci</code>, and that command's exit
 code decides the job. There is no <code>allow_failure</code> input on purpose. See
 <a href="guides/component-composer-ci.html">the composer-ci guide</a>.</p>
-<pre tabindex="0"><code class="language-yaml">  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@&lt;0.9.0 commit SHA&gt; # 0.9.0
+<pre tabindex="0"><code class="language-yaml">  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@&lt;0.9.0 commit SHA&gt; <span class="hl-comment"># 0.9.0</span>
 </code></pre>
 <h3 id="new-proctor-check-path">New: proctor <span class="docs-heading-tail"><span>check_path</span><a class="docs-heading-link" aria-label="Link to this section" href="#new-proctor-check-path">#</a></span></h3>
 <p>A repo that installs PROCTOR in <code>deploy/</code> can run the check from the project root with <code>check_path</code>, so the
@@ -100,7 +100,7 @@ the job doing what it always promised; a pipeline that passed by overwriting a v
 </ul>
 <h3 id="new-session-header">New: <span class="docs-heading-tail"><span>session_header</span><a class="docs-heading-link" aria-label="Link to this section" href="#new-session-header">#</a></span></h3>
 <p>Give it one header name and one CI variable, written <code>Name: $VARIABLE</code>:</p>
-<pre tabindex="0"><code class="language-yaml">      session_header: &quot;X-Portability-Token: $PORTABILITY_PROBE_TOKEN&quot;
+<pre tabindex="0"><code class="language-yaml">      <span class="hl-property">session_header</span>: <span class="hl-string">&quot;X-Portability-Token: $PORTABILITY_PROBE_TOKEN&quot;</span>
 </code></pre>
 <p>The probe reads the variable at run time with <code>printenv</code> (never <code>eval</code>) and sends the header on the login, <code>same</code>,
 <code>hop</code> and <code>anon</code> requests of <code>session-hop</code>. It never prints the value; any message names only the header and the
@@ -132,9 +132,9 @@ more item on the checklist.</p>
 lines of its output. A pass shows as <code>setup</code> in the job's summary. The must-fail case <code>setup-fails</code> proves it.</p>
 <p>Use it with <code>services</code> and <code>session-hop</code>: a database both replicas share is empty until the app migrates it, so the
 replicas' first session write fails without it. For a Laravel app:</p>
-<pre tabindex="0"><code class="language-yaml">      services: [{ name: &quot;mysql:8.4.7@sha256:&lt;digest&gt;&quot;, alias: db, variables: { MYSQL_ROOT_PASSWORD: &quot;portability&quot;, MYSQL_DATABASE: &quot;app&quot; } }]
-      setup_command: php artisan migrate --force
-      checks: [&quot;health&quot;, &quot;env-only&quot;, &quot;forwarded-headers&quot;, &quot;logs&quot;, &quot;sigterm&quot;, &quot;healthcheck&quot;, &quot;session-hop&quot;]
+<pre tabindex="0"><code class="language-yaml">      <span class="hl-property">services</span>: [{ <span class="hl-property">name</span>: <span class="hl-string">&quot;mysql:8.4.7@sha256:&lt;digest&gt;&quot;</span>, <span class="hl-property">alias</span>: db, <span class="hl-property">variables</span>: { <span class="hl-property">MYSQL_ROOT_PASSWORD</span>: <span class="hl-string">&quot;portability&quot;</span>, <span class="hl-property">MYSQL_DATABASE</span>: <span class="hl-string">&quot;app&quot;</span> } }]
+      <span class="hl-property">setup_command</span>: php artisan migrate --force
+      <span class="hl-property">checks</span>: [<span class="hl-string">&quot;health&quot;</span>, <span class="hl-string">&quot;env-only&quot;</span>, <span class="hl-string">&quot;forwarded-headers&quot;</span>, <span class="hl-string">&quot;logs&quot;</span>, <span class="hl-string">&quot;sigterm&quot;</span>, <span class="hl-string">&quot;healthcheck&quot;</span>, <span class="hl-string">&quot;session-hop&quot;</span>]
 </code></pre>
 <p>Pin the service image by digest, as every Preflight default is, and point the app's <code>DB_HOST</code> at the alias. See
 <a href="guides/component-portability.html">the portability guide</a>.</p>
@@ -246,16 +246,16 @@ job. See <a href="guides/component-npm-audit.html">The npm-audit component</a>.<
 <li>Point each component include at the <code>0.5.0</code> tag, pinned to the tag's full commit SHA with the tag in a trailing
 comment:</li>
 </ol>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@60314791565a264e97cb210813ef4f3e76512402 # 0.5.0
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@60314791565a264e97cb210813ef4f3e76512402 <span class="hl-comment"># 0.5.0</span>
 </code></pre>
 <ol start="3">
 <li>Optional: add <code>npm-audit</code> for an app with a front end:</li>
 </ol>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@60314791565a264e97cb210813ef4f3e76512402 # 0.5.0
-    inputs:
-      audit_level: high
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/npm-audit@60314791565a264e97cb210813ef4f3e76512402 <span class="hl-comment"># 0.5.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">audit_level</span>: high
 </code></pre>
 <ol start="4">
 <li>Optional: to feed Rollcall, move the app to PROCTOR 0.11.0 or later
@@ -283,8 +283,8 @@ name changed.</p>
 <li>Point each component include at the <code>0.4.0</code> tag, pinned to the tag's full commit SHA with the tag in a trailing
 comment:</li>
 </ol>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@87d9b6fc6b0ed302dd729986525282cd7b567ebd # 0.4.0
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@87d9b6fc6b0ed302dd729986525282cd7b567ebd <span class="hl-comment"># 0.4.0</span>
 </code></pre>
 <ol start="3">
 <li>Optional: on a very large repository, set the proctor component's <code>git_depth</code> to a number such as <code>50</code>; override
@@ -303,8 +303,8 @@ pipeline.</p>
 <p>Nothing was deprecated in 0.3.1.</p>
 <h3 id="steps-6"><span class="docs-heading-tail"><span>Steps</span><a class="docs-heading-link" aria-label="Link to this section" href="#steps-6">#</a></span></h3>
 <p>Point each component include at the <code>0.3.1</code> tag, pinned to the tag's full commit SHA with the tag in a trailing comment:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@b90323b5823287a7840095d0d5f0682aaeedf327 # 0.3.1
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@b90323b5823287a7840095d0d5f0682aaeedf327 <span class="hl-comment"># 0.3.1</span>
 </code></pre>
 <p>The first pipeline on the new pin fills the new cache keys, so expect it to download everything once.</p>
 <h3 id="how-to-verify-6">How to <span class="docs-heading-tail"><span>verify</span><a class="docs-heading-link" aria-label="Link to this section" href="#how-to-verify-6">#</a></span></h3>
@@ -326,18 +326,18 @@ pipeline.</p>
 <ol>
 <li>
 <p>Move every Preflight include to the <code>0.3.0</code> tag in one change, pinned to the tag's full commit SHA with the tag in a trailing comment, and remove any proxied <code>image:</code> input in the same change (step 1 above):</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@23038dfe767f6ef60e3b2efca1128f53d9acdff7 # 0.3.0
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@23038dfe767f6ef60e3b2efca1128f53d9acdff7 <span class="hl-comment"># 0.3.0</span>
 </code></pre>
 <p>Before:</p>
-<pre tabindex="0"><code class="language-yaml">  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@&lt;old SHA&gt; # 0.2.0
-    inputs:
-      image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/php:8.4-cli-trixie@sha256:&lt;digest&gt;
+<pre tabindex="0"><code class="language-yaml">  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@&lt;old SHA&gt; <span class="hl-comment"># 0.2.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">image</span>: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/php:8.4-cli-trixie@sha256:&lt;digest&gt;
 </code></pre>
 <p>After:</p>
-<pre tabindex="0"><code class="language-yaml">  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@23038dfe767f6ef60e3b2efca1128f53d9acdff7 # 0.3.0
-    inputs:
-      image: php:8.4-cli-trixie@sha256:&lt;digest&gt;
+<pre tabindex="0"><code class="language-yaml">  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/php-test@23038dfe767f6ef60e3b2efca1128f53d9acdff7 <span class="hl-comment"># 0.3.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">image</span>: php:8.4-cli-trixie@sha256:&lt;digest&gt;
 </code></pre>
 </li>
 <li>
@@ -374,13 +374,13 @@ This release needs GitLab 18.7 or later: every component now declares <code>spec
 <p>Nothing was deprecated in 0.1.4.</p>
 <h3 id="steps-8"><span class="docs-heading-tail"><span>Steps</span><a class="docs-heading-link" aria-label="Link to this section" href="#steps-8">#</a></span></h3>
 <p>Point each component include at the <code>0.1.4</code> tag, pinned to the tag's full commit SHA with the tag in a trailing comment:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@79029cc2300702d0d450c42cc699e12af1b731f8 # 0.1.4
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@79029cc2300702d0d450c42cc699e12af1b731f8 <span class="hl-comment"># 0.1.4</span>
 </code></pre>
 <p>A mirrored package pins the same SHA in its GitHub workflow:</p>
-<pre tabindex="0"><code class="language-yaml">jobs:
-  ci:
-    uses: waynestate/preflight/.github/workflows/php-package.yml@79029cc2300702d0d450c42cc699e12af1b731f8 # 0.1.4
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">jobs</span>:
+  <span class="hl-property">ci</span>:
+    <span class="hl-property">uses</span>: waynestate/preflight/.github/workflows/php-package.yml@79029cc2300702d0d450c42cc699e12af1b731f8 <span class="hl-comment"># 0.1.4</span>
 </code></pre>
 <p>Adopt the new pieces when you want them:</p>
 <ul>
@@ -399,8 +399,8 @@ This release needs GitLab 18.7 or later: every component now declares <code>spec
 <p>Nothing was deprecated in 0.1.3.</p>
 <h3 id="steps-9"><span class="docs-heading-tail"><span>Steps</span><a class="docs-heading-link" aria-label="Link to this section" href="#steps-9">#</a></span></h3>
 <p>Bump each component include to the <code>0.1.3</code> tag's full commit SHA, with the tag in a trailing comment:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;full commit SHA&gt; # 0.1.3
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;full commit SHA&gt; <span class="hl-comment"># 0.1.3</span>
 </code></pre>
 <p>If your group runs the shared Renovate preset, read the two behavior changes before you merge the bump:</p>
 <ul>
@@ -418,8 +418,8 @@ This release needs GitLab 18.7 or later: every component now declares <code>spec
 <p>Nothing was deprecated in 0.1.2.</p>
 <h3 id="steps-10"><span class="docs-heading-tail"><span>Steps</span><a class="docs-heading-link" aria-label="Link to this section" href="#steps-10">#</a></span></h3>
 <p>Bump each component include to the <code>0.1.2</code> tag's full commit SHA, with the tag in a trailing comment:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;full commit SHA&gt; # 0.1.2
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;full commit SHA&gt; <span class="hl-comment"># 0.1.2</span>
 </code></pre>
 <h3 id="how-to-verify-9">How to <span class="docs-heading-tail"><span>verify</span><a class="docs-heading-link" aria-label="Link to this section" href="#how-to-verify-9">#</a></span></h3>
 <p>Run the pipeline and confirm the component jobs run on the new pin. PROCTOR's <code>preflight-pinned</code> check warns when an include is not pinned to a commit SHA.</p>
@@ -431,24 +431,24 @@ This release needs GitLab 18.7 or later: every component now declares <code>spec
 <p>Nothing was deprecated in 0.1.1.</p>
 <h3 id="steps-11"><span class="docs-heading-tail"><span>Steps</span><a class="docs-heading-link" aria-label="Link to this section" href="#steps-11">#</a></span></h3>
 <p>Bump the existing includes to the <code>0.1.1</code> tag's full commit SHA, and add the new components where you want them:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@&lt;full commit SHA&gt; # 0.1.1
-    inputs:
-      group_id: &quot;&lt;your group id&gt;&quot;
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/package-publish@&lt;full commit SHA&gt; <span class="hl-comment"># 0.1.1</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">group_id</span>: <span class="hl-string">&quot;&lt;your group id&gt;&quot;</span>
 </code></pre>
 <p><code>group_id</code> is required: the numeric id of the GitLab group whose built-in Composer registry hosts the package.</p>
 <aside class="docs-callout docs-callout--warning" role="note"><p class="docs-callout__label">Warning</p><p>Protect your release tags. A component ref is a tag, so whoever can move it controls every pipeline that pins it.</p></aside>
 <p>A package mirrored to GitHub calls the reusable workflow from its own <code>.github/workflows/ci.yml</code>; the workflow ships in the <code>0.1.1</code> tag, so pin the full commit SHA of the release tag and keep the tag in a trailing comment:</p>
-<pre tabindex="0"><code class="language-yaml">name: CI
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">name</span>: CI
 
-on:
-  push:
-    branches: ['**']
-    tags: ['v*', '*.*.*']
+<span class="hl-constant">on</span>:
+  <span class="hl-property">push</span>:
+    <span class="hl-property">branches</span>: [<span class="hl-string">'**'</span>]
+    <span class="hl-property">tags</span>: [<span class="hl-string">'v*'</span>, <span class="hl-string">'*.*.*'</span>]
 
-jobs:
-  ci:
-    uses: waynestate/preflight/.github/workflows/php-package.yml@&lt;full commit SHA&gt; # 0.1.1
+<span class="hl-property">jobs</span>:
+  <span class="hl-property">ci</span>:
+    <span class="hl-property">uses</span>: waynestate/preflight/.github/workflows/php-package.yml@&lt;full commit SHA&gt; <span class="hl-comment"># 0.1.1</span>
 </code></pre>
 <h3 id="how-to-verify-10">How to <span class="docs-heading-tail"><span>verify</span><a class="docs-heading-link" aria-label="Link to this section" href="#how-to-verify-10">#</a></span></h3>
 <p>Run the pipeline. For <code>package-publish</code>, the job runs only on tags and reads the registry first: a version already published from this commit passes quietly, and a version published from a different commit fails the pipeline. For a mirrored package, a release tag is not done until it is green on both sides.</p>
@@ -460,8 +460,8 @@ jobs:
 <p>Nothing was deprecated in 0.1.0.</p>
 <h3 id="steps-12"><span class="docs-heading-tail"><span>Steps</span><a class="docs-heading-link" aria-label="Link to this section" href="#steps-12">#</a></span></h3>
 <p>Include the components pinned to the <code>0.1.0</code> tag's full commit SHA:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;full commit SHA&gt; # 0.1.0
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;full commit SHA&gt; <span class="hl-comment"># 0.1.0</span>
 </code></pre>
 <h3 id="how-to-verify-11">How to <span class="docs-heading-tail"><span>verify</span><a class="docs-heading-link" aria-label="Link to this section" href="#how-to-verify-11">#</a></span></h3>
 <p>Run the pipeline and confirm the component jobs run on the pin.</p>

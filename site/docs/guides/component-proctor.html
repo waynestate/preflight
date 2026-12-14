@@ -8,8 +8,8 @@
 <meta name="description" content="Runs `vendor/bin/proctor check --format=codequality` and publishes the result as a GitLab Code Quality report.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="component-proctor.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -44,10 +44,10 @@
 <p>A proctor keeps an eye on the exam hall; this one keeps an eye on your app. This page shows how to add the <code>proctor</code> component to your app's <code>.gitlab-ci.yml</code> and what the job does once it runs. Next, add the <a href="component-php-test.html">php-test component</a> so the test suite runs on every supported PHP version.</p>
 <h2 id="include-the-component">Include the <span class="docs-heading-tail"><span>component</span><a class="docs-heading-link" aria-label="Link to this section" href="#include-the-component">#</a></span></h2>
 <p>Goal: your app's pipeline runs PROCTOR and publishes the result as a GitLab Code Quality report. Add the include to your app's <code>.gitlab-ci.yml</code>:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      proctor_command: vendor/bin/proctor check --format=codequality
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">proctor_command</span>: vendor/bin/proctor check --format=codequality
 </code></pre>
 <p>The job installs the app's dependencies with <code>composer install --no-plugins --no-scripts --ignore-platform-reqs</code>, so the app's plugins and scripts never run inside the job, and an app locked to an older PHP or needing an extension the image lacks (gd, oci8, ldap) still gets its report: the job reads the app and never runs it.</p>
 <aside class="docs-callout docs-callout--note" role="note"><p class="docs-callout__label">Note</p><p>The install skips plugins and scripts on purpose: the job only inspects the app, so nothing in the app runs with the job's access.</p></aside>
@@ -134,12 +134,12 @@
 <p>Set <code>tag_pipeline: release-only</code> when a tag is cut from a commit that main already tested: the job is skipped on the tag pipeline and the <code>release-gate</code> component checks main was green.</p>
 <h2 id="install-in-one-folder-check-from-another">Install in one folder, check from <span class="docs-heading-tail"><span>another</span><a class="docs-heading-link" aria-label="Link to this section" href="#install-in-one-folder-check-from-another">#</a></span></h2>
 <p>Goal: install PROCTOR in one folder (such as <code>deploy</code>) and run the check from the project root, so a scan such as PROCTOR's <code>wayneui.copies</code> sees <code>site/assets/wayne-ui</code> at the root instead of under <code>deploy</code>. Set <code>working_dir</code> to the install folder and <code>check_path</code> to <code>.</code>:</p>
-<pre tabindex="0"><code class="language-yaml">- component: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;tag&gt;
-  inputs:
-    job_name: wayneui-copies
-    working_dir: deploy
-    check_path: .
-    proctor_command: deploy/vendor/bin/proctor check
+<pre tabindex="0"><code class="language-yaml">- <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/proctor@&lt;tag&gt;
+  <span class="hl-property">inputs</span>:
+    <span class="hl-property">job_name</span>: wayneui-copies
+    <span class="hl-property">working_dir</span>: deploy
+    <span class="hl-property">check_path</span>: <span class="hl-constant">.</span>
+    <span class="hl-property">proctor_command</span>: deploy/vendor/bin/proctor check
 </code></pre>
 <p>With <code>check_path</code> empty (the default) the job runs the command in <code>working_dir</code>, exactly as before; nothing changes for an include that leaves it empty.</p>
 <h2 id="what-the-job-does">What the job <span class="docs-heading-tail"><span>does</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-the-job-does">#</a></span></h2>

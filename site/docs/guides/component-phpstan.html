@@ -8,8 +8,8 @@
 <meta name="description" content="Runs the app&#039;s own PHPStan and fails the pipeline on static analysis errors, writing a GitLab Code Quality report.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="component-phpstan.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -51,11 +51,11 @@
 </ul>
 <h2 id="include-the-component">Include the <span class="docs-heading-tail"><span>component</span><a class="docs-heading-link" aria-label="Link to this section" href="#include-the-component">#</a></span></h2>
 <p>Add the include to the app's <code>.gitlab-ci.yml</code>, pinned to a commit SHA with the tag in a trailing comment:</p>
-<pre tabindex="0"><code class="language-yaml">include:
-  - component: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@8c31969773afb7666da75e6f5347a153fbe8f666 # 0.15.0
-    inputs:
-      config: phpstan.neon
-      memory_limit: 1G
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
+  - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/phpstan@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
+    <span class="hl-property">inputs</span>:
+      <span class="hl-property">config</span>: phpstan.neon
+      <span class="hl-property">memory_limit</span>: 1G
 </code></pre>
 <p>A tag or branch can move; a SHA cannot.</p>
 <h2 id="what-the-job-does">What the job <span class="docs-heading-tail"><span>does</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-the-job-does">#</a></span></h2>
@@ -66,12 +66,12 @@
 </li>
 <li>
 <p>Install the app's dependencies:</p>
-<pre tabindex="0"><code class="language-sh">composer install --no-interaction --no-progress --prefer-dist
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">composer</span> install <span class="hl-attribute">--no-interaction --no-progress --prefer-dist</span>
 </code></pre>
 </li>
 <li>
 <p>Run PHPStan against the app's own config:</p>
-<pre tabindex="0"><code class="language-sh">vendor/bin/phpstan analyse --no-progress --error-format=gitlab --memory-limit=1G -c phpstan.neon &gt; &quot;$CI_PROJECT_DIR/phpstan-report.json&quot;
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">vendor/bin/phpstan</span> analyse <span class="hl-attribute">--no-progress --error-format=gitlab --memory-limit=1G -c</span> phpstan.neon &gt; <span class="hl-string">&quot;</span><span class="hl-variable">$CI_PROJECT_DIR</span><span class="hl-string">/phpstan-report.json&quot;</span>
 </code></pre>
 <ul>
 <li><code>--memory-limit</code> takes the <code>memory_limit</code> input (default <code>1G</code>).</li>
@@ -82,10 +82,10 @@
 </ol>
 <h2 id="report"><span class="docs-heading-tail"><span>Report</span><a class="docs-heading-link" aria-label="Link to this section" href="#report">#</a></span></h2>
 <p>The job publishes the report as a Code Quality report:</p>
-<pre tabindex="0"><code class="language-yaml">artifacts:
-  when: always
-  reports:
-    codequality: phpstan-report.json
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">artifacts</span>:
+  <span class="hl-property">when</span>: always
+  <span class="hl-property">reports</span>:
+    <span class="hl-property">codequality</span>: phpstan-report.json
 </code></pre>
 <h2 id="inputs"><span class="docs-heading-tail"><span>Inputs</span><a class="docs-heading-link" aria-label="Link to this section" href="#inputs">#</a></span></h2>
 <div class="docs-table" role="region" aria-label="Table" tabindex="0"><table>

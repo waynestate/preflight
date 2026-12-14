@@ -8,8 +8,8 @@
 <meta name="description" content="What a Preflight pin promises your includes, where that promise is written down, and how to see what moved between two tags.">
 <meta name="docs-version" content="0.15.0">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/preflight.css?v=cb692c722f">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/preflight.css?v=4625f83fb7">
 <link rel="alternate" type="text/markdown" href="inputs-contract.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -55,14 +55,14 @@ template limits the value);</li>
 <code>php_advisory_version</code> is set).</li>
 </ul>
 <p>An entry looks like this (php-test, abridged):</p>
-<pre tabindex="0"><code class="language-json">&quot;php-test&quot;: {
-  &quot;inputs&quot;: [
-    { &quot;name&quot;: &quot;php_versions&quot;, &quot;type&quot;: &quot;array&quot;, &quot;default&quot;: [&quot;8.3&quot;, &quot;8.4&quot;, &quot;8.5&quot;, &quot;8.6&quot;] },
-    { &quot;name&quot;: &quot;php_advisory_version&quot;, &quot;type&quot;: &quot;string&quot;, &quot;default&quot;: &quot;&quot;, &quot;regex&quot;: &quot;^$|^[0-9]+\\.[0-9]+([.-][0-9A-Za-z]+)*$&quot; },
-    { &quot;name&quot;: &quot;test_command&quot;, &quot;type&quot;: &quot;string&quot;, &quot;default&quot;: &quot;vendor/bin/phpunit&quot; },
-    { &quot;name&quot;: &quot;working_dir&quot;, &quot;type&quot;: &quot;string&quot;, &quot;default&quot;: &quot;.&quot;, &quot;regex&quot;: &quot;^(\\.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$&quot; }
+<pre tabindex="0"><code class="language-json"><span class="hl-string">&quot;php-test&quot;</span>: {
+  <span class="hl-property">&quot;inputs&quot;</span>: [
+    { <span class="hl-property">&quot;name&quot;</span>: <span class="hl-string">&quot;php_versions&quot;</span>, <span class="hl-property">&quot;type&quot;</span>: <span class="hl-string">&quot;array&quot;</span>, <span class="hl-property">&quot;default&quot;</span>: [<span class="hl-string">&quot;8.3&quot;</span>, <span class="hl-string">&quot;8.4&quot;</span>, <span class="hl-string">&quot;8.5&quot;</span>, <span class="hl-string">&quot;8.6&quot;</span>] },
+    { <span class="hl-property">&quot;name&quot;</span>: <span class="hl-string">&quot;php_advisory_version&quot;</span>, <span class="hl-property">&quot;type&quot;</span>: <span class="hl-string">&quot;string&quot;</span>, <span class="hl-property">&quot;default&quot;</span>: <span class="hl-string">&quot;&quot;</span>, <span class="hl-property">&quot;regex&quot;</span>: <span class="hl-string">&quot;^$|^[0-9]+</span><span class="hl-constant">\\</span><span class="hl-string">.[0-9]+([.-][0-9A-Za-z]+)*$&quot;</span> },
+    { <span class="hl-property">&quot;name&quot;</span>: <span class="hl-string">&quot;test_command&quot;</span>, <span class="hl-property">&quot;type&quot;</span>: <span class="hl-string">&quot;string&quot;</span>, <span class="hl-property">&quot;default&quot;</span>: <span class="hl-string">&quot;vendor/bin/phpunit&quot;</span> },
+    { <span class="hl-property">&quot;name&quot;</span>: <span class="hl-string">&quot;working_dir&quot;</span>, <span class="hl-property">&quot;type&quot;</span>: <span class="hl-string">&quot;string&quot;</span>, <span class="hl-property">&quot;default&quot;</span>: <span class="hl-string">&quot;.&quot;</span>, <span class="hl-property">&quot;regex&quot;</span>: <span class="hl-string">&quot;^(</span><span class="hl-constant">\\</span><span class="hl-string">.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$&quot;</span> }
   ],
-  &quot;jobs&quot;: [&quot;php-test&quot;, &quot;php-test-advisory&quot;]
+  <span class="hl-property">&quot;jobs&quot;</span>: [<span class="hl-string">&quot;php-test&quot;</span>, <span class="hl-string">&quot;php-test-advisory&quot;</span>]
 }
 </code></pre>
 <h2 id="how-preflight-holds-itself-to-it">How Preflight holds itself to <span class="docs-heading-tail"><span>it</span><a class="docs-heading-link" aria-label="Link to this section" href="#how-preflight-holds-itself-to-it">#</a></span></h2>
@@ -97,7 +97,7 @@ that is not there (an internal helper, a hidden <code>.key</code>) is not covere
 </ul>
 <h2 id="see-what-moved-between-two-tags">See what moved between two <span class="docs-heading-tail"><span>tags</span><a class="docs-heading-link" aria-label="Link to this section" href="#see-what-moved-between-two-tags">#</a></span></h2>
 <p>From a clone of Preflight, diff the contract between the tag you pin and the one you are moving to:</p>
-<pre tabindex="0"><code>git diff 0.4.0 0.5.0 -- contract/inputs.json
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">git</span> diff <span class="hl-constant">0.4.0 0.5.0</span> <span class="hl-attribute">--</span> contract/inputs.json
 </code></pre>
 <p>From 0.4.0 to 0.5.0 that shows the new <code>npm-audit</code> entry, the <code>composer_version</code> default on php-test and proctor
 moving from 2.10.3 to 2.11.1, and every Composer <code>image</code> default moving to <code>composer:2.11.1</code>: one new component and
