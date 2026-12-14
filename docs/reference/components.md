@@ -49,7 +49,7 @@ Every job the templates define is `interruptible: true`. Every component takes a
 
 The inputs and job names on this page are a promise, written down in `contract/inputs.json`: every input's name, type, default and allowed pattern, and every job each component adds. Preflight's own build fails when a template drifts from it (`tests/ComponentsContractTest.php` in `composer ci`, and the `contract` job), so a change reaches a tag only on purpose, with the file rewritten by `composer contract:update` in the same commit. An input or job is renamed or removed only in a release whose [Upgrading](../upgrading.md) section lists it under Breaking; before 1.0 that is a new minor, never a patch. To see exactly what moved between your pin and the next tag:
 
-```
+```sh
 git diff 0.9.0 0.10.0 -- contract/inputs.json
 ```
 
