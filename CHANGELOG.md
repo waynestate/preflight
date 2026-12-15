@@ -6,6 +6,8 @@ are Git tags.
 
 ## Unreleased
 
+- Changed: every Composer image default, Preflight's own CI and the docs move from `composer:2.11.1` to `composer:2.11.3` (multi-arch list digest `7300b1d7...`); the Docs input tables and the contract follow the templates.
+
 - Docs: code blocks on the docs pages are syntax highlighted at build time by Squire's docs builder (phiki/phiki in require-dev, TextMate grammars), with no JavaScript, in WayneUI's colors at 4.5:1 or better in light and dark; untagged blocks and other languages stay plain. The 2 code blocks that were plainly shell commands, PowerShell, JSON or Markdown but carried no language are now tagged, so they color too; sample output and command synopses stay untagged.
 - Fixed: the test fixtures lock laravel/pint v1.32.3 (was v1.32.1, which Packagist flagged with GHSA-x3fj-vxgr-g763), so the clean case of `tests/check-composer-audit-fails.sh` audits clean again. That fixture needs a lock bump whenever a new advisory lands on one of its packages.
 - Changed: Docs pages link the docs kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.

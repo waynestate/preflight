@@ -44,11 +44,11 @@
 # no packages, so it keeps no cache. One result line per case goes to
 # stdout; a case's output is printed only when it went wrong.
 #
-# It runs inside the template's image (composer:2.11.1, pinned by digest in
+# It runs inside the template's image (composer:2.11.3, pinned by digest in
 # templates/composer-audit/template.yml). Run it with
 #
 #   docker run --rm -v "$(pwd):/app:ro" -w /app \
-#     composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 \
+#     composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f \
 #     sh tests/check-composer-audit-fails.sh
 #
 # Its twin, check-composer-audit-fails.ps1, does the same on Windows.

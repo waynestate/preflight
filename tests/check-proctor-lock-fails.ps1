@@ -2,7 +2,7 @@
 # fail an app without composer.lock, and pass one with it?
 #
 # Windows twin of check-proctor-lock-fails.sh. The .sh is the payload of a
-# container: it runs inside the template's image (composer:2.11.1, pinned
+# container: it runs inside the template's image (composer:2.11.3, pinned
 # by digest in templates/proctor/template.yml), copies tests/fixture-app to
 # a temp dir, installs its dependencies with the proctor template's install
 # flags and runs the template's default command,
@@ -13,7 +13,7 @@
 # .sh in that image with Docker, on a read-only mount:
 #
 #   docker run --rm -v "<repo>:/app:ro" -w /app \
-#     composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 \
+#     composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f \
 #     sh tests/check-proctor-lock-fails.sh
 #
 # composer install downloads the fixture's packages, so this needs the
@@ -27,7 +27,7 @@ $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 
-$Image = "composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0"
+$Image = "composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f"
 $Template = Join-Path $Root "templates/proctor/template.yml"
 
 $status = 0

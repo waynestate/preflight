@@ -2,14 +2,14 @@
 # and pass a clean one?
 #
 # Windows twin of check-sbom-fails.sh. The .sh is the payload of a
-# container: it runs inside the template's image (composer:2.11.1, pinned
+# container: it runs inside the template's image (composer:2.11.3, pinned
 # by digest in templates/sbom/template.yml) and performs the template's
 # own commands from templates/sbom/template.yml on copies of the two
 # fixtures in a temp dir. This wrapper checks the template lines natively,
 # then runs the .sh in that image with Docker:
 #
 #   docker run --rm -v "<repo>:/app" -w /app \
-#     composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 \
+#     composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f \
 #     sh tests/check-sbom-fails.sh
 #
 # One result line per case goes to stdout; a fixture's output is printed
@@ -20,7 +20,7 @@ $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 
-$Image = "composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0"
+$Image = "composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f"
 $Template = Join-Path $Root "templates/sbom/template.yml"
 
 $status = 0

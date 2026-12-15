@@ -2,7 +2,7 @@
 # drifted kit and pass a clean one?
 #
 # Windows twin of check-squire-kit-fails.sh. The .sh is the payload of a
-# container: it runs inside the template's image (composer:2.11.1, pinned
+# container: it runs inside the template's image (composer:2.11.3, pinned
 # by digest in templates/squire-kit/template.yml), renders the template's
 # own script per case and runs it on copies of tests/squire-kit-fixture:
 # the clean kit (must pass), a copy with a line appended to
@@ -11,7 +11,7 @@
 # lines natively, then runs the .sh in that image with Docker:
 #
 #   docker run --rm -v "<repo>:/app" -w /app \
-#     composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 \
+#     composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f \
 #     sh tests/check-squire-kit-fails.sh
 #
 # The script installs the Squire release the kit records, so this needs
@@ -24,7 +24,7 @@ $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 
-$Image = "composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0"
+$Image = "composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f"
 $Template = Join-Path $Root "templates/squire-kit/template.yml"
 
 $status = 0

@@ -420,7 +420,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
 <td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
@@ -455,11 +455,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>From <code>templates/composer-audit/template.yml</code>: the Composer image (<code>composer:2.11.1</code>, pinned by digest) already ships Composer, so there is no install step. While <code>lock_sync</code> is <code>true</code> (the default) and a <code>composer.lock</code> exists, the job first runs <code>composer validate --no-check-all --no-check-publish --no-interaction</code> and fails when <code>composer.json</code> and the lock disagree, naming the fix; a repo with no lock keeps its old behaviour, the audit decides. Then it runs <code>composer audit --locked</code> with <code>--abandoned</code> set to the <code>abandoned</code> input (<code>fail</code> by default, <code>report</code> or <code>ignore</code> to relax the abandoned check), which exits non-zero when it finds advisories, and fails the job. Nothing is installed. The cache is the app's own (key <code>composer</code>, path <code>.cache/composer/</code>, <code>policy: pull</code>). There is no <code>allow_failure</code> input: advisories must fail. The job is <code>interruptible: true</code> with a timeout of 30 minutes.</p>
+<p>From <code>templates/composer-audit/template.yml</code>: the Composer image (<code>composer:2.11.3</code>, pinned by digest) already ships Composer, so there is no install step. While <code>lock_sync</code> is <code>true</code> (the default) and a <code>composer.lock</code> exists, the job first runs <code>composer validate --no-check-all --no-check-publish --no-interaction</code> and fails when <code>composer.json</code> and the lock disagree, naming the fix; a repo with no lock keeps its old behaviour, the audit decides. Then it runs <code>composer audit --locked</code> with <code>--abandoned</code> set to the <code>abandoned</code> input (<code>fail</code> by default, <code>report</code> or <code>ignore</code> to relax the abandoned check), which exits non-zero when it finds advisories, and fails the job. Nothing is installed. The cache is the app's own (key <code>composer</code>, path <code>.cache/composer/</code>, <code>policy: pull</code>). There is no <code>allow_failure</code> input: advisories must fail. The job is <code>interruptible: true</code> with a timeout of 30 minutes.</p>
 <h3 id="run-it-on-a-schedule">Run it on a <span class="docs-heading-tail"><span>schedule</span><a class="docs-heading-link" aria-label="Link to this section" href="#run-it-on-a-schedule">#</a></span></h3>
 <p>New advisories are published after code is merged, so a green pipeline today can be stale tomorrow. Create a weekly pipeline schedule on the default branch: project settings, Build, Pipeline schedules. The component needs nothing extra; it carries only the <code>tag_pipeline</code> rule, which is off by default, so it runs in scheduled pipelines like any other. Creating the schedule is a project setting, not a file in the app's repo, and someone with Maintainer rights on the app must do it. It is the one preflight check that books its own flight time.</p>
 <h2 id="composer-ci"><span class="docs-heading-tail"><span>composer-ci</span><a class="docs-heading-link" aria-label="Link to this section" href="#composer-ci">#</a></span></h2>
-<p>Runs <code>composer install</code> and then <code>composer ci</code>, and fails the pipeline when either fails, for example on a lock file that is missing a package <code>composer.json</code> requires. The nine stack repos that hand-write this job can replace their copies with one include. The image stays on <code>composer:2.11.1</code>, which ships PHP 8.5: Composer's official image has no 8.6 build.</p>
+<p>Runs <code>composer install</code> and then <code>composer ci</code>, and fails the pipeline when either fails, for example on a lock file that is missing a package <code>composer.json</code> requires. The nine stack repos that hand-write this job can replace their copies with one include. The image stays on <code>composer:2.11.3</code>, which ships PHP 8.5: Composer's official image has no 8.6 build.</p>
 <pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
   - <span class="hl-property">component</span>: $CI_SERVER_FQDN/enterprise-apps/preflight/composer-ci@8c31969773afb7666da75e6f5347a153fbe8f666 <span class="hl-comment"># 0.15.0</span>
     <span class="hl-property">inputs</span>:
@@ -490,7 +490,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
 <td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
@@ -513,7 +513,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>From <code>templates/composer-ci/template.yml</code>: the Composer image (<code>composer:2.11.1</code>, pinned by digest) already ships Composer, so there is no install step for the tool. The job changes into <code>working_dir</code>, runs <code>composer install --no-interaction --no-progress --prefer-dist</code>, and then <code>composer ci</code>, the project's own ci script, whose exit code decides the job. There is no <code>allow_failure</code> input: a failing <code>composer ci</code> must fail the pipeline. The Composer cache uses the fixed key <code>preflight-composer-ci</code> and the path <code>.composer-cache/</code>, saved with <code>when: always</code>. The job is <code>interruptible: true</code> with a timeout of 30 minutes.</p>
+<p>From <code>templates/composer-ci/template.yml</code>: the Composer image (<code>composer:2.11.3</code>, pinned by digest) already ships Composer, so there is no install step for the tool. The job changes into <code>working_dir</code>, runs <code>composer install --no-interaction --no-progress --prefer-dist</code>, and then <code>composer ci</code>, the project's own ci script, whose exit code decides the job. There is no <code>allow_failure</code> input: a failing <code>composer ci</code> must fail the pipeline. The Composer cache uses the fixed key <code>preflight-composer-ci</code> and the path <code>.composer-cache/</code>, saved with <code>when: always</code>. The job is <code>interruptible: true</code> with a timeout of 30 minutes.</p>
 <h2 id="nodev-smoke"><span class="docs-heading-tail"><span>nodev-smoke</span><a class="docs-heading-link" aria-label="Link to this section" href="#nodev-smoke">#</a></span></h2>
 <p>Runs a package's bin commands after <code>composer install --no-dev</code> and fails the pipeline on a PHP fatal: the fault that shipped broken in ADVISOR 0.4.1 and 1.0.0, where <code>symfony/event-dispatcher</code> only arrived through <code>require-dev</code>, so every dev-installing pipeline was green while consumers got a fatal error.</p>
 <pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
@@ -546,7 +546,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
 <td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
@@ -581,7 +581,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>From <code>templates/nodev-smoke/template.yml</code>: the Composer image (<code>composer:2.11.1</code>, pinned by digest) already ships Composer and PHP, so there is no install step for the tools. The job copies the project to a temp dir (so the main checkout keeps its dev install untouched), runs <code>composer install --no-dev --no-interaction --no-progress --prefer-dist</code> there, scripts included, then runs each command with <code>php</code>: every entry of composer.json <code>bin</code>, or the <code>commands</code> input when it names the paths explicitly. A command that exits 255 or prints <code>PHP Fatal error</code> or <code>Uncaught Error: Class</code> fails the job with <code>nodev-smoke: &lt;bin&gt; FATAL after composer install --no-dev: a class it needs is only in require-dev? &lt;first fatal line&gt;</code>; a clean run prints <code>nodev-smoke: &lt;bin&gt; ok</code>, and a non-fatal non-zero exit is reported, not failing. A package with no <code>bin</code> and no <code>commands</code> input prints one line and passes. There is no <code>allow_failure</code> input: a fatal without dev dependencies must fail the pipeline. The cache is the app's own (key <code>composer</code>, path <code>.cache/composer/</code>, <code>policy: pull</code>). The job is <code>interruptible: true</code> with a timeout of 30 minutes.</p>
+<p>From <code>templates/nodev-smoke/template.yml</code>: the Composer image (<code>composer:2.11.3</code>, pinned by digest) already ships Composer and PHP, so there is no install step for the tools. The job copies the project to a temp dir (so the main checkout keeps its dev install untouched), runs <code>composer install --no-dev --no-interaction --no-progress --prefer-dist</code> there, scripts included, then runs each command with <code>php</code>: every entry of composer.json <code>bin</code>, or the <code>commands</code> input when it names the paths explicitly. A command that exits 255 or prints <code>PHP Fatal error</code> or <code>Uncaught Error: Class</code> fails the job with <code>nodev-smoke: &lt;bin&gt; FATAL after composer install --no-dev: a class it needs is only in require-dev? &lt;first fatal line&gt;</code>; a clean run prints <code>nodev-smoke: &lt;bin&gt; ok</code>, and a non-fatal non-zero exit is reported, not failing. A package with no <code>bin</code> and no <code>commands</code> input prints one line and passes. There is no <code>allow_failure</code> input: a fatal without dev dependencies must fail the pipeline. The cache is the app's own (key <code>composer</code>, path <code>.cache/composer/</code>, <code>policy: pull</code>). The job is <code>interruptible: true</code> with a timeout of 30 minutes.</p>
 <h2 id="npm-audit"><span class="docs-heading-tail"><span>npm-audit</span><a class="docs-heading-link" aria-label="Link to this section" href="#npm-audit">#</a></span></h2>
 <p>Runs <code>npm audit</code> on the app's <code>package-lock.json</code> and fails on advisories at or above <code>audit_level</code> in runtime dependencies, then prints a full report with dev dependencies that never fails. New in 0.5.0; 0.4.0 does not include it.</p>
 <pre tabindex="0"><code class="language-yaml"><span class="hl-property">include</span>:
@@ -688,7 +688,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
 <td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
@@ -751,7 +751,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
 <td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
@@ -815,7 +815,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
 <td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
@@ -1020,7 +1020,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
 <td data-label="What it does">Docker image for the job. The default ships curl and PHP, which the job uses for the registry round trip.</td>
 </tr>
 <tr>
@@ -1076,7 +1076,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
 <td data-label="What it does">Docker image for the release-gate job. The default ships git and curl, which the job uses for the API check and the git fallback.</td>
 </tr>
 <tr>
@@ -1499,7 +1499,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
 <td data-label="What it does">Docker image for the job. It needs PHP 8.3 or later and Composer.</td>
 </tr>
 <tr>

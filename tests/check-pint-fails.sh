@@ -11,7 +11,7 @@
 #   tests/pint-fails      non-zero exit, names the unformatted file
 #                         (the must-fail case)
 #
-# It runs inside the template's image (composer:2.11.1, pinned by digest in
+# It runs inside the template's image (composer:2.11.3, pinned by digest in
 # templates/pint/template.yml), where it performs the template's own
 # commands from templates/pint/template.yml for each fixture, in a copy in
 # a temp dir: composer install --no-interaction --no-progress --prefer-dist,
@@ -20,7 +20,7 @@
 # wrong. Run it with
 #
 #   docker run --rm -v "$(pwd):/app" -w /app \
-#     composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 \
+#     composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f \
 #     sh tests/check-pint-fails.sh
 #
 # Its twin, check-pint-fails.ps1, does the same on Windows.

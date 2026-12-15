@@ -47,17 +47,42 @@
 are Git tags.</p>
 <h2 id="unreleased"><span class="docs-heading-tail"><span>Unreleased</span><a class="docs-heading-link" aria-label="Link to this section" href="#unreleased">#</a></span></h2>
 <ul>
-<li>Docs: code blocks on the docs pages are syntax highlighted at build time by Squire's docs builder (phiki/phiki in require-dev, TextMate grammars), with no JavaScript, in WayneUI's colors at 4.5:1 or better in light and dark; untagged blocks and other languages stay plain. The 2 code blocks that were plainly shell commands, PowerShell, JSON or Markdown but carried no language are now tagged, so they color too; sample output and command synopses stay untagged.</li>
-<li>Fixed: the test fixtures lock laravel/pint v1.32.3 (was v1.32.1, which Packagist flagged with GHSA-x3fj-vxgr-g763), so the clean case of <code>tests/check-composer-audit-fails.sh</code> audits clean again. That fixture needs a lock bump whenever a new advisory lands on one of its packages.</li>
-<li>Changed: Docs pages link the docs kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.</li>
-<li>Added: the shared Renovate preset reads the ADVISOR pin in each member's <code>stack-parts</code> job (<code>composer create-project waynestate/advisor ../advisor X.Y.Z</code>) and opens one needs-review merge request per new ADVISOR release, in its own &quot;ADVISOR pin&quot; group. The merge request body asks the maintainer to run <code>composer stack-parts</code> and commit the regenerated parts table in the same merge request. <code>tests/check-renovate-advisor-pin</code> (<code>.sh</code> and <code>.ps1</code>) proves the regex against the real line and lines that only look alike.</li>
-<li>Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between <code>stack-parts</code> markers, so it matches every other README in the stack. <code>composer stack-parts</code> rewrites it (with ADVISOR cloned beside this repo), and the new <code>stack-parts</code> CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.</li>
-<li>Site: <code>assets/stack-env.js</code> knows PEREGRINE, so a pre-production page links PEREGRINE's pre-production site and a dev page links its local <code>site/</code> folder. Until now the falcon flew every preview straight to production.</li>
-<li>Changed: PEREGRINE is out (0.1.0), so it joins the cast as a full member: its README cast tile links to its repository on git.wayne.edu (it was a bare image, so it could not be clicked), and its flight on the front page's departures board links to peregrine.apps.wayne.edu.</li>
-<li>Changed: PEREGRINE's cast mark is now the rounded tile rendered from its traced app icon (<code>site/assets/marks/peregrine.png</code>, and the README cast tile where there is one), so it sits in the cast like its neighbors instead of as a square. Same falcon, better posture.</li>
-<li>Added: php-test shows each deprecation (<code>display_deprecations</code>, on by default).</li>
-<li>Changed: PEREGRINE joins the cast lists (in development, no release or site yet).</li>
-<li>Fixed: on the front page's departures board PEREGRINE turns over in split-flap cells like every other flight, and the flight column is wide enough that DRAWBRIDGE no longer runs into its role.</li>
+<li>
+<p>Changed: every Composer image default, Preflight's own CI and the docs move from <code>composer:2.11.1</code> to <code>composer:2.11.3</code> (multi-arch list digest <code>7300b1d7...</code>); the Docs input tables and the contract follow the templates.</p>
+</li>
+<li>
+<p>Docs: code blocks on the docs pages are syntax highlighted at build time by Squire's docs builder (phiki/phiki in require-dev, TextMate grammars), with no JavaScript, in WayneUI's colors at 4.5:1 or better in light and dark; untagged blocks and other languages stay plain. The 2 code blocks that were plainly shell commands, PowerShell, JSON or Markdown but carried no language are now tagged, so they color too; sample output and command synopses stay untagged.</p>
+</li>
+<li>
+<p>Fixed: the test fixtures lock laravel/pint v1.32.3 (was v1.32.1, which Packagist flagged with GHSA-x3fj-vxgr-g763), so the clean case of <code>tests/check-composer-audit-fails.sh</code> audits clean again. That fixture needs a lock bump whenever a new advisory lands on one of its packages.</p>
+</li>
+<li>
+<p>Changed: Docs pages link the docs kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.</p>
+</li>
+<li>
+<p>Added: the shared Renovate preset reads the ADVISOR pin in each member's <code>stack-parts</code> job (<code>composer create-project waynestate/advisor ../advisor X.Y.Z</code>) and opens one needs-review merge request per new ADVISOR release, in its own &quot;ADVISOR pin&quot; group. The merge request body asks the maintainer to run <code>composer stack-parts</code> and commit the regenerated parts table in the same merge request. <code>tests/check-renovate-advisor-pin</code> (<code>.sh</code> and <code>.ps1</code>) proves the regex against the real line and lines that only look alike.</p>
+</li>
+<li>
+<p>Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between <code>stack-parts</code> markers, so it matches every other README in the stack. <code>composer stack-parts</code> rewrites it (with ADVISOR cloned beside this repo), and the new <code>stack-parts</code> CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.</p>
+</li>
+<li>
+<p>Site: <code>assets/stack-env.js</code> knows PEREGRINE, so a pre-production page links PEREGRINE's pre-production site and a dev page links its local <code>site/</code> folder. Until now the falcon flew every preview straight to production.</p>
+</li>
+<li>
+<p>Changed: PEREGRINE is out (0.1.0), so it joins the cast as a full member: its README cast tile links to its repository on git.wayne.edu (it was a bare image, so it could not be clicked), and its flight on the front page's departures board links to peregrine.apps.wayne.edu.</p>
+</li>
+<li>
+<p>Changed: PEREGRINE's cast mark is now the rounded tile rendered from its traced app icon (<code>site/assets/marks/peregrine.png</code>, and the README cast tile where there is one), so it sits in the cast like its neighbors instead of as a square. Same falcon, better posture.</p>
+</li>
+<li>
+<p>Added: php-test shows each deprecation (<code>display_deprecations</code>, on by default).</p>
+</li>
+<li>
+<p>Changed: PEREGRINE joins the cast lists (in development, no release or site yet).</p>
+</li>
+<li>
+<p>Fixed: on the front page's departures board PEREGRINE turns over in split-flap cells like every other flight, and the flight column is wide enough that DRAWBRIDGE no longer runs into its role.</p>
+</li>
 </ul>
 <h2 id="0-15-0-2026-12-09">0.15.0 <span class="docs-heading-tail"><span>(2026-12-09)</span><a class="docs-heading-link" aria-label="Link to this section" href="#0-15-0-2026-12-09">#</a></span></h2>
 <p>Tag commit: <code>8c31969773afb7666da75e6f5347a153fbe8f666</code> (pin this SHA, with <code># 0.15.0</code> in a trailing comment).</p>

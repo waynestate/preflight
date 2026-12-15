@@ -3,7 +3,7 @@
 # non-zero, or whose composer install cannot run?
 #
 # Windows twin of check-composer-ci-fails.sh. The .sh is the payload of
-# a container: it runs inside the template's image (composer:2.11.1, pinned
+# a container: it runs inside the template's image (composer:2.11.3, pinned
 # by digest in templates/composer-ci/template.yml), renders the
 # template's own script lines per case and runs them on copies of
 # tests/ci-fixtures/pass (clean) and tests/ci-fixtures/fail (must-fail),
@@ -12,7 +12,7 @@
 # on a read-only mount:
 #
 #   docker run --rm -v "<repo>:/app:ro" -w /app \
-#     composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0 \
+#     composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f \
 #     sh tests/check-composer-ci-fails.sh
 #
 # The fixtures carry no packages, so the check needs no network. One
@@ -24,7 +24,7 @@ $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 
-$Image = "composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0"
+$Image = "composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f"
 $Template = Join-Path $Root "templates/composer-ci/template.yml"
 
 $status = 0

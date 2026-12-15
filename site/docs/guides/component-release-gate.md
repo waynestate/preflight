@@ -50,7 +50,7 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `.pre` | Pipeline stage for the release-gate job. The default, .pre, runs before every other stage, so a failed gate stops the whole tag pipeline. |
 | `job_name` | string | `release-gate` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0` | Docker image for the release-gate job. The default ships git and curl, which the job uses for the API check and the git fallback. |
+| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the release-gate job. The default ships git and curl, which the job uses for the API check and the git fallback. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path put in front of the image input. The default is this group's GitLab Dependency Proxy, so Docker Hub images are pulled once and then served from GitLab's cache. On a GitLab or group without the proxy, set it to docker.io. No trailing slash. |
 
 ## Verify [#](https://preflight.apps.wayne.edu/docs/guides/component-release-gate.html#verify)

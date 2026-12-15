@@ -75,7 +75,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.1@sha256:<wbr>8de2184c6de224f4<wbr>689e8f80ed5f5eda<wbr>f0030b6b8b7839a2<wbr>2a2bcb6722ac87d0</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
 <td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
@@ -113,7 +113,7 @@
 <aside class="docs-callout docs-callout--note" role="note"><p class="docs-callout__label">Note</p><p>The template adds regexes to two inputs: <code>job_name</code> must match <code>^[A-Za-z0-9_][A-Za-z0-9_.-]*$</code> and <code>working_dir</code> must match <code>^(\.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$</code>.</p></aside>
 <p>Set <code>tag_pipeline: release-only</code> when a tag is cut from a commit that main already tested: the job is skipped on the tag pipeline and the <code>release-gate</code> component checks main was green.</p>
 <h2 id="what-the-job-does">What the job <span class="docs-heading-tail"><span>does</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-the-job-does">#</a></span></h2>
-<p>The Composer image (<code>composer:2.11.1</code>, pinned by digest) already ships Composer and PHP, so no install step for the tools is needed. The job is <code>interruptible: true</code> with a <code>timeout: 30 minutes</code>. Its script changes into <code>working_dir</code>, then:</p>
+<p>The Composer image (<code>composer:2.11.3</code>, pinned by digest) already ships Composer and PHP, so no install step for the tools is needed. The job is <code>interruptible: true</code> with a <code>timeout: 30 minutes</code>. Its script changes into <code>working_dir</code>, then:</p>
 <ol>
 <li><strong>The copy.</strong> The project is copied to a temp dir, so the main checkout keeps its dev install untouched and the smoke never dirties it. The temp dir is removed when the job ends.</li>
 <li><strong>The install.</strong> <code>composer install --no-dev --no-interaction --no-progress --prefer-dist</code> in the copy: exactly what a consumer of the package gets. Scripts run: a package's own post-install scripts are part of what users run, and the component never passes <code>--no-scripts</code>.</li>

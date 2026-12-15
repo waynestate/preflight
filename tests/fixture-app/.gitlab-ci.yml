@@ -2,7 +2,7 @@
 # from the lock, then run the checks kept in the `ci` script of composer.json.
 # Preflight's proctor job runs the real PROCTOR on this app, and PROCTOR's
 # ci-pipelines check reads this file and .github/workflows/ci.yml.
-image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0
+image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f
 
 variables:
   COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.composer-cache"
