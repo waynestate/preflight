@@ -15,7 +15,7 @@
 # only the registry part and keeps the tag and digest (Image hardening in the docs has the recipe).
 ARG PHP_IMAGE=docker.io/library/php:8.4.27-apache@sha256:884f64b47174de2c0e813270fe7b24a18605729fcebe201302d98c38805530d0
 ARG NODE_IMAGE=docker.io/library/node:22.23.4-trixie-slim@sha256:be1e2a3dc2c4fd68cdfadad2a696a280e0d2749098bee509230174d72fb768c6
-ARG COMPOSER_IMAGE=docker.io/library/composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f
+ARG COMPOSER_IMAGE=docker.io/library/composer:2.11.1@sha256:8de2184c6de224f4689e8f80ed5f5edaf0030b6b8b7839a22a2bcb6722ac87d0
 FROM ${NODE_IMAGE} AS node
 
 FROM ${COMPOSER_IMAGE} AS composer
