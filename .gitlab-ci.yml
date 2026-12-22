@@ -17,6 +17,10 @@ workflow:
       when: never
     - when: always
 
+variables:
+  # git.wayne.edu clones time out now and then; try again before failing the job.
+  GET_SOURCES_ATTEMPTS: "3"
+
 include:
   # The real PROCTOR (fixture-app require-dev), on the component's default command.
   - component: $CI_SERVER_FQDN/$CI_PROJECT_PATH/proctor@$CI_COMMIT_SHA
