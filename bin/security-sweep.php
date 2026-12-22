@@ -160,7 +160,15 @@ function security_sweep_main(array $argv): int
             throw new RuntimeException('HTTP request failed: ' . $method . ' ' . $path);
         }
         $status = 0;
-        foreach ($http_response_header ?? [] as $line) {
+        // http_get_last_response_headers() exists from PHP 8.5, where the
+        // $http_response_header variable is deprecated.
+        $headerLines = function_exists('http_get_last_response_headers')
+            ? http_get_last_response_headers()
+            : ($http_response_header ?? []);
+        if (!is_array($headerLines)) {
+            $headerLines = [];
+        }
+        foreach ($headerLines as $line) {
             if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $match) === 1) {
                 $status = (int) $match[1];
             }

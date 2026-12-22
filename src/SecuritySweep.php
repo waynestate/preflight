@@ -839,7 +839,7 @@ final class SecuritySweep
                 'description' => $description,
             ]);
             $iid = is_array($issue) && isset($issue['iid']) ? $issue['iid'] : '?';
-            $this->emit($repo, 'opened issue !' . $iid . ' for ' . count($remaining) . ' advisory(ies)');
+            $this->emit($repo, 'opened issue #' . $iid . ' for ' . count($remaining) . ' advisory(ies)');
 
             return;
         }
@@ -847,9 +847,9 @@ final class SecuritySweep
         $iid = $existing['iid'] ?? '?';
         if ($current !== $description) {
             ($this->http)('PUT', '/projects/' . rawurlencode($repo) . '/issues/' . rawurlencode((string) $iid), ['description' => $description]);
-            $this->emit($repo, 'updated issue !' . $iid . ' (' . count($remaining) . ' advisory(ies))');
+            $this->emit($repo, 'updated issue #' . $iid . ' (' . count($remaining) . ' advisory(ies))');
         } else {
-            $this->emit($repo, 'issue !' . $iid . ' already up to date');
+            $this->emit($repo, 'issue #' . $iid . ' already up to date');
         }
     }
 

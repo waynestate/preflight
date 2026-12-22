@@ -13,6 +13,7 @@
             <file>tests/TemplateJobsTest.php</file>
             <file>tests/PipelineInputsTest.php</file>
             <file>tests/FrontPagePinsTest.php</file>
+            <file>tests/SecuritySweepTest.php</file>
         </testsuite>
     </testsuites>
     <source>
