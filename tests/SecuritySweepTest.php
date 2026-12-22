@@ -437,7 +437,7 @@ final class SecuritySweepTest extends TestCase
         $this->assertSame([], $api->updatedIssues);
         $puts = array_values(array_filter(
             $api->calls,
-            static fn (array $call): bool => $call['method'] === 'PUT',
+            static fn(array $call): bool => $call['method'] === 'PUT',
         ));
         $this->assertSame([], $puts);
         $this->assertContains('[enterprise-apps/creed] issue #10 already up to date', $this->lines);
@@ -467,7 +467,7 @@ final class SecuritySweepTest extends TestCase
         $this->assertSame(['main'], $this->remoteBranches($base . '/enterprise-apps/legacy.git'));
         $this->assertCount(2, $api->createdIssues);
         $descriptions = array_map(
-            static fn (array $issue): string => (string) ($issue['description'] ?? ''),
+            static fn(array $issue): string => (string) ($issue['description'] ?? ''),
             $api->createdIssues,
         );
         $joined = implode("\n", $descriptions);
@@ -770,7 +770,7 @@ final class SweepApi
     {
         return array_values(array_filter(
             $entries,
-            static fn (array $entry): bool => !array_key_exists('project', $entry) || $entry['project'] === $project,
+            static fn(array $entry): bool => !array_key_exists('project', $entry) || $entry['project'] === $project,
         ));
     }
 
