@@ -48,6 +48,12 @@ are Git tags.</p>
 <h2 id="unreleased"><span class="docs-heading-tail"><span>Unreleased</span><a class="docs-heading-link" aria-label="Link to this section" href="#unreleased">#</a></span></h2>
 <ul>
 <li>
+<p>Changed: the shared Renovate preset runs lock file maintenance every weekday, not only on Monday, and lifts the hourly merge request limit for it, so an advisory fix in a transitive dependency arrives within a day (<code>osvVulnerabilityAlerts</code> sees direct dependencies only).</p>
+</li>
+<li>
+<p>Fixed: <code>tests/check-composer-audit-fails.sh</code> runs a case once more when its log shows <code>curl error 28</code>, so a slow Packagist no longer fails the job; a real finding still does.</p>
+</li>
+<li>
 <p>Changed: every Composer image default, Preflight's own CI and the docs move from <code>composer:2.11.1</code> to <code>composer:2.11.3</code> (multi-arch list digest <code>7300b1d7...</code>); the Docs input tables and the contract follow the templates.</p>
 </li>
 <li>

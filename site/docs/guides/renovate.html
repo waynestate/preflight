@@ -60,8 +60,14 @@ preset, so the rules change in one place:</p>
 </code></pre>
 <h2 id="what-auto-merges">What <span class="docs-heading-tail"><span>auto-merges</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-auto-merges">#</a></span></h2>
 <p>Digest updates, pin and pinDigest updates, and patch and minor version bumps
-auto-merge when the pipeline is green. Lock file maintenance runs weekly and
-auto-merges the same way. Every merge request carries the <code>auto-deps</code> label.</p>
+auto-merge when the pipeline is green. Every merge request carries the
+<code>auto-deps</code> label.</p>
+<p>Lock file maintenance runs every weekday, with no hourly merge request limit,
+so an advisory fix in a transitive dependency shows up within a day. It never
+auto-merges. It hands the whole update to Composer or npm, so
+<code>minimumReleaseAge</code> does not apply to it: keep the 3-day cooldown in the
+repository itself (<code>config.policy.cooldown</code> in <code>composer.json</code>,
+<code>min-release-age</code> in <code>.npmrc</code>).</p>
 <p>Non-major updates arrive together in one weekly merge request per repo
 (Monday before 06:00, America/Detroit). Updates to templates, the contract
 and <code>.gitlab-ci.yml</code> still come one at a time and need review.</p>

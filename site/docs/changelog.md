@@ -12,6 +12,8 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 
 ## Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Changed: the shared Renovate preset runs lock file maintenance every weekday, not only on Monday, and lifts the hourly merge request limit for it, so an advisory fix in a transitive dependency arrives within a day (`osvVulnerabilityAlerts` sees direct dependencies only).
+- Fixed: `tests/check-composer-audit-fails.sh` runs a case once more when its log shows `curl error 28`, so a slow Packagist no longer fails the job; a real finding still does.
 - Changed: every Composer image default, Preflight's own CI and the docs move from `composer:2.11.1` to `composer:2.11.3` (multi-arch list digest `7300b1d7...`); the Docs input tables and the contract follow the templates.
 - Docs: code blocks on the docs pages are syntax highlighted at build time by Squire's docs builder (phiki/phiki in require-dev, TextMate grammars), with no JavaScript, in WayneUI's colors at 4.5:1 or better in light and dark; untagged blocks and other languages stay plain. The 2 code blocks that were plainly shell commands, PowerShell, JSON or Markdown but carried no language are now tagged, so they color too; sample output and command synopses stay untagged.
 - Fixed: the test fixtures lock laravel/pint v1.32.3 (was v1.32.1, which Packagist flagged with GHSA-x3fj-vxgr-g763), so the clean case of `tests/check-composer-audit-fails.sh` audits clean again. That fixture needs a lock bump whenever a new advisory lands on one of its packages.

@@ -139,7 +139,7 @@ run() {
   mode=$3
   locksync=$4
   work="$tmp/$name"
-  cp -R "$ROOT/$dir" "$work"
+  [ -d "$work" ] || cp -R "$ROOT/$dir" "$work"
   printf '%s\n' "$script" | sed \
     -e 's|\$\[\[ inputs\.working_dir ]]|'"$name"'|g' \
     -e 's|\$\[\[ inputs\.abandoned ]]|'"$mode"'|g' \
@@ -156,7 +156,24 @@ run() {
 
 # expect <name> <dir> <abandoned> <lock_sync> <zero|nonzero> [pattern...]:
 # one case. Every pattern (an extended regex) must be in the output, so a
-# network error never passes for a finding.
+# network error never passes for a finding. A case that misses is run one
+# more time only when its log shows curl error 28 (Packagist timed out).
+
+# met <code> <log> <zero|nonzero> [pattern...]: true when the case passed.
+met() {
+  met_code=$1
+  met_log=$2
+  if [ "$3" = zero ]; then
+    [ "$met_code" -eq 0 ] || return 1
+  else
+    [ "$met_code" -ne 0 ] || return 1
+  fi
+  shift 3
+  for met_pattern in "$@"; do
+    grep -Eq -- "$met_pattern" "$met_log" || return 1
+  done
+}
+
 expect() {
   name=$1
   dir=$2
@@ -166,6 +183,10 @@ expect() {
   shift 5
   label="composer-audit $name (abandoned=$mode, lock_sync=$locksync)"
   code=$(run "$name" "$dir" "$mode" "$locksync")
+  if ! met "$code" "$tmp/$name.log" "$want" "$@" && grep -Fq 'curl error 28' "$tmp/$name.log"; then
+    echo "$label: curl error 28 (timeout), retrying once"
+    code=$(run "$name" "$dir" "$mode" "$locksync")
+  fi
   ok=1
   if [ "$want" = zero ]; then
     [ "$code" -eq 0 ] || { fail "$label: exit $code, expected 0"; ok=0; }

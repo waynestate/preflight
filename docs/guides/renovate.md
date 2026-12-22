@@ -31,8 +31,15 @@ preset, so the rules change in one place:
 ## What auto-merges
 
 Digest updates, pin and pinDigest updates, and patch and minor version bumps
-auto-merge when the pipeline is green. Lock file maintenance runs weekly and
-auto-merges the same way. Every merge request carries the `auto-deps` label.
+auto-merge when the pipeline is green. Every merge request carries the
+`auto-deps` label.
+
+Lock file maintenance runs every weekday, with no hourly merge request limit,
+so an advisory fix in a transitive dependency shows up within a day. It never
+auto-merges. It hands the whole update to Composer or npm, so
+`minimumReleaseAge` does not apply to it: keep the 3-day cooldown in the
+repository itself (`config.policy.cooldown` in `composer.json`,
+`min-release-age` in `.npmrc`).
 
 Non-major updates arrive together in one weekly merge request per repo
 (Monday before 06:00, America/Detroit). Updates to templates, the contract

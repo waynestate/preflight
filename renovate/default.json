@@ -130,7 +130,8 @@
   ],
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["on monday"],
+    "schedule": ["* * * * 1-5"],
+    "prHourlyLimit": 0,
     "automerge": false
   },
   "customManagers": [
