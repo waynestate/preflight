@@ -75,7 +75,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.4@sha256:<wbr>e9b7acaf51666397<wbr>cca0df2e570b7e1b<wbr>f01a3bb815473724<wbr>4025b6e215baaa0e</code></td>
 <td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
@@ -113,7 +113,7 @@
 <aside class="docs-callout docs-callout--note" role="note"><p class="docs-callout__label">Note</p><p>The template adds regexes to three inputs: <code>job_name</code> must match <code>^[A-Za-z0-9_][A-Za-z0-9_.-]*$</code>, <code>working_dir</code> must match <code>^(\.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$</code> and <code>abandoned</code> must match <code>^(fail|report|ignore)$</code>.</p></aside>
 <p>Set <code>tag_pipeline: release-only</code> when a tag is cut from a commit that main already tested: the job is skipped on the tag pipeline and the <code>release-gate</code> component checks main was green.</p>
 <h2 id="what-the-job-does">What the job <span class="docs-heading-tail"><span>does</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-the-job-does">#</a></span></h2>
-<p>The Composer image (<code>composer:2.11.3</code>, pinned by digest) already ships Composer, so no install step is needed. The job is <code>interruptible: true</code> with a <code>timeout: 30 minutes</code>. Its script changes into <code>working_dir</code>, then:</p>
+<p>The Composer image (<code>composer:2.11.4</code>, pinned by digest) already ships Composer, so no install step is needed. The job is <code>interruptible: true</code> with a <code>timeout: 30 minutes</code>. Its script changes into <code>working_dir</code>, then:</p>
 <ol>
 <li><strong>The lock sync check.</strong> While <code>lock_sync</code> is <code>true</code> (the default) and a <code>composer.lock</code> exists, the job runs
 <code>composer validate --no-check-all --no-check-publish --no-interaction</code> and fails when <code>composer.json</code> and the lock

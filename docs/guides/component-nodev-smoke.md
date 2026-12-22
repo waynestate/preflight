@@ -24,7 +24,7 @@ include:
 |-------|------|---------|--------------|
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `nodev-smoke` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the job. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the job. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `working_dir` | string | `.` | Directory that holds composer.json, relative to the project root. |
 | `commands` | string | `""` | Space-separated list of bin paths to run after the install, each with php in front. Empty (the default): every entry of composer.json `bin`. |
@@ -38,7 +38,7 @@ Set `tag_pipeline: release-only` when a tag is cut from a commit that main alrea
 
 ## What the job does
 
-The Composer image (`composer:2.11.3`, pinned by digest) already ships Composer and PHP, so no install step for the tools is needed. The job is `interruptible: true` with a `timeout: 30 minutes`. Its script changes into `working_dir`, then:
+The Composer image (`composer:2.11.4`, pinned by digest) already ships Composer and PHP, so no install step for the tools is needed. The job is `interruptible: true` with a `timeout: 30 minutes`. Its script changes into `working_dir`, then:
 
 1. **The copy.** The project is copied to a temp dir, so the main checkout keeps its dev install untouched and the smoke never dirties it. The temp dir is removed when the job ends.
 2. **The install.** `composer install --no-dev --no-interaction --no-progress --prefer-dist` in the copy: exactly what a consumer of the package gets. Scripts run: a package's own post-install scripts are part of what users run, and the component never passes `--no-scripts`.

@@ -152,14 +152,14 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `composer-audit` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the job. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the job. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `working_dir` | string | `.` | Directory to run composer audit in, relative to the project root. |
 | `abandoned` | string | `fail` | How composer audit treats abandoned packages: fail (default), report (list them, do not fail) or ignore. |
 | `lock_sync` | boolean | `true` | Whether the job checks that `composer.json` and `composer.lock` agree before auditing. A drifted lock fails the job with a line that says to run `composer update --lock` and commit the lock. Set it to `false` to audit a lock you know is drifting. |
 | `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
 
-From `templates/composer-audit/template.yml`: the Composer image (`composer:2.11.3`, pinned by digest) already ships Composer, so there is no install step. While `lock_sync` is `true` (the default) and a `composer.lock` exists, the job first runs `composer validate --no-check-all --no-check-publish --no-interaction` and fails when `composer.json` and the lock disagree, naming the fix; a repo with no lock keeps its old behaviour, the audit decides. Then it runs `composer audit --locked` with `--abandoned` set to the `abandoned` input (`fail` by default, `report` or `ignore` to relax the abandoned check), which exits non-zero when it finds advisories, and fails the job. Nothing is installed. The cache is the app's own (key `composer`, path `.cache/composer/`, `policy: pull`). There is no `allow_failure` input: advisories must fail. The job is `interruptible: true` with a timeout of 30 minutes.
+From `templates/composer-audit/template.yml`: the Composer image (`composer:2.11.4`, pinned by digest) already ships Composer, so there is no install step. While `lock_sync` is `true` (the default) and a `composer.lock` exists, the job first runs `composer validate --no-check-all --no-check-publish --no-interaction` and fails when `composer.json` and the lock disagree, naming the fix; a repo with no lock keeps its old behaviour, the audit decides. Then it runs `composer audit --locked` with `--abandoned` set to the `abandoned` input (`fail` by default, `report` or `ignore` to relax the abandoned check), which exits non-zero when it finds advisories, and fails the job. Nothing is installed. The cache is the app's own (key `composer`, path `.cache/composer/`, `policy: pull`). There is no `allow_failure` input: advisories must fail. The job is `interruptible: true` with a timeout of 30 minutes.
 
 ### Run it on a schedule [#](https://preflight.apps.wayne.edu/docs/reference/components.html#run-it-on-a-schedule)
 
@@ -167,7 +167,7 @@ New advisories are published after code is merged, so a green pipeline today can
 
 ## composer-ci [#](https://preflight.apps.wayne.edu/docs/reference/components.html#composer-ci)
 
-Runs `composer install` and then `composer ci`, and fails the pipeline when either fails, for example on a lock file that is missing a package `composer.json` requires. The nine stack repos that hand-write this job can replace their copies with one include. The image stays on `composer:2.11.3`, which ships PHP 8.5: Composer's official image has no 8.6 build.
+Runs `composer install` and then `composer ci`, and fails the pipeline when either fails, for example on a lock file that is missing a package `composer.json` requires. The nine stack repos that hand-write this job can replace their copies with one include. The image stays on `composer:2.11.4`, which ships PHP 8.5: Composer's official image has no 8.6 build.
 
 ```yaml
 include:
@@ -180,12 +180,12 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `composer-ci` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the job. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the job. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `working_dir` | string | `.` | Directory to run Composer in, relative to the project root. |
 | `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
 
-From `templates/composer-ci/template.yml`: the Composer image (`composer:2.11.3`, pinned by digest) already ships Composer, so there is no install step for the tool. The job changes into `working_dir`, runs `composer install --no-interaction --no-progress --prefer-dist`, and then `composer ci`, the project's own ci script, whose exit code decides the job. There is no `allow_failure` input: a failing `composer ci` must fail the pipeline. The Composer cache uses the fixed key `preflight-composer-ci` and the path `.composer-cache/`, saved with `when: always`. The job is `interruptible: true` with a timeout of 30 minutes.
+From `templates/composer-ci/template.yml`: the Composer image (`composer:2.11.4`, pinned by digest) already ships Composer, so there is no install step for the tool. The job changes into `working_dir`, runs `composer install --no-interaction --no-progress --prefer-dist`, and then `composer ci`, the project's own ci script, whose exit code decides the job. There is no `allow_failure` input: a failing `composer ci` must fail the pipeline. The Composer cache uses the fixed key `preflight-composer-ci` and the path `.composer-cache/`, saved with `when: always`. The job is `interruptible: true` with a timeout of 30 minutes.
 
 ## nodev-smoke [#](https://preflight.apps.wayne.edu/docs/reference/components.html#nodev-smoke)
 
@@ -202,14 +202,14 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `nodev-smoke` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the job. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the job. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `working_dir` | string | `.` | Directory that holds composer.json, relative to the project root. |
 | `commands` | string | `""` | Space-separated list of bin paths to run after the install, each with php in front. Empty (the default): every entry of composer.json `bin`. |
 | `args` | string | `--help` | Arguments passed to each command, after the bin path. |
 | `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
 
-From `templates/nodev-smoke/template.yml`: the Composer image (`composer:2.11.3`, pinned by digest) already ships Composer and PHP, so there is no install step for the tools. The job copies the project to a temp dir (so the main checkout keeps its dev install untouched), runs `composer install --no-dev --no-interaction --no-progress --prefer-dist` there, scripts included, then runs each command with `php`: every entry of composer.json `bin`, or the `commands` input when it names the paths explicitly. A command that exits 255 or prints `PHP Fatal error` or `Uncaught Error: Class` fails the job with `nodev-smoke: <bin> FATAL after composer install --no-dev: a class it needs is only in require-dev? <first fatal line>`; a clean run prints `nodev-smoke: <bin> ok`, and a non-fatal non-zero exit is reported, not failing. A package with no `bin` and no `commands` input prints one line and passes. There is no `allow_failure` input: a fatal without dev dependencies must fail the pipeline. The cache is the app's own (key `composer`, path `.cache/composer/`, `policy: pull`). The job is `interruptible: true` with a timeout of 30 minutes.
+From `templates/nodev-smoke/template.yml`: the Composer image (`composer:2.11.4`, pinned by digest) already ships Composer and PHP, so there is no install step for the tools. The job copies the project to a temp dir (so the main checkout keeps its dev install untouched), runs `composer install --no-dev --no-interaction --no-progress --prefer-dist` there, scripts included, then runs each command with `php`: every entry of composer.json `bin`, or the `commands` input when it names the paths explicitly. A command that exits 255 or prints `PHP Fatal error` or `Uncaught Error: Class` fails the job with `nodev-smoke: <bin> FATAL after composer install --no-dev: a class it needs is only in require-dev? <first fatal line>`; a clean run prints `nodev-smoke: <bin> ok`, and a non-fatal non-zero exit is reported, not failing. A package with no `bin` and no `commands` input prints one line and passes. There is no `allow_failure` input: a fatal without dev dependencies must fail the pipeline. The cache is the app's own (key `composer`, path `.cache/composer/`, `policy: pull`). The job is `interruptible: true` with a timeout of 30 minutes.
 
 ## npm-audit [#](https://preflight.apps.wayne.edu/docs/reference/components.html#npm-audit)
 
@@ -251,7 +251,7 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `sbom` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the job. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the job. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `omit_dev` | boolean | `true` | Whether to omit dev dependencies from the SBOM. |
 | `output` | string | `sbom.cdx.json` | Path of the SBOM file to publish, relative to the project root. |
@@ -276,7 +276,7 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `pint` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the job. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the job. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `config` | string | `pint.json` | Path to the app's Pint config file. |
 | `working_dir` | string | `.` | Directory to run Pint in, relative to the project root. |
@@ -302,7 +302,7 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `phpstan` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the job. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the job. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `config` | string | `phpstan.neon` | Path to the app's PHPStan config file. |
 | `memory_limit` | string | `1G` | Memory limit passed to PHPStan. |
@@ -378,7 +378,7 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `deploy` | Pipeline stage for the job. |
 | `job_name` | string | `package-publish` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the job. The default ships curl and PHP, which the job uses for the registry round trip. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the job. The default ships curl and PHP, which the job uses for the registry round trip. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `group_id` | string | none | Numeric id of the GitLab group whose built-in Composer registry hosts the package. Required. |
 | `read_token_variable` | string | `PACKAGE_READ_TOKEN` | Name of the masked CI variable holding a token with the `read_package_registry` scope, used to read the registry before publishing. |
@@ -404,7 +404,7 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `.pre` | Pipeline stage for the release-gate job. The default, .pre, runs before every other stage, so a failed gate stops the whole tag pipeline. |
 | `job_name` | string | `release-gate` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the release-gate job. The default ships git and curl, which the job uses for the API check and the git fallback. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the release-gate job. The default ships git and curl, which the job uses for the API check and the git fallback. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path put in front of the image input. The default is this group's GitLab Dependency Proxy, so Docker Hub images are pulled once and then served from GitLab's cache. On a GitLab or group without the proxy, set it to docker.io. No trailing slash. |
 
 From `templates/release-gate/template.yml`: the single job (named by `job_name`) runs in the `.pre` stage by default, is `interruptible: true`, and has a timeout of 5 minutes. It runs only when `$CI_COMMIT_TAG` is set, clones the full history (`GIT_DEPTH: "0"`), and asks the GitLab API with the `JOB-TOKEN` header for a successful pipeline of `$CI_COMMIT_SHA` on `$CI_DEFAULT_BRANCH`; a hit passes, an empty list fails the job. When the API cannot be read, it fetches the default branch and passes only if the tagged commit is an ancestor of it, and says in its log that this proves the commit is on the branch, not that it passed there.
@@ -535,7 +535,7 @@ include:
 | --- | --- | --- | --- |
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `squire-kit` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the job. It needs PHP 8.3 or later and Composer. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the job. It needs PHP 8.3 or later and Composer. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `working_dir` | string | `.` | The kit folder: the one holding `.squire.json`, relative to the project root. |
 | `squire_version` | string | `""` | Squire release to check against, `x.y.z`. Empty reads the version recorded in `.squire.json`. |

@@ -2,14 +2,14 @@
 # and pass a clean one?
 #
 # Windows twin of check-phpstan-fails.sh. The .sh is the payload of a
-# container: it runs inside the template's image (composer:2.11.3, pinned by
+# container: it runs inside the template's image (composer:2.11.4, pinned by
 # digest in templates/phpstan/template.yml) and performs the template's own
 # commands from templates/phpstan/template.yml on copies of the two fixtures
 # in a temp dir. This wrapper checks the template line natively, then runs
 # the .sh in that image with Docker:
 #
 #   docker run --rm -v "<repo>:/app:ro" -w /app \
-#     composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f \
+#     composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e \
 #     sh tests/check-phpstan-fails.sh
 #
 # One result line per case goes to stdout; a fixture's output is printed
@@ -20,7 +20,7 @@ $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 
-$Image = "composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f"
+$Image = "composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e"
 $Template = Join-Path $Root "templates/phpstan/template.yml"
 
 $status = 0

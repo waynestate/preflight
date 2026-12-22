@@ -68,7 +68,7 @@ The job pulls <code>image_prefix/image</code>:</p>
 </tr>
 <tr>
 <td data-label="Input"><code>image</code></td>
-<td data-label="Default">the component's image, for example <code>composer:<wbr>2.11.3@sha256:...</code></td>
+<td data-label="Default">the component's image, for example <code>composer:<wbr>2.11.4@sha256:...</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -162,7 +162,7 @@ build. Sourdough's app templates ship it:</p>
   <span class="hl-property">COMPOSER_CACHE_DIR</span>: <span class="hl-string">&quot;$CI_PROJECT_DIR/.cache/composer&quot;</span>
 
 <span class="hl-property">composer-ci</span>:
-  <span class="hl-property">image</span>: ${IMAGE_PREFIX}/composer:2.11.3
+  <span class="hl-property">image</span>: ${IMAGE_PREFIX}/composer:2.11.4
   <span class="hl-property">cache</span>:
     <span class="hl-property">key</span>: composer
     <span class="hl-property">paths</span>: [.cache/composer/]
