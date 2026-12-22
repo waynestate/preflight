@@ -42,7 +42,7 @@ final class SecuritySweep
     /** @var list<string> */
     private readonly array $composerCommand;
 
-    /** @var \Closure(string, string, ?array): array */
+    /** @var \Closure(string, string, ?array<string, mixed>): array<mixed> */
     private readonly \Closure $http;
 
     private readonly string $cloneBaseUrl;
@@ -61,22 +61,38 @@ final class SecuritySweep
     /** @var \Closure(string): void */
     private readonly \Closure $output;
 
-    /** (repo, branch) pairs pushed this run, for calm CI. @var list<array{project: string, branch: string}> */
+    /**
+     * (repo, branch) pairs pushed this run, for calm CI.
+     *
+     * @var list<array{project: string, branch: string}>
+     */
     private array $pushed = [];
 
-    /** How often an empty pipeline list was seen per pushed pair. @var array<string, int> */
+    /**
+     * How often an empty pipeline list was seen per pushed pair.
+     *
+     * @var array<string, int>
+     */
     private array $emptyPolls = [];
 
-    /** Last failed attempt's composer stderr, per package name. @var array<string, string> */
+    /**
+     * Last failed attempt's composer stderr, per package name.
+     *
+     * @var array<string, string>
+     */
     private array $failedStderr = [];
 
-    /** Abandoned package names to replacement (or null), for this repo. @var array<string, ?string> */
+    /**
+     * Abandoned package names to replacement (or null), for this repo.
+     *
+     * @var array<string, ?string>
+     */
     private array $abandonedMap = [];
 
     /**
-     * @param Config $config
+     * @param array<mixed> $config
      * @param list<string> $composerCommand
-     * @param callable(string $method, string $path, ?array $body): array $http Decoded JSON body; throws on a non-2xx status.
+     * @param callable(string $method, string $path, ?array<string, mixed> $body): array<mixed> $http Decoded JSON body; throws on a non-2xx status.
      * @param array{
      *     dry_run?: bool,
      *     ref?: ?string,
@@ -93,7 +109,7 @@ final class SecuritySweep
         string $cloneBaseUrl = '',
         array $options = [],
     ) {
-        self::assertConfig($config);
+        $config = self::assertConfig($config);
         if ($cloneBaseUrl === '') {
             throw new InvalidArgumentException('a clone base URL is required');
         }
@@ -182,7 +198,11 @@ final class SecuritySweep
         return implode("\n", array_slice($all, -$lines));
     }
 
-    /** Stable sort key for an advisory. @param Advisory $a */
+    /**
+     * Stable sort key for an advisory.
+     *
+     * @param Advisory $a
+     */
     private static function advisoryKey(array $a): string
     {
         return $a['lockPath'] . '|' . $a['packageName'] . '|' . $a['advisoryId'];
@@ -391,7 +411,11 @@ final class SecuritySweep
         @rmdir($dir);
     }
 
-    /** Identity of an advisory: advisoryId plus packageName. @param Advisory $a */
+    /**
+     * Identity of an advisory: advisoryId plus packageName.
+     *
+     * @param Advisory $a
+     */
     private static function identity(array $a): string
     {
         return $a['advisoryId'] . '|' . $a['packageName'];
@@ -409,7 +433,10 @@ final class SecuritySweep
         return $lockDir === '.' ? 'composer.json' : $lockDir . '/composer.json';
     }
 
-    /** @param list<Advisory> $advisories @return list<string> */
+    /**
+     * @param list<Advisory> $advisories
+     * @return list<string>
+     */
     private function idsOf(array $advisories): array
     {
         $ids = [];
@@ -420,7 +447,12 @@ final class SecuritySweep
         return $ids;
     }
 
-    /** Sorted unique package names. @param list<Advisory> $advisories @return list<string> */
+    /**
+     * Sorted unique package names.
+     *
+     * @param list<Advisory> $advisories
+     * @return list<string>
+     */
     private function uniquePackages(array $advisories): array
     {
         $names = [];
@@ -433,7 +465,12 @@ final class SecuritySweep
         return $names;
     }
 
-    /** Deduplicate advisories by identity plus lock path. @param list<Advisory> $advisories @return list<Advisory> */
+    /**
+     * Deduplicate advisories by identity plus lock path.
+     *
+     * @param list<Advisory> $advisories
+     * @return list<Advisory>
+     */
     private function dedupe(array $advisories): array
     {
         $seen = [];
@@ -518,7 +555,12 @@ final class SecuritySweep
         return $out;
     }
 
-    /** Sorted package names that still carry an advisory. @param list<Advisory> $advisories @return list<string> */
+    /**
+     * Sorted package names that still carry an advisory.
+     *
+     * @param list<Advisory> $advisories
+     * @return list<string>
+     */
     private function remainingNames(array $advisories): array
     {
         return $this->uniquePackages($advisories);
@@ -536,7 +578,11 @@ final class SecuritySweep
         return false;
     }
 
-    /** Remember the failed attempt's stderr for each package it named. @param list<string> $names */
+    /**
+     * Remember the failed attempt's stderr for each package it named.
+     *
+     * @param list<string> $names
+     */
     private function recordFailed(array $names, string $stderr): void
     {
         foreach ($names as $name) {
@@ -684,7 +730,10 @@ final class SecuritySweep
         return ['ok' => true, 'jsonChanged' => false, 'lockBytes' => $lockBytes, 'adv' => $advisories, 'stderr' => $result['stderr']];
     }
 
-    /** @param list<string> $new @param list<string> $old */
+    /**
+     * @param list<string> $new
+     * @param list<string> $old
+     */
     private function isStrictSubset(array $new, array $old): bool
     {
         $newSet = array_values(array_unique($new));
@@ -693,7 +742,12 @@ final class SecuritySweep
         return count(array_diff($newSet, $oldSet)) === 0 && count($newSet) < count($oldSet);
     }
 
-    /** security/<today>-<names>: joined with '-', '/' becomes '-', only [A-Za-z0-9._-] survive. @param list<string> $names */
+    /**
+     * security/<today>-<names>: joined with '-', '/' becomes '-', only
+     * [A-Za-z0-9._-] survive.
+     *
+     * @param list<string> $names
+     */
     private function buildBranchName(array $names): string
     {
         $part = implode('-', $names);
@@ -957,7 +1011,10 @@ final class SecuritySweep
         return (is_string($platform) && $platform !== '') || is_numeric($platform);
     }
 
-    /** @param list<Advisory> $advisories @return list<Advisory> */
+    /**
+     * @param list<Advisory> $advisories
+     * @return list<Advisory>
+     */
     private function sortByKey(array $advisories): array
     {
         $sorted = $advisories;
@@ -1012,7 +1069,11 @@ final class SecuritySweep
         $this->emit($repo, 'dry-run complete: nothing pushed, nothing written to the API');
     }
 
-    /** Package names to locked versions from composer.lock bytes. @return array<string, string> */
+    /**
+     * Package names to locked versions from composer.lock bytes.
+     *
+     * @return array<string, string>
+     */
     private function lockVersions(string $lockBytes): array
     {
         $data = json_decode($lockBytes, true);
