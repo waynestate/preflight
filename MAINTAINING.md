@@ -111,6 +111,38 @@ and run PHPUnit inside it the same way.
 - **GitHub:** `.github/workflows/ci.yml` runs the local reusable workflow with `composer ci`.
 - Green means both pass. The fixture-app jobs run on GitLab only.
 
+## Security sweep
+
+`bin/security-sweep.php` is the daily Composer security job (D-230, D-228). It reads a JSON config
+(`{"git_author_name": "...", "git_author_email": "...", "repos": ["group/name", ...]}`), clones each repo
+shallowly, audits every tracked `composer.lock` with `composer audit --locked` (locks under `tests/`,
+`vendor/`, `fixtures/` or `node_modules/` are ignored), and then, per repo:
+
+- updates the packages an advisory names when a plain `composer update` fixes them (widening with
+  `--with-all-dependencies --minimal-changes` only afterwards, one package at a time as a last resort),
+- pushes a `security/<date>-<packages>` branch holding only the changed lock files and opens a review
+  merge request labeled `security-sweep` for what was fixed,
+- keeps one issue per repo, `Security: advisories needing a person (D-228)`, for abandoned packages and
+  for advisories no update within the current constraints can fix.
+
+It never auto-merges, never ignores an advisory (`audit.ignore`, `ignore-id` and the like are off
+limits), and never writes to `composer.json`; if an update rewrites one, the repo fails and both files
+are restored. At most three pushed branches have unfinished pipelines at once (calm CI).
+
+Run it from the Composer image without `composer install`:
+
+```
+php bin/security-sweep.php --config=config.json [--dry-run] [--repo=group/name] [--ref=branch]
+```
+
+`--dry-run` also from `SECURITY_SWEEP_DRY_RUN=1`, `--repo` from `SECURITY_SWEEP_REPO`, `--ref` from
+`SECURITY_SWEEP_REF` (an empty value means unset; `--ref` needs `--repo`). The token comes from
+`RENOVATE_TOKEN` (required unless dry-run); `CI_API_V4_URL` and `CI_SERVER_URL` point at GitLab. Exit
+codes: 0 every repo processed, 1 at least one failed, 2 bad usage or config. The logic lives in
+`src/SecuritySweep.php`; the entry point only parses arguments, loads the config and sets the auth
+environment (the git extra header, `COMPOSER_AUTH` and the `PRIVATE-TOKEN` header), which the child
+processes inherit.
+
 ## Changing a component
 
 - Inputs go in `spec:` and must match `contract/inputs.json`; only real input keys belong in `spec:` (a wrong key stops
