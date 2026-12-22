@@ -98,7 +98,7 @@ means the image is not 5.6, so check the tag before you check the fixture.
 With only Docker:
 
 ```
-docker run --rm -v "${PWD}:/app" -w /app composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f sh -c "composer install --no-interaction && composer ci"
+docker run --rm -v "${PWD}:/app" -w /app composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e sh -c "composer install --no-interaction && composer ci"
 ```
 
 The fixture app in `tests/fixture-app` is what the components run against in CI. To run its tests by hand, install

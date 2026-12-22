@@ -21,7 +21,7 @@
 #   tests/package-publish-badtag, CI_COMMIT_TAG=v1.2.3
 #       exit 0 (the clean case)
 #
-# It runs inside the template's image (composer:2.11.3, pinned by digest in
+# It runs inside the template's image (composer:2.11.4, pinned by digest in
 # templates/package-publish/template.yml), which ships the php the name
 # guard needs, plus curl. Then it runs the template's whole script, with
 # its two inputs filled in, against a fake registry (php -S on 127.0.0.1)
@@ -31,7 +31,7 @@
 # Run it with
 #
 #   docker run --rm -v "$(pwd):/app" -w /app \
-#     composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f \
+#     composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e \
 #     sh tests/check-package-publish-fails.sh
 #
 # Its twin, check-package-publish-fails.ps1, does the same on Windows.

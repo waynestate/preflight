@@ -24,7 +24,7 @@ include:
 |-------|------|---------|--------------|
 | `stage` | string | `test` | Pipeline stage for the job. |
 | `job_name` | string | `composer-ci` | Name of the job. Set it when you include this component more than once. |
-| `image` | string | `composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f` | Docker image for the job. |
+| `image` | string | `composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e` | Docker image for the job. |
 | `image_prefix` | string | `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}` | Registry path in front of `image`: the job pulls `image_prefix/image`. The default is the group's GitLab Dependency Proxy, so Docker Hub is asked once and GitLab serves the cached copy. Outside a group with the proxy, set `docker.io`. No trailing slash. |
 | `working_dir` | string | `.` | Directory to run Composer in, relative to the project root. |
 | `tag_pipeline` | string | `full` | What this job does on a tag pipeline. `full` (default): it runs, as on any pipeline. `release-only`: it is skipped on tag pipelines, for a repo whose tag points at a commit that main already tested (D-125). Pair it with the release-gate component, which fails the tag pipeline unless that commit passed on the default branch. |
@@ -36,7 +36,7 @@ Set `tag_pipeline: release-only` when a tag is cut from a commit that main alrea
 
 ## What the job does
 
-The Composer image (`composer:2.11.3`, pinned by digest) already ships Composer, so no install step for the tool is needed. The job is `interruptible: true` with a `timeout: 30 minutes`. Its script changes into `working_dir`, runs `composer install --no-interaction --no-progress --prefer-dist`, and then `composer ci`, the project's own ci script. That command's exit code decides the job: a lock that is missing a required package fails the pipeline (a lock whose hash is merely stale only warns, unless the project's `composer ci` runs `composer validate`).
+The Composer image (`composer:2.11.4`, pinned by digest) already ships Composer, so no install step for the tool is needed. The job is `interruptible: true` with a `timeout: 30 minutes`. Its script changes into `working_dir`, runs `composer install --no-interaction --no-progress --prefer-dist`, and then `composer ci`, the project's own ci script. That command's exit code decides the job: a lock that is missing a required package fails the pipeline (a lock whose hash is merely stale only warns, unless the project's `composer ci` runs `composer validate`).
 
 The job caches Composer downloads in `.composer-cache/` under the fixed key `preflight-composer-ci` (policy `pull-push`, saved with `when: always`), and sets `COMPOSER_CACHE_DIR` to `$CI_PROJECT_DIR/.composer-cache`, so repeat runs do not re-download every package and a retry after a dropped download fetches only what is missing.
 

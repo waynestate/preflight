@@ -2,7 +2,7 @@
 # offline guards still stop a bad release?
 #
 # Windows twin of check-package-publish-fails.sh. The .sh is the payload of
-# a container: it runs inside the template's image (composer:2.11.3, pinned
+# a container: it runs inside the template's image (composer:2.11.4, pinned
 # by digest in templates/package-publish/template.yml) and performs the
 # template's own first two script blocks (the tag guard and the
 # composer.json guard) on copies of the fixtures in a temp dir, then the
@@ -11,7 +11,7 @@
 # Docker:
 #
 #   docker run --rm -v "<repo>:/app" -w /app \
-#     composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f \
+#     composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e \
 #     sh tests/check-package-publish-fails.sh
 #
 # One result line per case goes to stdout; a fixture's output is printed
@@ -22,7 +22,7 @@ $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 
-$Image = "composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f"
+$Image = "composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e"
 $Template = Join-Path $Root "templates/package-publish/template.yml"
 
 $status = 0

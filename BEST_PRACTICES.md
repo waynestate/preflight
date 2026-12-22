@@ -489,7 +489,7 @@ Sources: [GitLab: pipeline security, Docker images](https://docs.gitlab.com/ci/p
 [OpenSSF Scorecard: Pinned-Dependencies](https://github.com/ossf/scorecard/blob/main/docs/checks.md).
 
 **How the stack holds it: Enforced.** The `proctor` and `composer-audit` image defaults carry a digest
-(`php:8.4-cli-trixie@sha256:...` and `composer:2.11.3@sha256:...`), and the README's "Updating image pins" says how to move them.
+(`php:8.4-cli-trixie@sha256:...` and `composer:2.11.4@sha256:...`), and the README's "Updating image pins" says how to move them.
 The exception is `php-test`: its matrix image `php:${PHP_VERSION}-cli-trixie` is still a tag, because each version would need its own digest.
 The template lint (`bin/lint-templates`, run by `composer ci`) fails on `latest` or tag-less images and warns on tag-only images, so a new template cannot drift back to an unpinned image without a reviewed `lint-allow.yml` entry.
 
@@ -589,7 +589,7 @@ Sources: [Composer CLI: audit](https://getcomposer.org/doc/03-cli.md);
 
 **How the stack holds it: Checked.** The `composer-audit` job fails on Composer's exit code. Composer also fails on
 malware and, by its configured default, on abandoned packages, and PROCTOR's own audit check reads only advisories.
-The two can disagree. The job's image is digest-pinned (`composer:2.11.3@sha256:...`, see the README's "Updating image
+The two can disagree. The job's image is digest-pinned (`composer:2.11.4@sha256:...`, see the README's "Updating image
 pins"), so the rules depend on the pinned digest, not on where the `composer:2` tag points. Tested on that digest
 (Composer 2.11.1, and before it 2.10.3): `tests/check-composer-audit-fails` (run in CI by `must-fail-composer-audit`) runs the template's
 own lines and proves an advisory and a malware-flagged version exit 1 in every `abandoned` mode, an abandoned package
@@ -669,7 +669,7 @@ Sources: [GitLab: pipeline security, shell tools](https://docs.gitlab.com/ci/pip
 `composer_version` input (default `2.11.1`), after checking the installer's SHA-384. The input's regex,
 `^2\.(9\.([6-9]|[1-9][0-9]+)|[1-9][0-9]+\.[0-9]+)$`, accepts 2.9.6 and later only (2.9.6 to 2.9.9, then 2.10 and up), so
 a pin older than the stack's floor is refused at pipeline creation. `composer-audit` uses a digest-pinned
-`composer:2.11.3` image, and `tests/check-composer-floor.sh` (and its `.ps1` twin) keeps the floor in both templates.
+`composer:2.11.4` image, and `tests/check-composer-floor.sh` (and its `.ps1` twin) keeps the floor in both templates.
 
 Second pass: this practice pulls two ways, and the guide should say so. A pinned Composer is repeatable, but Composer
 shipped security releases on 2026-04 (2.9.6), 2026-06-04 (2.10.1), 2026-07-01 (2.10.2), 2026-08-27 (2.10.3) and
@@ -720,7 +720,7 @@ Sources: [Packagist: supply chain security update](https://blog.packagist.com/an
 [Packagist: Composer 2.10 release](https://blog.packagist.com/composer-2-10-release/).
 
 **How the stack holds it: Checked.** `php-test` and `proctor` install the Composer release named by the `composer_version`
-input (default `2.11.1`), and `composer-audit` runs on a digest-pinned `composer:2.11.3` image, so the 2.11 behavior is chosen,
+input (default `2.11.1`), and `composer-audit` runs on a digest-pinned `composer:2.11.4` image, so the 2.11 behavior is chosen,
 not picked up by accident. The `contract` job keeps the defaults matched to `contract/inputs.json`, and
 `must-fail-composer-audit` proves the audit still fails a lock holding a malware-flagged version
 (`tests/audit-fixtures/malware`); reviewing lock changes after an `update` or `require` stays a human step.
@@ -1171,7 +1171,7 @@ Practices tagged `Not yet` or `Documented`, each one line. Highest value first.
 8. 6.2: Derive the PHP matrix from the policy, and drop 8.2 by 2027-01-01.
 9. Done: 4.9: The Composer version the installer fetches and the `composer-audit` image are pinned: `proctor` and
    `php-test` install the named release (default `2.11.1`, floor 2.9.6, `templates/proctor/template.yml:26`),
-   `composer-audit` runs the digest-pinned `composer:2.11.3` image (`templates/composer-audit/template.yml:16`), and
+   `composer-audit` runs the digest-pinned `composer:2.11.4` image (`templates/composer-audit/template.yml:16`), and
    `tests/check-composer-floor.sh` keeps the floor in both templates.
 10. Done (partly): 2.2: the path-like inputs are constrained and pinned by `tests/check-path-input-regex`: `phpstan`
     `config` and `memory_limit`, `pint` `config` and `sbom` `output` carry input regexes (relative paths and PHP sizes).

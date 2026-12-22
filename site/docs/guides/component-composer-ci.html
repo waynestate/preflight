@@ -75,7 +75,7 @@
 <tr>
 <td data-label="Input"><code>image</code></td>
 <td data-label="Type">string</td>
-<td data-label="Default"><code>composer:<wbr>2.11.3@sha256:<wbr>7300b1d7254fa3d1<wbr>db0d6b30f006f789<wbr>8fc768f28db67206<wbr>07cb66e59566032f</code></td>
+<td data-label="Default"><code>composer:<wbr>2.11.4@sha256:<wbr>e9b7acaf51666397<wbr>cca0df2e570b7e1b<wbr>f01a3bb815473724<wbr>4025b6e215baaa0e</code></td>
 <td data-label="What it does">Docker image for the job.</td>
 </tr>
 <tr>
@@ -101,7 +101,7 @@
 <aside class="docs-callout docs-callout--note" role="note"><p class="docs-callout__label">Note</p><p>The template adds regexes to two inputs: <code>job_name</code> must match <code>^[A-Za-z0-9_][A-Za-z0-9_.-]*$</code> and <code>working_dir</code> must match <code>^(\.|[A-Za-z0-9_-][A-Za-z0-9._/-]*)$</code>.</p></aside>
 <p>Set <code>tag_pipeline: release-only</code> when a tag is cut from a commit that main already tested: the job is skipped on the tag pipeline and the <code>release-gate</code> component checks main was green.</p>
 <h2 id="what-the-job-does">What the job <span class="docs-heading-tail"><span>does</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-the-job-does">#</a></span></h2>
-<p>The Composer image (<code>composer:2.11.3</code>, pinned by digest) already ships Composer, so no install step for the tool is needed. The job is <code>interruptible: true</code> with a <code>timeout: 30 minutes</code>. Its script changes into <code>working_dir</code>, runs <code>composer install --no-interaction --no-progress --prefer-dist</code>, and then <code>composer ci</code>, the project's own ci script. That command's exit code decides the job: a lock that is missing a required package fails the pipeline (a lock whose hash is merely stale only warns, unless the project's <code>composer ci</code> runs <code>composer validate</code>).</p>
+<p>The Composer image (<code>composer:2.11.4</code>, pinned by digest) already ships Composer, so no install step for the tool is needed. The job is <code>interruptible: true</code> with a <code>timeout: 30 minutes</code>. Its script changes into <code>working_dir</code>, runs <code>composer install --no-interaction --no-progress --prefer-dist</code>, and then <code>composer ci</code>, the project's own ci script. That command's exit code decides the job: a lock that is missing a required package fails the pipeline (a lock whose hash is merely stale only warns, unless the project's <code>composer ci</code> runs <code>composer validate</code>).</p>
 <p>The job caches Composer downloads in <code>.composer-cache/</code> under the fixed key <code>preflight-composer-ci</code> (policy <code>pull-push</code>, saved with <code>when: always</code>), and sets <code>COMPOSER_CACHE_DIR</code> to <code>$CI_PROJECT_DIR/.composer-cache</code>, so repeat runs do not re-download every package and a retry after a dropped download fetches only what is missing.</p>
 <aside class="docs-callout docs-callout--warning" role="note"><p class="docs-callout__label">Warning</p><p>The component carries no <code>allow_failure</code> input on purpose: a failing <code>composer ci</code> must fail the pipeline.</p></aside>
 <h2 id="what-it-replaces">What it <span class="docs-heading-tail"><span>replaces</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-it-replaces">#</a></span></h2>

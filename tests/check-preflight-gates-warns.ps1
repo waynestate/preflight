@@ -3,7 +3,7 @@
 # Preflight, without failing them?
 #
 # Windows twin of check-preflight-gates-warns.sh. The .sh is the payload of
-# a container: it runs inside the template's image (composer:2.11.3, pinned
+# a container: it runs inside the template's image (composer:2.11.4, pinned
 # by digest in templates/proctor/template.yml), copies tests/fixture-app to
 # a temp dir, installs its dependencies once with the proctor template's
 # install flags, then swaps only the copy's .gitlab-ci.yml per case and
@@ -15,7 +15,7 @@
 # image with Docker, on a read-only mount:
 #
 #   docker run --rm -v "<repo>:/app:ro" -w /app \
-#     composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f \
+#     composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e \
 #     sh tests/check-preflight-gates-warns.sh
 #
 # composer install downloads the fixture's packages once, so this needs the
@@ -29,7 +29,7 @@ $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 
-$Image = "composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f"
+$Image = "composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e"
 
 $status = 0
 
