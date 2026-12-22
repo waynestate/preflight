@@ -6,6 +6,7 @@ are Git tags.
 
 ## Unreleased
 
+- Changed: the `php:8.6-cli-trixie` digest moves to `e07e7ea8...` in the templates, Preflight's own CI and the docs; the contract follows the templates.
 - Changed: every Composer image default, Preflight's own CI and the docs move from `composer:2.11.3` to `composer:2.11.4` (multi-arch list digest `e9b7acaf...`); the Docs input tables and the contract follow the templates.
 - Changed: the shared Renovate preset runs lock file maintenance every weekday, not only on Monday, and lifts the hourly merge request limit for it, so an advisory fix in a transitive dependency arrives within a day (`osvVulnerabilityAlerts` sees direct dependencies only).
 - Fixed: `tests/check-composer-audit-fails.sh` runs a case once more when its log shows `curl error 28`, so a slow Packagist no longer fails the job; a real finding still does.

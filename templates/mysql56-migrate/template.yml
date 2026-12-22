@@ -27,7 +27,7 @@ spec:
       regex: '^[A-Za-z0-9_][A-Za-z0-9_.-]*$'
     image:
       type: string
-      default: "php:8.6-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13"
+      default: "php:8.6-cli-trixie@sha256:e07e7ea88a64660705bd6e63c6d2386d56fa8bc969e3d3be1eb2702e287c7903"
       description: "Container image for the job. It needs PHP 8.3 or later; the job installs any missing php_extensions itself."
     image_prefix:
       type: string
