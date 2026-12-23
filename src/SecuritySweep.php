@@ -828,7 +828,7 @@ final class SecuritySweep
             'remove_source_branch' => true,
             'description' => $this->mrDescription($root, $removed, $versions, $changedLocks),
         ]);
-        $iid = is_array($mergeRequest) && isset($mergeRequest['iid']) ? $mergeRequest['iid'] : '?';
+        $iid = isset($mergeRequest['iid']) ? $mergeRequest['iid'] : '?';
         $this->emit($repo, 'pushed ' . $branch . ' and opened MR !' . $iid . ': ' . $title);
     }
 
@@ -852,7 +852,7 @@ final class SecuritySweep
 
                     continue;
                 }
-                if (is_array($pipelines) && $pipelines !== []) {
+                if ($pipelines !== []) {
                     $status = $pipelines[0]['status'] ?? null;
                     if (is_string($status) && in_array($status, ['created', 'waiting_for_resource', 'preparing', 'pending', 'running'], true)) {
                         $unfinished++;
@@ -901,7 +901,7 @@ final class SecuritySweep
                 'labels' => 'security-sweep',
                 'description' => $description,
             ]);
-            $iid = is_array($issue) && isset($issue['iid']) ? $issue['iid'] : '?';
+            $iid = isset($issue['iid']) ? $issue['iid'] : '?';
             $this->emit($repo, 'opened issue #' . $iid . ' for ' . count($remaining) . ' advisory(ies)');
 
             return;
