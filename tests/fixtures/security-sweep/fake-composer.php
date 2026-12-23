@@ -6,7 +6,11 @@ declare(strict_types=1);
 // real binary and is run as [PHP_BINARY, this-file]. `audit --locked` prints
 // Composer-style JSON for the packages locked in composer.lock, using the
 // nearest fake.json (in the lock dir or any parent up to the repo root) to
-// decide which locked versions are affected. `update` applies what fake.json
+// decide which locked versions are affected; when no fake.json is found that
+// way (audits of template locks run in a temp dir outside the clone), the
+// file named by FAKE_COMPOSER_CONFIG is used instead. A fake.json entry
+// "audit_error": "<text>" makes the audit print <text> to stderr and exit 2
+// with no JSON, like a Composer schema error. `update` applies what fake.json
 // says each package's update does: move it to a new version, refuse unless
 // -W is passed, fail with stderr text, or rewrite composer.json. Its argv is
 // appended to the file named by FAKE_COMPOSER_LOG so tests can assert on the
@@ -44,7 +48,9 @@ fwrite(STDERR, 'fake-composer: unknown command ' . $command . "\n");
 exit(2);
 
 /**
- * Find the nearest fake.json at or above $start and decode it.
+ * Find the nearest fake.json at or above $start and decode it; when there is
+ * none (an audit in a temp dir outside the clone), fall back to the file
+ * named by FAKE_COMPOSER_CONFIG.
  *
  * @return array<string, mixed>
  */
@@ -60,10 +66,27 @@ function fakeComposerConfig(string $start): array
         }
         $parent = dirname($dir);
         if ($parent === $dir) {
-            return [];
+            return fakeComposerEnvConfig();
         }
         $dir = $parent;
     }
+}
+
+/**
+ * Fallback config for audits run outside the clone (template locks): the
+ * file named by FAKE_COMPOSER_CONFIG, when it is set and readable.
+ *
+ * @return array<string, mixed>
+ */
+function fakeComposerEnvConfig(): array
+{
+    $file = getenv('FAKE_COMPOSER_CONFIG');
+    if (!is_string($file) || $file === '' || !is_file($file)) {
+        return [];
+    }
+    $data = json_decode((string) file_get_contents($file), true);
+
+    return is_array($data) ? $data : [];
 }
 
 /**
@@ -158,6 +181,11 @@ function fakeComposerAdvisories(array $config, string $name): array
  */
 function fakeComposerAudit(array $config, string $cwd): void
 {
+    $error = $config['audit_error'] ?? null;
+    if (is_string($error) && $error !== '') {
+        fwrite(STDERR, $error . "\n");
+        exit(2);
+    }
     $packages = fakeComposerLockPackages($cwd . '/composer.lock');
     $advisories = [];
     foreach ($packages as $name => $version) {
