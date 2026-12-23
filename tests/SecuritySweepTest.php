@@ -120,7 +120,11 @@ final class SecuritySweepTest extends TestCase
         return ['exit' => $exit, 'stdout' => $stdout, 'stderr' => $stderr];
     }
 
-    /** Assert a git command succeeded, with its stderr in the failure text. @param list<string> $args */
+    /**
+     * Assert a git command succeeded, with its stderr in the failure text.
+     *
+     * @param list<string> $args
+     */
     private function assertGit(array $args, ?string $cwd = null): void
     {
         $result = $this->git($args, $cwd);
@@ -198,7 +202,11 @@ final class SecuritySweepTest extends TestCase
         return ['code' => $code, 'api' => $api, 'log' => $logFile];
     }
 
-    /** The fake composer argv log lines. @return list<string> */
+    /**
+     * The fake composer argv log lines.
+     *
+     * @return list<string>
+     */
     private function composerLog(string $logFile): array
     {
         if (!is_file($logFile)) {
@@ -208,7 +216,11 @@ final class SecuritySweepTest extends TestCase
         return explode("\n", trim((string) file_get_contents($logFile)));
     }
 
-    /** The logged update commands, in the order they ran. @return list<string> */
+    /**
+     * The logged update commands, in the order they ran.
+     *
+     * @return list<string>
+     */
     private function updateLines(string $logFile): array
     {
         $out = [];
@@ -221,7 +233,11 @@ final class SecuritySweepTest extends TestCase
         return $out;
     }
 
-    /** Branch names present on a bare remote. @return list<string> */
+    /**
+     * Branch names present on a bare remote.
+     *
+     * @return list<string>
+     */
     private function remoteBranches(string $remote): array
     {
         $result = $this->git(['ls-remote', '--heads', $remote]);
@@ -244,7 +260,11 @@ final class SecuritySweepTest extends TestCase
         return is_string($encoded) ? $encoded . "\n" : '{}';
     }
 
-    /** A composer.lock body with the given package versions. @param array<string, string> $packages */
+    /**
+     * A composer.lock body with the given package versions.
+     *
+     * @param array<string, string> $packages
+     */
     private static function lockJson(array $packages): string
     {
         $list = [];
@@ -255,7 +275,11 @@ final class SecuritySweepTest extends TestCase
         return self::jsonBody(['packages' => $list]);
     }
 
-    /** One advisory entry for a fake.json. @return array<string, mixed> */
+    /**
+     * One advisory entry for a fake.json.
+     *
+     * @return array<string, mixed>
+     */
     private static function advisory(
         string $id,
         string $title,
