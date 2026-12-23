@@ -48,6 +48,9 @@ are Git tags.</p>
 <h2 id="unreleased"><span class="docs-heading-tail"><span>Unreleased</span><a class="docs-heading-link" aria-label="Link to this section" href="#unreleased">#</a></span></h2>
 <ul>
 <li>
+<p>Added: <code>bin/security-sweep.php</code> runs the daily Composer security job (D-230, D-228): it audits every tracked composer.lock of the configured repos, updates the packages an advisory names when a plain update fixes them, pushes a <code>security/&lt;date&gt;-&lt;packages&gt;</code> branch and opens a review merge request for what was fixed, and keeps one issue per repo for the advisories that need a person; it never auto-merges, never ignores an advisory and never writes to composer.json.</p>
+</li>
+<li>
 <p>Changed: the <code>php:8.6-cli-trixie</code> digest moves to <code>e07e7ea8...</code> in the templates, Preflight's own CI and the docs; the contract follows the templates.</p>
 </li>
 <li>
