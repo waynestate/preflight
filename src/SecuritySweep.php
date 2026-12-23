@@ -1027,12 +1027,14 @@ final class SecuritySweep
     private function sortByKey(array $advisories): array
     {
         $sorted = $advisories;
-        usort($sorted, static function (mixed $a, mixed $b): int {
-            $keyA = is_array($a) ? self::advisoryKey($a) : '';
-            $keyB = is_array($b) ? self::advisoryKey($b) : '';
-
-            return strcmp($keyA, $keyB);
-        });
+        /**
+         * @param Advisory $a
+         * @param Advisory $b
+         */
+        $compare = static function (array $a, array $b): int {
+            return strcmp(self::advisoryKey($a), self::advisoryKey($b));
+        };
+        usort($sorted, $compare);
 
         return $sorted;
     }
