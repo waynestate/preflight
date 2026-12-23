@@ -252,7 +252,11 @@ final class SecuritySweepTest extends TestCase
         return $branches;
     }
 
-    /** Encode a body as pretty JSON with a trailing newline. */
+    /**
+     * Encode a body as pretty JSON with a trailing newline.
+     *
+     * @param array<string, mixed> $data
+     */
     private static function jsonBody(array $data): string
     {
         $encoded = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
@@ -701,13 +705,17 @@ final class SecuritySweepTest extends TestCase
  */
 final class SweepApi
 {
-    /** @var list<array{method: string, path: string, body: ?array}> */
+    /** @var list<array{method: string, path: string, body: ?array<string, mixed>}> */
     public array $calls = [];
 
     /** @var list<array<string, mixed>> */
     public array $openMrs = [];
 
-    /** project|branch to pipeline status. @var array<string, string> */
+    /**
+     * project|branch to pipeline status.
+     *
+     * @var array<string, string>
+     */
     public array $pipelineStatuses = [];
 
     /** @var list<array<string, mixed>> */
@@ -730,7 +738,7 @@ final class SweepApi
      * Serve one API call.
      *
      * @param array<string, mixed>|null $body
-     * @return array<string, mixed>
+     * @return array<mixed>
      */
     public function __invoke(string $method, string $path, ?array $body): array
     {
@@ -800,7 +808,7 @@ final class SweepApi
 
     private function project(string $path): string
     {
-        if (preg_match('#^/projects/([^/]+)/#', $path, $match) !== 1 || !is_string($match[1] ?? null)) {
+        if (preg_match('#^/projects/([^/]+)/#', $path, $match) !== 1) {
             return '';
         }
 
