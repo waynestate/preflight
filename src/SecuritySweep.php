@@ -25,9 +25,12 @@ use Throwable;
  * last resort), pushes a security/<date>-<packages> branch and opens a review
  * merge request for what was fixed, and keeps one issue per repo for the
  * advisories that need a person (abandoned packages, or constraints that must
- * change). It never auto-merges, never ignores an advisory, and never writes
- * to composer.json. At most three pushed branches may have unfinished
- * pipelines at once (calm CI).
+ * change). A lock whose composer.json is missing or carries a template
+ * placeholder name (such as wsu/{{app_slug}}) is audited in a temp dir outside
+ * the clone instead, reported in the issue as a template lock a person must
+ * regenerate, and never updated. It never auto-merges, never ignores an
+ * advisory, and never writes to composer.json. At most three pushed branches
+ * may have unfinished pipelines at once (calm CI).
  *
  * @psalm-type Config = array{git_author_name: string, git_author_email: string, repos: list<string>}
  * @psalm-type Advisory = array{advisoryId: string, packageName: string, title: string, cve: ?string, link: ?string, affectedVersions: string, severity: ?string, lockPath: string}
@@ -88,6 +91,13 @@ final class SecuritySweep
      * @var array<string, ?string>
      */
     private array $abandonedMap = [];
+
+    /**
+     * Lock paths audited as templates (audit only), for this repo.
+     *
+     * @var list<string>
+     */
+    private array $templateLockPaths = [];
 
     /**
      * @param array<mixed> $config
@@ -224,8 +234,14 @@ final class SecuritySweep
     {
         $clone = $this->cloneRepo($repo);
         try {
-            $locks = $this->findLockDirs($clone['dir']);
-            if ($locks === []) {
+            $found = $this->findLockDirs($clone['dir']);
+            $locks = $found['normal'];
+            $templateLocks = $found['audit_only'];
+            $this->templateLockPaths = [];
+            foreach ($templateLocks as $lock) {
+                $this->templateLockPaths[] = self::lockFilePath($lock);
+            }
+            if ($locks === [] && $templateLocks === []) {
                 $this->emit($repo, 'no composer.lock to audit');
 
                 return;
@@ -237,6 +253,11 @@ final class SecuritySweep
                 $audits[$lock] = $this->audit($clone['dir'], $lock);
                 $this->abandonedMap = array_merge($this->abandonedMap, $audits[$lock]['abandoned']);
             }
+            foreach ($templateLocks as $lock) {
+                $audits[$lock] = $this->auditTemplateLock($clone['dir'], $lock);
+                $this->abandonedMap = array_merge($this->abandonedMap, $audits[$lock]['abandoned']);
+                $this->emit($repo, 'audit only (template): ' . self::lockFilePath($lock));
+            }
 
             $all = [];
             foreach ($audits as $audit) {
@@ -245,7 +266,7 @@ final class SecuritySweep
                 }
             }
             if ($all === []) {
-                $this->emit($repo, 'clean: no advisories in ' . count($locks) . ' lock file(s)');
+                $this->emit($repo, 'clean: no advisories in ' . count($audits) . ' lock file(s)');
 
                 return;
             }
@@ -265,6 +286,7 @@ final class SecuritySweep
                 }
             }
 
+            // Template locks are never given to the update step.
             $this->failedStderr = [];
             $changedLocks = [];
             $afterAudits = [];
@@ -279,6 +301,11 @@ final class SecuritySweep
                 if ($result['changed']) {
                     $changedLocks[] = $lock;
                 }
+            }
+            // A template lock's audit stands as its after state: its
+            // advisories always count as remaining.
+            foreach ($templateLocks as $lock) {
+                $afterAudits[$lock] = $audits[$lock];
             }
 
             // Nothing may have touched a composer.json.
@@ -358,10 +385,12 @@ final class SecuritySweep
 
     /**
      * Tracked composer.lock files outside tests, vendor, fixtures and
-     * node_modules segments, each with a composer.json beside it, as paths
-     * relative to the clone root ('.' for the root).
+     * node_modules segments, as paths relative to the clone root ('.' for the
+     * root). A lock with a usable composer.json beside it is normal; a lock
+     * whose composer.json is missing or whose name is not a valid Composer
+     * package name (a template placeholder) is audit-only.
      *
-     * @return list<string>
+     * @return array{normal: list<string>, audit_only: list<string>}
      */
     private function findLockDirs(string $root): array
     {
@@ -369,7 +398,8 @@ final class SecuritySweep
         if ($list['exit'] !== 0) {
             throw new RuntimeException('git ls-files failed: ' . $this->tail($list['stderr'], 5));
         }
-        $dirs = [];
+        $normal = [];
+        $auditOnly = [];
         foreach (explode("\n", trim($list['stdout'])) as $line) {
             $line = trim($line);
             if ($line === '' || basename($line) !== 'composer.lock') {
@@ -387,14 +417,35 @@ final class SecuritySweep
             }
             $dir = dirname($line);
             $json = $dir === '.' ? 'composer.json' : $dir . '/composer.json';
-            if (!is_file($root . '/' . $json)) {
+            if ($this->isTemplateLock($root . '/' . $json)) {
+                $auditOnly[] = $dir;
                 continue;
             }
-            $dirs[] = $dir;
+            $normal[] = $dir;
         }
-        sort($dirs);
+        sort($normal);
+        sort($auditOnly);
 
-        return $dirs;
+        return ['normal' => $normal, 'audit_only' => $auditOnly];
+    }
+
+    /**
+     * True when the lock beside $jsonPath must be audited only: the
+     * composer.json is missing, or its name is a string that is not a valid
+     * Composer package name (a template placeholder such as wsu/{{app_slug}}).
+     * A missing name stays a normal lock.
+     */
+    private function isTemplateLock(string $jsonPath): bool
+    {
+        if (!is_file($jsonPath)) {
+            return true;
+        }
+        $data = json_decode((string) file_get_contents($jsonPath), true);
+        if (!is_array($data) || !isset($data['name']) || !is_string($data['name'])) {
+            return false;
+        }
+
+        return preg_match('#^[a-z0-9]([_.-]?[a-z0-9]+)*/[a-z0-9](([_.]|-{1,2})?[a-z0-9]+)*$#', $data['name']) !== 1;
     }
 
     /** Best-effort recursive delete of a temp dir. */
@@ -530,6 +581,59 @@ final class SecuritySweep
         }
 
         return ['advisories' => $advisories, 'abandoned' => $abandoned];
+    }
+
+    /**
+     * Audit one template lock in a temp dir outside the clone: the lock is
+     * copied in beside a stand-in composer.json named waynestate/template, the
+     * same audit command runs there, and the advisories keep the real lock
+     * path. The temp dir is removed afterwards, also on failure. Nothing in
+     * the clone changes.
+     *
+     * @return Audit
+     */
+    private function auditTemplateLock(string $cloneDir, string $lockDir): array
+    {
+        $tmp = sys_get_temp_dir() . '/security-sweep-template-' . bin2hex(random_bytes(8));
+        mkdir($tmp, 0777, true);
+        try {
+            $lockSource = $cloneDir . '/' . self::lockFilePath($lockDir);
+            if (!copy($lockSource, $tmp . '/composer.lock')) {
+                throw new RuntimeException('cannot copy ' . self::lockFilePath($lockDir) . ' for the template audit');
+            }
+            file_put_contents($tmp . '/composer.json', $this->templateJsonBytes($cloneDir, $lockDir));
+            $result = $this->audit($tmp, '.');
+            $realPath = self::lockFilePath($lockDir);
+            foreach ($result['advisories'] as $i => $advisory) {
+                $result['advisories'][$i]['lockPath'] = $realPath;
+            }
+
+            return $result;
+        } finally {
+            $this->removeDir($tmp);
+        }
+    }
+
+    /**
+     * Stand-in composer.json bytes for a template lock: the original's decoded
+     * content with only name replaced by waynestate/template, or just the name
+     * when the original is missing or not a JSON object.
+     */
+    private function templateJsonBytes(string $cloneDir, string $lockDir): string
+    {
+        $jsonPath = $cloneDir . '/' . self::jsonFilePath($lockDir);
+        if (is_file($jsonPath)) {
+            $data = json_decode((string) file_get_contents($jsonPath), true);
+            if (is_array($data)) {
+                $data['name'] = 'waynestate/template';
+                $encoded = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+                if (is_string($encoded)) {
+                    return $encoded;
+                }
+            }
+        }
+
+        return '{"name": "waynestate/template"}';
     }
 
     /**
@@ -993,6 +1097,10 @@ final class SecuritySweep
     /** @param Advisory $a */
     private function reasonFor(array $a): string
     {
+        if (in_array($a['lockPath'], $this->templateLockPaths, true)) {
+            return 'this lock belongs to a template and must be regenerated by a person';
+        }
+
         return $this->abandonedReason($a['packageName'])
             ?? 'no update within the current composer.json constraints fixes it: there is no fixed release, or a constraint must change';
     }
