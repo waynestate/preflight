@@ -164,25 +164,34 @@ final class SecuritySweep
     }
 
     /**
-     * @param Config $config
+     * Validate a sweep config and return it narrowed to Config.
+     *
+     * @param array<mixed> $config
+     * @return Config
      */
-    private static function assertConfig(array $config): void
+    private static function assertConfig(array $config): array
     {
-        if (!is_string($config['git_author_name'] ?? null) || $config['git_author_name'] === '') {
+        $name = $config['git_author_name'] ?? null;
+        if (!is_string($name) || $name === '') {
             throw new InvalidArgumentException('config: git_author_name must be a non-empty string');
         }
-        if (!is_string($config['git_author_email'] ?? null) || $config['git_author_email'] === '') {
+        $email = $config['git_author_email'] ?? null;
+        if (!is_string($email) || $email === '') {
             throw new InvalidArgumentException('config: git_author_email must be a non-empty string');
         }
         $repos = $config['repos'] ?? null;
         if (!is_array($repos)) {
             throw new InvalidArgumentException('config: repos must be a list of group/name paths');
         }
+        $paths = [];
         foreach ($repos as $repo) {
             if (!is_string($repo) || $repo === '' || !str_contains($repo, '/')) {
                 throw new InvalidArgumentException('config: every repo must be a group/name path');
             }
+            $paths[] = $repo;
         }
+
+        return ['git_author_name' => $name, 'git_author_email' => $email, 'repos' => $paths];
     }
 
     private function emit(string $repo, string $message): void
