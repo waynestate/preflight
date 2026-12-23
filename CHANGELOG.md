@@ -24,6 +24,7 @@ are Git tags.
 - Added: php-test shows each deprecation (`display_deprecations`, on by default).
 - Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
 - Fixed: on the front page's departures board PEREGRINE turns over in split-flap cells like every other flight, and the flight column is wide enough that DRAWBRIDGE no longer runs into its role.
+- Changed: The Composer package no longer carries `site/` and `deploy/`, the project's website and its server files. Nothing in the package reads them.
 
 ## 0.15.0 (2026-12-09)
 

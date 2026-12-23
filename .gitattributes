@@ -1,4 +1,6 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
+/site export-ignore
+/deploy export-ignore
 /docs/readme export-ignore
 /scripts/readme-art export-ignore
