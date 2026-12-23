@@ -332,8 +332,8 @@ final class SecuritySweepTest extends TestCase
         $this->assertSame('main', $mr['target_branch']);
         $this->assertSame('security-sweep', $mr['labels']);
         $this->assertTrue($mr['remove_source_branch']);
-        $this->assertNotArrayHasKey('auto_merge', $mr);
-        $this->assertNotArrayHasKey('merge_when_pipeline_succeeds', $mr);
+        $this->assertArrayNotHasKey('auto_merge', $mr);
+        $this->assertArrayNotHasKey('merge_when_pipeline_succeeds', $mr);
         $expectedDescription = "Opened by the daily security sweep (D-230). For review: not set to auto-merge.\n"
             . "\n"
             . "- vendor/pkg (composer.lock): 1.0.0 -> 1.1.0\n"
