@@ -164,7 +164,7 @@ function security_sweep_main(array $argv): int
         // $http_response_header variable is deprecated.
         $headerLines = function_exists('http_get_last_response_headers')
             ? http_get_last_response_headers()
-            : ($http_response_header ?? []);
+            : $http_response_header;
         if (!is_array($headerLines)) {
             $headerLines = [];
         }
@@ -205,4 +205,5 @@ function security_sweep_main(array $argv): int
     return $sweep->run();
 }
 
+/** @var list<string> $argv */
 exit(security_sweep_main($argv));
