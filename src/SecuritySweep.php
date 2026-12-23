@@ -257,7 +257,7 @@ final class SecuritySweep
                 foreach ($mergeRequests as $mergeRequest) {
                     $source = is_array($mergeRequest) && is_string($mergeRequest['source_branch'] ?? null) ? $mergeRequest['source_branch'] : '';
                     if (str_starts_with($source, 'security/')) {
-                        $iid = is_array($mergeRequest) && isset($mergeRequest['iid']) ? $mergeRequest['iid'] : '?';
+                        $iid = isset($mergeRequest['iid']) ? $mergeRequest['iid'] : '?';
                         $this->emit($repo, 'skipped: open MR !' . $iid . ' (' . implode(', ', $this->uniquePackages($all)) . ')');
 
                         return;
@@ -1027,16 +1027,20 @@ final class SecuritySweep
     private function sortByKey(array $advisories): array
     {
         $sorted = $advisories;
-        /**
-         * @param Advisory $a
-         * @param Advisory $b
-         */
-        $compare = static function (array $a, array $b): int {
-            return strcmp(self::advisoryKey($a), self::advisoryKey($b));
-        };
-        usort($sorted, $compare);
+        usort($sorted, [self::class, 'compareAdvisories']);
 
         return $sorted;
+    }
+
+    /**
+     * Sort comparator for advisories.
+     *
+     * @param Advisory $a
+     * @param Advisory $b
+     */
+    private static function compareAdvisories(array $a, array $b): int
+    {
+        return strcmp(self::advisoryKey($a), self::advisoryKey($b));
     }
 
     /**
