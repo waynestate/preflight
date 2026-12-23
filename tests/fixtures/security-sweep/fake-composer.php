@@ -12,6 +12,8 @@ declare(strict_types=1);
 // appended to the file named by FAKE_COMPOSER_LOG so tests can assert on the
 // exact commands the sweep ran.
 
+/** @var list<string> $argv */
+
 $logFile = getenv('FAKE_COMPOSER_LOG');
 if (is_string($logFile) && $logFile !== '') {
     file_put_contents($logFile, implode(' ', $argv) . "\n", FILE_APPEND);
