@@ -131,6 +131,36 @@ branch.</p>
 lists and does not write new ones. The
 <a href="./component-squire-kit.html"><code>squire-kit</code> component</a> catches both cases, and
 any hand edit, by running <code>squire init --check</code> in the pipeline.</p>
+<h2 id="docs-site-rebuilds">Docs site <span class="docs-heading-tail"><span>rebuilds</span><a class="docs-heading-link" aria-label="Link to this section" href="#docs-site-rebuilds">#</a></span></h2>
+<p>Every stack repository commits its built docs site (<code>site/</code>, plus the block
+regions inside <code>docs/</code>), and <code>composer ci</code> fails while they are stale. A
+Composer update can change the rendered HTML (league/commonmark), so a lock
+file maintenance merge request would fail <code>docs:check</code> until someone rebuilt
+the site by hand. The opt-in preset <code>renovate/docs-site.json</code> removes that
+step: for every composer-manager update, including lock file maintenance,
+its <code>postUpgradeTasks</code> run once per merge request: <code>composer install</code>
+materializes the dependencies, then <code>php bin/docs-site.php</code> and
+<code>php bin/agent-ready.php</code> rebuild the site and the agent-ready files. Only
+<code>docs/**</code> and <code>site/**</code> are committed; <code>vendor/</code> never is.</p>
+<p>A repository opts in from its own <code>renovate.json</code>, after the shared preset:</p>
+<pre tabindex="0"><code class="language-json">{
+  <span class="hl-property">&quot;$schema&quot;</span>: <span class="hl-string">&quot;https://docs.renovatebot.com/renovate-schema.json&quot;</span>,
+  <span class="hl-property">&quot;extends&quot;</span>: [
+    <span class="hl-string">&quot;local&gt;enterprise-apps/preflight//renovate/default&quot;</span>,
+    <span class="hl-string">&quot;local&gt;enterprise-apps/preflight//renovate/docs-site&quot;</span>
+  ]
+}
+</code></pre>
+<p>Renovate only runs a post-upgrade command its runner allows. The
+<a href="./component-renovate.html"><code>renovate</code> component</a>'s <code>docs_site_tasks</code> input
+(default <code>false</code>) writes the allow-list into the runner's <code>config.js</code>: three
+anchored patterns that match exactly those commands. No shell runs them.
+Without the input, the merge request leaves the built docs stale and
+<code>docs:check</code> fails; rebuild them by hand with <code>composer docs</code> and
+<code>composer site:agent-ready</code>, review the diff and commit it to the branch.</p>
+<aside class="docs-callout docs-callout--warning" role="note"><p class="docs-callout__label">Warning</p><p>With <code>docs_site_tasks</code> on, the repository's own code runs inside the job
+that holds <code>RENOVATE_TOKEN</code>. Turn the input on only for a runner whose
+repositories you trust.</p></aside>
 <h2 id="the-advisor-pin">The ADVISOR <span class="docs-heading-tail"><span>pin</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-advisor-pin">#</a></span></h2>
 <p>Every stack member's <code>stack-parts</code> CI job installs ADVISOR at one exact
 release (<code>composer create-project waynestate/advisor ../advisor 1.0.3 ...</code> in
@@ -145,10 +175,11 @@ usually adds or changes a part, so the table no longer matches and the
 <code>stack-parts</code> job is red until it does. On the branch, with ADVISOR checked
 out beside the repository at the new release, run <code>composer stack-parts</code>,
 commit <code>README.md</code> and push. Renovate cannot do that step for you: its
-runner's allow-list holds only the two Squire kit commands (the <code>renovate</code>
-component's <code>squire_kit_tasks</code> input), so a <code>postUpgradeTasks</code> entry for
-ADVISOR would be refused. Widening that allow-list is a decision for the
-runner's owner, not a preset change.</p>
+runner's allow-list holds only the Squire kit commands and, where the runner
+opted in, the docs-site commands (the <code>renovate</code> component's
+<code>squire_kit_tasks</code> and <code>docs_site_tasks</code> inputs), so a <code>postUpgradeTasks</code>
+entry for ADVISOR would be refused. Widening that allow-list is a decision
+for the runner's owner, not a preset change.</p>
 <h2 id="why-mysql-and-ha-proxy-get-digests-only">Why MySQL and HA-Proxy get digests <span class="docs-heading-tail"><span>only</span><a class="docs-heading-link" aria-label="Link to this section" href="#why-mysql-and-ha-proxy-get-digests-only">#</a></span></h2>
 <p>The <code>mysql</code> and <code>haproxy</code> images mirror the versions Citadel actually runs,
 not the newest releases in the world. Bumping their tags would drift the apps
@@ -178,6 +209,11 @@ Monday is a sensible default.</li>
 <li>To let Squire kit merge requests arrive refreshed, <code>squire_kit_tasks: true</code>
 under the include's <code>inputs:</code>, on a Preflight version that has the input
 (see <a href="#squire-kits">Squire kits</a>).</li>
+<li>To let Composer merge requests arrive with their docs site rebuilt,
+<code>docs_site_tasks: true</code> under the include's <code>inputs:</code>, on a Preflight
+version that has the input, and the <code>renovate/docs-site</code> preset extended
+in each repository that ships <code>bin/docs-site.php</code> (see
+<a href="#docs-site-rebuilds">Docs site rebuilds</a>).</li>
 </ul>
 <h2 id="the-runner-project">The runner <span class="docs-heading-tail"><span>project</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-runner-project">#</a></span></h2>
 <aside class="docs-callout docs-callout--warning" role="note"><p class="docs-callout__label">Warning</p><p>The runner project must stay private. It holds <code>RENOVATE_TOKEN</code>, a token
@@ -223,7 +259,7 @@ variable. No hostname is stored in this repository.</p>
     </main>
     <nav class="docs-pager" aria-label="Pages"><a class="docs-pager__link" href="../../docs/guides/instance-runner.html"><span class="docs-pager__dir">Previous</span><span class="docs-pager__title">Strongly recommended: a git.wayne.edu instance runner</span></a><a class="docs-pager__link docs-pager__link--next" href="../../docs/guides/when-components-run.html"><span class="docs-pager__dir">Next</span><span class="docs-pager__title">When the components run</span></a></nav>
   </div>
-  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#how-it-works">How it works</a></li><li class="docs-toc__item"><a href="#what-auto-merges">What auto-merges</a></li><li class="docs-toc__item"><a href="#what-waits">What waits</a></li><li class="docs-toc__item"><a href="#what-waits-for-review">What waits for review</a></li><li class="docs-toc__item"><a href="#security-updates">Security updates</a></li><li class="docs-toc__item"><a href="#squire-kits">Squire kits</a></li><li class="docs-toc__item"><a href="#the-advisor-pin">The ADVISOR pin</a></li><li class="docs-toc__item"><a href="#why-mysql-and-ha-proxy-get-digests-only">Why MySQL and HA-Proxy get digests only</a></li><li class="docs-toc__item"><a href="#pinned-to-immutable-tags">Pinned to immutable tags</a></li><li class="docs-toc__item"><a href="#set-up-the-user-does-this">Set up (the user does this)</a></li><li class="docs-toc__item"><a href="#the-runner-project">The runner project</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
+  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#how-it-works">How it works</a></li><li class="docs-toc__item"><a href="#what-auto-merges">What auto-merges</a></li><li class="docs-toc__item"><a href="#what-waits">What waits</a></li><li class="docs-toc__item"><a href="#what-waits-for-review">What waits for review</a></li><li class="docs-toc__item"><a href="#security-updates">Security updates</a></li><li class="docs-toc__item"><a href="#squire-kits">Squire kits</a></li><li class="docs-toc__item"><a href="#docs-site-rebuilds">Docs site rebuilds</a></li><li class="docs-toc__item"><a href="#the-advisor-pin">The ADVISOR pin</a></li><li class="docs-toc__item"><a href="#why-mysql-and-ha-proxy-get-digests-only">Why MySQL and HA-Proxy get digests only</a></li><li class="docs-toc__item"><a href="#pinned-to-immutable-tags">Pinned to immutable tags</a></li><li class="docs-toc__item"><a href="#set-up-the-user-does-this">Set up (the user does this)</a></li><li class="docs-toc__item"><a href="#the-runner-project">The runner project</a></li><li class="docs-toc__item"><a href="#related">Related</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
   <span>Documents Preflight <span data-docs-version>0.15.0</span></span>

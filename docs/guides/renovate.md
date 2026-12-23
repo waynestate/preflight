@@ -116,6 +116,44 @@ lists and does not write new ones. The
 [`squire-kit` component](./component-squire-kit.md) catches both cases, and
 any hand edit, by running `squire init --check` in the pipeline.
 
+## Docs site rebuilds
+
+Every stack repository commits its built docs site (`site/`, plus the block
+regions inside `docs/`), and `composer ci` fails while they are stale. A
+Composer update can change the rendered HTML (league/commonmark), so a lock
+file maintenance merge request would fail `docs:check` until someone rebuilt
+the site by hand. The opt-in preset `renovate/docs-site.json` removes that
+step: for every composer-manager update, including lock file maintenance,
+its `postUpgradeTasks` run once per merge request: `composer install`
+materializes the dependencies, then `php bin/docs-site.php` and
+`php bin/agent-ready.php` rebuild the site and the agent-ready files. Only
+`docs/**` and `site/**` are committed; `vendor/` never is.
+
+A repository opts in from its own `renovate.json`, after the shared preset:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>enterprise-apps/preflight//renovate/default",
+    "local>enterprise-apps/preflight//renovate/docs-site"
+  ]
+}
+```
+
+Renovate only runs a post-upgrade command its runner allows. The
+[`renovate` component](./component-renovate.md)'s `docs_site_tasks` input
+(default `false`) writes the allow-list into the runner's `config.js`: three
+anchored patterns that match exactly those commands. No shell runs them.
+Without the input, the merge request leaves the built docs stale and
+`docs:check` fails; rebuild them by hand with `composer docs` and
+`composer site:agent-ready`, review the diff and commit it to the branch.
+
+> [!WARNING]
+> With `docs_site_tasks` on, the repository's own code runs inside the job
+> that holds `RENOVATE_TOKEN`. Turn the input on only for a runner whose
+> repositories you trust.
+
 ## The ADVISOR pin
 
 Every stack member's `stack-parts` CI job installs ADVISOR at one exact
@@ -132,10 +170,11 @@ usually adds or changes a part, so the table no longer matches and the
 `stack-parts` job is red until it does. On the branch, with ADVISOR checked
 out beside the repository at the new release, run `composer stack-parts`,
 commit `README.md` and push. Renovate cannot do that step for you: its
-runner's allow-list holds only the two Squire kit commands (the `renovate`
-component's `squire_kit_tasks` input), so a `postUpgradeTasks` entry for
-ADVISOR would be refused. Widening that allow-list is a decision for the
-runner's owner, not a preset change.
+runner's allow-list holds only the Squire kit commands and, where the runner
+opted in, the docs-site commands (the `renovate` component's
+`squire_kit_tasks` and `docs_site_tasks` inputs), so a `postUpgradeTasks`
+entry for ADVISOR would be refused. Widening that allow-list is a decision
+for the runner's owner, not a preset change.
 
 ## Why MySQL and HA-Proxy get digests only
 
@@ -171,6 +210,11 @@ A person must set up:
 - To let Squire kit merge requests arrive refreshed, `squire_kit_tasks: true`
   under the include's `inputs:`, on a Preflight version that has the input
   (see [Squire kits](#squire-kits)).
+- To let Composer merge requests arrive with their docs site rebuilt,
+  `docs_site_tasks: true` under the include's `inputs:`, on a Preflight
+  version that has the input, and the `renovate/docs-site` preset extended
+  in each repository that ships `bin/docs-site.php` (see
+  [Docs site rebuilds](#docs-site-rebuilds)).
 
 ## The runner project
 

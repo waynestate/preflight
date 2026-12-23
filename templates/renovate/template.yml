@@ -33,6 +33,10 @@ spec:
       description: "Allow the Squire kit commands of Preflight's preset (install the new waynestate/squire from Packagist, then squire update on the kit folder), so a Squire kit merge request arrives with its files refreshed. Off, the merge request bumps the version only and shows an artifact error."
       type: boolean
       default: false
+    docs_site_tasks:
+      description: "Allow the three docs-site commands of Preflight's opt-in preset (composer install, php bin/docs-site.php, php bin/agent-ready.php), so a Composer merge request arrives with the built docs site and agent-ready files rebuilt. Off, the merge request leaves them stale and the repository's docs:check fails."
+      type: boolean
+      default: false
 ---
 "$[[ inputs.job_name ]]":
   image: $[[ inputs.image_prefix ]]/$[[ inputs.image ]]
@@ -62,23 +66,37 @@ spec:
     # stays clean.
     #
     # allowedCommands lists the only commands a repository's postUpgradeTasks
-    # may run. With squire_kit_tasks on it holds exactly the two commands of
-    # the waynestate/squire rule in renovate/default.json, anchored at both
-    # ends: Composer installs the new Squire from Packagist into one folder
-    # under /tmp (a single safe path segment, never the repository), and that
-    # Squire runs `update` on the kit folder (a relative path, no dot-led
-    # segments, so no ../). Commands run without a shell, so pipes, ; and
-    # $(...) never reach one. tests/check-renovate-squire-kit keeps these
-    # patterns and the preset's commands in step.
+    # may run. Each switch contributes its own anchored patterns, and the two
+    # work alone and together:
+    #   * squire_kit_tasks adds the two commands of the waynestate/squire
+    #     rule in renovate/default.json: Composer installs the new Squire
+    #     from Packagist into one folder under /tmp (a single safe path
+    #     segment, never the repository), and that Squire runs `update` on
+    #     the kit folder (a relative path, no dot-led segments, so no ../).
+    #   * docs_site_tasks adds the three commands of the opt-in preset
+    #     renovate/docs-site.json: composer install materializes the
+    #     dependencies, then the two scripts rebuild site/ and the block
+    #     regions under docs/.
+    # Every pattern is anchored at both ends, so nothing else passes.
+    # Commands run without a shell, so pipes, ; and $(...) never reach one.
+    # tests/check-renovate-squire-kit and tests/check-renovate-docs-site
+    # keep these patterns and the presets' commands in step.
     - |
       cat > config.js <<'EOF'
       const squireKitTasks = $[[ inputs.squire_kit_tasks ]];
+      const docsSiteTasks = $[[ inputs.docs_site_tasks ]];
+      const squireCommands = squireKitTasks ? [
+        "^composer create-project --no-dev --no-interaction --no-progress --no-scripts waynestate/squire /tmp/renovate-squire/[A-Za-z0-9_-]+ [0-9]+\\.[0-9]+\\.[0-9]+$",
+        "^php /tmp/renovate-squire/[A-Za-z0-9_-]+/bin/squire update --path=([A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*)?$"
+      ] : [];
+      const docsSiteCommands = docsSiteTasks ? [
+        "^composer install --no-interaction --no-progress --no-scripts --no-plugins --ignore-platform-reqs$",
+        "^php bin/docs-site\\.php$",
+        "^php bin/agent-ready\\.php$"
+      ] : [];
       module.exports = {
         registryAliases: { "$CI_SERVER_FQDN": process.env.CI_SERVER_FQDN },
-        allowedCommands: squireKitTasks ? [
-          "^composer create-project --no-dev --no-interaction --no-progress --no-scripts waynestate/squire /tmp/renovate-squire/[A-Za-z0-9_-]+ [0-9]+\\.[0-9]+\\.[0-9]+$",
-          "^php /tmp/renovate-squire/[A-Za-z0-9_-]+/bin/squire update --path=([A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*)?$"
-        ] : []
+        allowedCommands: squireCommands.concat(docsSiteCommands)
       };
       EOF
     - renovate

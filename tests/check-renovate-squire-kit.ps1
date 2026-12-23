@@ -109,20 +109,20 @@ if ($cmd1 -cne $want1) { Fail "command 1 is not the expected one: $cmd1" }
 if ($cmd2 -cne $want2) { Fail "command 2 is not the expected one: $cmd2" }
 
 # The allowed patterns, from config.js in the template: the quoted strings
-# between "allowedCommands: squireKitTasks ? [" and "] : []", with the JS
-# escape \\ turned back into \.
+# between "const squireCommands = squireKitTasks ? [" and "] : [];", with
+# the JS escape \\ turned back into \.
 $patterns = @()
 $inList = $false
 foreach ($line in $tplLines) {
-  if ($line -match 'allowedCommands: squireKitTasks \? \[') { $inList = $true; continue }
-  if ($inList -and $line -match '\] : \[\]') { $inList = $false }
+  if ($line -match 'const squireCommands = squireKitTasks \? \[') { $inList = $true; continue }
+  if ($inList -and $line -match '\] : \[\];') { $inList = $false }
   if ($inList) {
     $p = $line -replace '^\s*"', '' -replace '",?\s*$', ''
     $patterns += $p.Replace('\\', '\')
   }
 }
 if ($patterns.Count -ne 2) {
-  Fail "templates/renovate/template.yml must allow exactly two commands, found $($patterns.Count)"
+  Fail "the squire_kit_tasks switch must contribute exactly two allowed commands, found $($patterns.Count)"
 }
 if (-not ($tplLines | Where-Object { $_.Contains('const squireKitTasks = $[[ inputs.squire_kit_tasks ]];') })) {
   Fail "config.js does not take the allow-list switch from the squire_kit_tasks input"

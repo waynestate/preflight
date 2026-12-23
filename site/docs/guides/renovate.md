@@ -56,11 +56,33 @@ Renovate only runs a post-upgrade command its runner allows. The [`renovate` com
 
 A Squire release that adds a kit file needs `vendor/bin/squire init --path=deploy` as well: `squire update` refreshes the files the kit already lists and does not write new ones. The [`squire-kit` component](https://preflight.apps.wayne.edu/docs/guides/component-squire-kit.html) catches both cases, and any hand edit, by running `squire init --check` in the pipeline.
 
+## Docs site rebuilds [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#docs-site-rebuilds)
+
+Every stack repository commits its built docs site (`site/`, plus the block regions inside `docs/`), and `composer ci` fails while they are stale. A Composer update can change the rendered HTML (league/commonmark), so a lock file maintenance merge request would fail `docs:check` until someone rebuilt the site by hand. The opt-in preset `renovate/docs-site.json` removes that step: for every composer-manager update, including lock file maintenance, its `postUpgradeTasks` run once per merge request: `composer install` materializes the dependencies, then `php bin/docs-site.php` and `php bin/agent-ready.php` rebuild the site and the agent-ready files. Only `docs/**` and `site/**` are committed; `vendor/` never is.
+
+A repository opts in from its own `renovate.json`, after the shared preset:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>enterprise-apps/preflight//renovate/default",
+    "local>enterprise-apps/preflight//renovate/docs-site"
+  ]
+}
+```
+
+Renovate only runs a post-upgrade command its runner allows. The [`renovate` component](https://preflight.apps.wayne.edu/docs/guides/component-renovate.html)'s `docs_site_tasks` input (default `false`) writes the allow-list into the runner's `config.js`: three anchored patterns that match exactly those commands. No shell runs them. Without the input, the merge request leaves the built docs stale and `docs:check` fails; rebuild them by hand with `composer docs` and `composer site:agent-ready`, review the diff and commit it to the branch.
+
+Warning
+
+With `docs_site_tasks` on, the repository's own code runs inside the job that holds `RENOVATE_TOKEN`. Turn the input on only for a runner whose repositories you trust.
+
 ## The ADVISOR pin [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#the-advisor-pin)
 
 Every stack member's `stack-parts` CI job installs ADVISOR at one exact release (`composer create-project waynestate/advisor ../advisor 1.0.3 ...` in `.gitlab-ci.yml`) and checks the README's generated parts table against it. A custom manager in the preset reads that version and opens a merge request for each new `waynestate/advisor` on Packagist, so a new ADVISOR part reaches every member without anyone remembering to move the pin.
 
-The merge request is its own group ("ADVISOR pin", labels `advisor-pin` and `needs-review`), never auto-merges, and its body says what it asks of you: **regenerate the parts table in the same merge request.** A new ADVISOR usually adds or changes a part, so the table no longer matches and the `stack-parts` job is red until it does. On the branch, with ADVISOR checked out beside the repository at the new release, run `composer stack-parts`, commit `README.md` and push. Renovate cannot do that step for you: its runner's allow-list holds only the two Squire kit commands (the `renovate` component's `squire_kit_tasks` input), so a `postUpgradeTasks` entry for ADVISOR would be refused. Widening that allow-list is a decision for the runner's owner, not a preset change.
+The merge request is its own group ("ADVISOR pin", labels `advisor-pin` and `needs-review`), never auto-merges, and its body says what it asks of you: **regenerate the parts table in the same merge request.** A new ADVISOR usually adds or changes a part, so the table no longer matches and the `stack-parts` job is red until it does. On the branch, with ADVISOR checked out beside the repository at the new release, run `composer stack-parts`, commit `README.md` and push. Renovate cannot do that step for you: its runner's allow-list holds only the Squire kit commands and, where the runner opted in, the docs-site commands (the `renovate` component's `squire_kit_tasks` and `docs_site_tasks` inputs), so a `postUpgradeTasks` entry for ADVISOR would be refused. Widening that allow-list is a decision for the runner's owner, not a preset change.
 
 ## Why MySQL and HA-Proxy get digests only [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#why-mysql-and-ha-proxy-get-digests-only)
 
@@ -78,6 +100,7 @@ This repository ships the preset and the component, and creates nothing else. A 
 - The `RENOVATE_TOKEN` masked CI variable in that project, and optionally `GITHUB_COM_TOKEN`.
 - A pipeline schedule on that project so the job runs regularly; weekly on Monday is a sensible default.
 - To let Squire kit merge requests arrive refreshed, `squire_kit_tasks: true` under the include's `inputs:`, on a Preflight version that has the input (see [Squire kits](https://preflight.apps.wayne.edu/docs/guides/renovate.html#squire-kits)).
+- To let Composer merge requests arrive with their docs site rebuilt, `docs_site_tasks: true` under the include's `inputs:`, on a Preflight version that has the input, and the `renovate/docs-site` preset extended in each repository that ships `bin/docs-site.php` (see [Docs site rebuilds](https://preflight.apps.wayne.edu/docs/guides/renovate.html#docs-site-rebuilds)).
 
 ## The runner project [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#the-runner-project)
 

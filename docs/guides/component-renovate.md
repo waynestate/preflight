@@ -36,8 +36,12 @@ Under the hood, the job:
   the public mirror stays clean.
 - Adds the Squire kit commands to the `config.js` `allowedCommands` list when
   `squire_kit_tasks` is `true`, so the preset's Squire rule can refresh a kit in
-  its merge request (see [Squire kits](renovate.md#squire-kits)). The list is
-  empty otherwise.
+  its merge request (see [Squire kits](renovate.md#squire-kits)).
+- Adds the three docs-site commands to the same list when `docs_site_tasks`
+  is `true`, so the opt-in `renovate/docs-site` preset can rebuild a
+  repository's committed docs site in its merge request (see
+  [Docs site rebuilds](renovate.md#docs-site-rebuilds)). The two switches
+  work alone and together; with both off the list is empty.
 - Passes `git_author` through as `RENOVATE_GIT_AUTHOR` and `dry_run` through
   as `RENOVATE_DRY_RUN`.
 - Is interruptible and times out after 1 hour.
@@ -72,6 +76,7 @@ include:
 | `dry_run` | string | `"null"` | Dry run mode: `null` (disabled), `lookup` or `full`. |
 | `git_author` | string | none | Author of the commits and merge requests Renovate creates, in the form `Name <email>`. Required. |
 | `squire_kit_tasks` | boolean | `false` | Allow the Squire kit commands of Preflight's preset (install the new `waynestate/squire` from Packagist, then `squire update` on the kit folder), so a Squire kit merge request arrives with its files refreshed. Off, the merge request bumps the version only and shows an artifact error. |
+| `docs_site_tasks` | boolean | `false` | Allow the three docs-site commands of Preflight's opt-in preset (`composer install`, `php bin/docs-site.php`, `php bin/agent-ready.php`), so a Composer merge request arrives with the built docs site and agent-ready files rebuilt. Off, the merge request leaves them stale and the repository's `docs:check` fails. |
 
 ## Verify
 

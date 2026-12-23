@@ -95,16 +95,16 @@ if [ "$cmd2" != "$want2" ]; then
 fi
 
 # The allowed patterns, from config.js in the template: the quoted strings
-# between "allowedCommands: squireKitTasks ? [" and "] : []", with the JS
-# escape \\ turned back into \.
+# between "const squireCommands = squireKitTasks ? [" and "] : [];", with
+# the JS escape \\ turned back into \.
 patterns=$(awk '
-  /allowedCommands: squireKitTasks \? \[/ { inList = 1; next }
-  inList && /\] : \[\]/ { inList = 0 }
+  /const squireCommands = squireKitTasks \? \[/ { inList = 1; next }
+  inList && /\] : \[\];/ { inList = 0 }
   inList { line = $0; sub(/^[[:space:]]*"/, "", line); sub(/",?[[:space:]]*$/, "", line); print line }
 ' "$TPL" | sed 's/\\\\/\\/g')
 pcount=$(printf '%s\n' "$patterns" | grep -c . || true)
 if [ "$pcount" -ne 2 ]; then
-  fail "templates/renovate/template.yml must allow exactly two commands, found $pcount"
+  fail "the squire_kit_tasks switch must contribute exactly two allowed commands, found $pcount"
 fi
 if ! grep -qF 'const squireKitTasks = $[[ inputs.squire_kit_tasks ]];' "$TPL"; then
   fail "config.js does not take the allow-list switch from the squire_kit_tasks input"

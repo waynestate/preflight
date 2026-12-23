@@ -495,6 +495,7 @@ include:
 | `dry_run` | string | `"null"` | Dry run mode: `null` (disabled), `lookup` or `full`. |
 | `git_author` | string | none | Author of the commits and merge requests Renovate creates, in the form `Name `. Required. |
 | `squire_kit_tasks` | boolean | `false` | Allow the Squire kit commands of Preflight's preset (install the new `waynestate/squire` from Packagist, then `squire update` on the kit folder), so a Squire kit merge request arrives with its files refreshed. Off, the merge request bumps the version only and shows an artifact error. |
+| `docs_site_tasks` | boolean | `false` | Allow the three docs-site commands of Preflight's opt-in preset (`composer install`, `php bin/docs-site.php`, `php bin/agent-ready.php`), so a Composer merge request arrives with the built docs site and agent-ready files rebuilt. Off, the merge request leaves them stale and the repository's `docs:check` fails. |
 
 #### portability
 
@@ -823,6 +824,43 @@ artifact error; refresh it by hand with `vendor/bin/squire update
 adds a kit file also needs `vendor/bin/squire init --path=deploy`, and the
 `squire-kit` component catches both cases in the pipeline.
 
+#### Docs site rebuilds
+
+Every stack repository commits its built docs site (`site/`, plus the block
+regions inside `docs/`), and `composer ci` fails while they are stale. A
+Composer update can change the rendered HTML (league/commonmark), so a lock
+file maintenance merge request would fail `docs:check` until someone rebuilt
+the site by hand. The opt-in preset `renovate/docs-site.json` removes that
+step: for every composer-manager update, including lock file maintenance,
+its `postUpgradeTasks` run once per merge request: `composer install`
+materializes the dependencies, then `php bin/docs-site.php` and
+`php bin/agent-ready.php` rebuild the site and the agent-ready files. Only
+`docs/**` and `site/**` are committed; `vendor/` never is.
+
+A repository opts in from its own `renovate.json`, after the shared preset:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>enterprise-apps/preflight//renovate/default",
+    "local>enterprise-apps/preflight//renovate/docs-site"
+  ]
+}
+```
+
+Renovate only runs a post-upgrade command its runner allows. The renovate
+component's `docs_site_tasks` input (default `false`) writes the allow-list
+into the runner's `config.js`: three anchored patterns that match exactly
+those commands. No shell runs them. Without the input, the merge request
+leaves the built docs stale and `docs:check` fails; rebuild them by hand
+with `composer docs` and `composer site:agent-ready`, review the diff and
+commit it to the branch.
+
+With `docs_site_tasks` on, the repository's own code runs inside the job
+that holds `RENOVATE_TOKEN`. Turn the input on only for a runner whose
+repositories you trust.
+
 #### Why MySQL and HA-Proxy get digests only
 
 The `mysql` and `haproxy` images mirror the versions Citadel actually runs,
@@ -844,6 +882,11 @@ A person must set up:
   Monday is a sensible default.
 - To let Squire kit merge requests arrive refreshed, `squire_kit_tasks: true`
   under the include's `inputs:`, on a Preflight version that has the input.
+- To let Composer merge requests arrive with their docs site rebuilt,
+  `docs_site_tasks: true` under the include's `inputs:`, on a Preflight
+  version that has the input, and the `renovate/docs-site` preset extended
+  in each repository that ships `bin/docs-site.php` (see Docs site
+  rebuilds).
 
 #### The runner project
 
@@ -1836,6 +1879,7 @@ All notable changes to Preflight are recorded here. Entries follow [Keep a Chang
 
 ### Unreleased [#](https://preflight.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Added: the opt-in preset `renovate/docs-site.json` rebuilds a repository's committed docs site after a Composer update: its `postUpgradeTasks` (`composer install`, `php bin/docs-site.php`, `php bin/agent-ready.php`) run once per merge request for every composer-manager update, including lock file maintenance, and commit only `docs/**` and `site/**`. A repository opts in by extending the preset from its own `renovate.json` after the shared preset; Preflight itself does so. The renovate component gains a `docs_site_tasks` input (boolean, default `false`) that writes the three anchored command patterns into the runner's `config.js`; the two switches work alone and together. With the input on, the repository's own code runs in the job that holds `RENOVATE_TOKEN`, so turn it on only for a runner whose repositories you trust. New contract test `tests/check-renovate-docs-site` (sh and ps1) pins the commands, the patterns, the four on/off combinations and 22 hostile variants they must refuse.
 - Added: `bin/security-sweep.php` runs the daily Composer security job (D-230, D-228): it audits every tracked composer.lock of the configured repos, updates the packages an advisory names when a plain update fixes them, pushes a `security/<date>-<packages>` branch and opens a review merge request for what was fixed, and keeps one issue per repo for the advisories that need a person; it never auto-merges, never ignores an advisory and never writes to composer.json. A lock whose composer.json is missing or whose name is a template placeholder such as `wsu/{{app_slug}}` is audit-only: it is audited in a temp dir outside the clone against a stand-in composer.json named `waynestate/template`, never updated, and its advisories go to the repo's issue with a note that the template must be regenerated by a person.
 - Changed: the `php:8.6-cli-trixie` digest moves to `e07e7ea8...` in the templates, Preflight's own CI and the docs; the contract follows the templates.
 - Changed: every Composer image default, Preflight's own CI and the docs move from `composer:2.11.3` to `composer:2.11.4` (multi-arch list digest `e9b7acaf...`); the Docs input tables and the contract follow the templates.
@@ -3616,7 +3660,8 @@ Under the hood, the job:
 - Points Renovate at the instance: `RENOVATE_PLATFORM` is `gitlab` and `RENOVATE_ENDPOINT` is `$CI_API_V4_URL`.
 - Turns on autodiscovery (`RENOVATE_AUTODISCOVER: "true"`), limited to the `autodiscover_filter` glob, default `$CI_PROJECT_NAMESPACE/*`, relative to the runner project's namespace.
 - Writes its `config.js` at job time. The `registryAliases` entry for the GitLab instance comes from the predefined `CI_SERVER_FQDN` variable: GitLab expands the key before the shell runs, and Node resolves the value when Renovate loads `config.js`. No hostname is stored in the template, so the public mirror stays clean.
-- Adds the Squire kit commands to the `config.js` `allowedCommands` list when `squire_kit_tasks` is `true`, so the preset's Squire rule can refresh a kit in its merge request (see [Squire kits](https://preflight.apps.wayne.edu/docs/guides/renovate.html#squire-kits)). The list is empty otherwise.
+- Adds the Squire kit commands to the `config.js` `allowedCommands` list when `squire_kit_tasks` is `true`, so the preset's Squire rule can refresh a kit in its merge request (see [Squire kits](https://preflight.apps.wayne.edu/docs/guides/renovate.html#squire-kits)).
+- Adds the three docs-site commands to the same list when `docs_site_tasks` is `true`, so the opt-in `renovate/docs-site` preset can rebuild a repository's committed docs site in its merge request (see [Docs site rebuilds](https://preflight.apps.wayne.edu/docs/guides/renovate.html#docs-site-rebuilds)). The two switches work alone and together; with both off the list is empty.
 - Passes `git_author` through as `RENOVATE_GIT_AUTHOR` and `dry_run` through as `RENOVATE_DRY_RUN`.
 - Is interruptible and times out after 1 hour.
 
@@ -3646,6 +3691,7 @@ include:
 | `dry_run` | string | `"null"` | Dry run mode: `null` (disabled), `lookup` or `full`. |
 | `git_author` | string | none | Author of the commits and merge requests Renovate creates, in the form `Name <email>`. Required. |
 | `squire_kit_tasks` | boolean | `false` | Allow the Squire kit commands of Preflight's preset (install the new `waynestate/squire` from Packagist, then `squire update` on the kit folder), so a Squire kit merge request arrives with its files refreshed. Off, the merge request bumps the version only and shows an artifact error. |
+| `docs_site_tasks` | boolean | `false` | Allow the three docs-site commands of Preflight's opt-in preset (`composer install`, `php bin/docs-site.php`, `php bin/agent-ready.php`), so a Composer merge request arrives with the built docs site and agent-ready files rebuilt. Off, the merge request leaves them stale and the repository's `docs:check` fails. |
 
 ### Verify [#](https://preflight.apps.wayne.edu/docs/guides/component-renovate.html#verify)
 
@@ -4552,11 +4598,33 @@ Renovate only runs a post-upgrade command its runner allows. The [`renovate` com
 
 A Squire release that adds a kit file needs `vendor/bin/squire init --path=deploy` as well: `squire update` refreshes the files the kit already lists and does not write new ones. The [`squire-kit` component](https://preflight.apps.wayne.edu/docs/guides/component-squire-kit.html) catches both cases, and any hand edit, by running `squire init --check` in the pipeline.
 
+### Docs site rebuilds [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#docs-site-rebuilds)
+
+Every stack repository commits its built docs site (`site/`, plus the block regions inside `docs/`), and `composer ci` fails while they are stale. A Composer update can change the rendered HTML (league/commonmark), so a lock file maintenance merge request would fail `docs:check` until someone rebuilt the site by hand. The opt-in preset `renovate/docs-site.json` removes that step: for every composer-manager update, including lock file maintenance, its `postUpgradeTasks` run once per merge request: `composer install` materializes the dependencies, then `php bin/docs-site.php` and `php bin/agent-ready.php` rebuild the site and the agent-ready files. Only `docs/**` and `site/**` are committed; `vendor/` never is.
+
+A repository opts in from its own `renovate.json`, after the shared preset:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>enterprise-apps/preflight//renovate/default",
+    "local>enterprise-apps/preflight//renovate/docs-site"
+  ]
+}
+```
+
+Renovate only runs a post-upgrade command its runner allows. The [`renovate` component](https://preflight.apps.wayne.edu/docs/guides/component-renovate.html)'s `docs_site_tasks` input (default `false`) writes the allow-list into the runner's `config.js`: three anchored patterns that match exactly those commands. No shell runs them. Without the input, the merge request leaves the built docs stale and `docs:check` fails; rebuild them by hand with `composer docs` and `composer site:agent-ready`, review the diff and commit it to the branch.
+
+Warning
+
+With `docs_site_tasks` on, the repository's own code runs inside the job that holds `RENOVATE_TOKEN`. Turn the input on only for a runner whose repositories you trust.
+
 ### The ADVISOR pin [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#the-advisor-pin)
 
 Every stack member's `stack-parts` CI job installs ADVISOR at one exact release (`composer create-project waynestate/advisor ../advisor 1.0.3 ...` in `.gitlab-ci.yml`) and checks the README's generated parts table against it. A custom manager in the preset reads that version and opens a merge request for each new `waynestate/advisor` on Packagist, so a new ADVISOR part reaches every member without anyone remembering to move the pin.
 
-The merge request is its own group ("ADVISOR pin", labels `advisor-pin` and `needs-review`), never auto-merges, and its body says what it asks of you: **regenerate the parts table in the same merge request.** A new ADVISOR usually adds or changes a part, so the table no longer matches and the `stack-parts` job is red until it does. On the branch, with ADVISOR checked out beside the repository at the new release, run `composer stack-parts`, commit `README.md` and push. Renovate cannot do that step for you: its runner's allow-list holds only the two Squire kit commands (the `renovate` component's `squire_kit_tasks` input), so a `postUpgradeTasks` entry for ADVISOR would be refused. Widening that allow-list is a decision for the runner's owner, not a preset change.
+The merge request is its own group ("ADVISOR pin", labels `advisor-pin` and `needs-review`), never auto-merges, and its body says what it asks of you: **regenerate the parts table in the same merge request.** A new ADVISOR usually adds or changes a part, so the table no longer matches and the `stack-parts` job is red until it does. On the branch, with ADVISOR checked out beside the repository at the new release, run `composer stack-parts`, commit `README.md` and push. Renovate cannot do that step for you: its runner's allow-list holds only the Squire kit commands and, where the runner opted in, the docs-site commands (the `renovate` component's `squire_kit_tasks` and `docs_site_tasks` inputs), so a `postUpgradeTasks` entry for ADVISOR would be refused. Widening that allow-list is a decision for the runner's owner, not a preset change.
 
 ### Why MySQL and HA-Proxy get digests only [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#why-mysql-and-ha-proxy-get-digests-only)
 
@@ -4574,6 +4642,7 @@ This repository ships the preset and the component, and creates nothing else. A 
 - The `RENOVATE_TOKEN` masked CI variable in that project, and optionally `GITHUB_COM_TOKEN`.
 - A pipeline schedule on that project so the job runs regularly; weekly on Monday is a sensible default.
 - To let Squire kit merge requests arrive refreshed, `squire_kit_tasks: true` under the include's `inputs:`, on a Preflight version that has the input (see [Squire kits](https://preflight.apps.wayne.edu/docs/guides/renovate.html#squire-kits)).
+- To let Composer merge requests arrive with their docs site rebuilt, `docs_site_tasks: true` under the include's `inputs:`, on a Preflight version that has the input, and the `renovate/docs-site` preset extended in each repository that ships `bin/docs-site.php` (see [Docs site rebuilds](https://preflight.apps.wayne.edu/docs/guides/renovate.html#docs-site-rebuilds)).
 
 ### The runner project [#](https://preflight.apps.wayne.edu/docs/guides/renovate.html#the-runner-project)
 
@@ -5270,8 +5339,9 @@ include:
 | `dry_run` | string | `"null"` | Dry run mode: `null` (disabled), `lookup` or `full`. |
 | `git_author` | string | none | Author of the commits and merge requests Renovate creates, in the form `Name <email>`. Required. |
 | `squire_kit_tasks` | boolean | `false` | Allow the Squire kit commands of Preflight's preset (install the new `waynestate/squire` from Packagist, then `squire update` on the kit folder), so a Squire kit merge request arrives with its files refreshed. Off, the merge request bumps the version only and shows an artifact error. |
+| `docs_site_tasks` | boolean | `false` | Allow the three docs-site commands of Preflight's opt-in preset (`composer install`, `php bin/docs-site.php`, `php bin/agent-ready.php`), so a Composer merge request arrives with the built docs site and agent-ready files rebuilt. Off, the merge request leaves them stale and the repository's `docs:check` fails. |
 
-From `templates/renovate/template.yml`: the job has no `stage` input and sets no stage. It runs only on scheduled and manual pipelines (`$CI_PIPELINE_SOURCE == "schedule"` or `"web"`). It writes its `config.js` at job time, so the `registryAliases` entry for the GitLab instance comes from the predefined `CI_SERVER_FQDN` variable; no hostname is stored in the repository, so the public mirror stays clean. It does not set `RENOVATE_TOKEN` or `GITHUB_COM_TOKEN` in the job `variables:` on purpose: a self-reference such as `X: $X` arrives as literal text on GitLab 19.5 and would shadow the masked project CI/CD variables, so the job reads both tokens straight from the project. With `squire_kit_tasks` set to `true`, `config.js` also carries an `allowedCommands` list of two anchored patterns, the exact `composer create-project` and `squire update` commands of the preset's Squire rule, with the version and paths limited to safe characters; otherwise the list is empty. The job is `interruptible: true` with a timeout of 1 hour.
+From `templates/renovate/template.yml`: the job has no `stage` input and sets no stage. It runs only on scheduled and manual pipelines (`$CI_PIPELINE_SOURCE == "schedule"` or `"web"`). It writes its `config.js` at job time, so the `registryAliases` entry for the GitLab instance comes from the predefined `CI_SERVER_FQDN` variable; no hostname is stored in the repository, so the public mirror stays clean. It does not set `RENOVATE_TOKEN` or `GITHUB_COM_TOKEN` in the job `variables:` on purpose: a self-reference such as `X: $X` arrives as literal text on GitLab 19.5 and would shadow the masked project CI/CD variables, so the job reads both tokens straight from the project. With `squire_kit_tasks` set to `true`, `config.js` carries an `allowedCommands` list that starts with two anchored patterns, the exact `composer create-project` and `squire update` commands of the preset's Squire rule, with the version and paths limited to safe characters. With `docs_site_tasks` set to `true`, the list also carries three anchored patterns, the exact `composer install`, `php bin/docs-site.php` and `php bin/agent-ready.php` commands of the opt-in `renovate/docs-site` preset. The two switches work alone and together; with both off the list is empty. The job is `interruptible: true` with a timeout of 1 hour.
 
 ### portability [#](https://preflight.apps.wayne.edu/docs/reference/components.html#portability)
 
@@ -5678,6 +5748,10 @@ pwsh -File tests/check-npm-audit-fails.ps1
 ### The Squire kit checks [#](https://preflight.apps.wayne.edu/docs/reference/local-checks.html#the-squire-kit-checks)
 
 `tests/check-renovate-squire-kit.sh` (and `.ps1`) checks the preset's Squire rule: the exact two post-upgrade commands, the kit-files rule, and the `squire_kit_tasks` allow-list the renovate component writes. It compiles the commands for sample upgrades and checks that each one matches an allowed pattern, and that 22 hostile variants (shell operators, `..` paths, another package or tool, an extra flag) match none. `tests/check-squire-kit.sh` (and `.ps1`) checks the `squire-kit` template: the version it reads, the install flags, `squire init --check` and its exit codes. The contract job runs both `.sh` files; the job itself runs on `tests/squire-kit-fixture` in Preflight's own pipeline.
+
+### The docs-site check [#](https://preflight.apps.wayne.edu/docs/reference/local-checks.html#the-docs-site-check)
+
+`tests/check-renovate-docs-site.sh` (and `.ps1`) checks the opt-in preset `renovate/docs-site.json`: the exact three post-upgrade commands (`composer install`, `php bin/docs-site.php`, `php bin/agent-ready.php`), the composer-manager match, `executionMode: branch`, the `installTools` pair, and the `fileFilters` that commit only `docs/**` and `site/**`. It checks that the `docs_site_tasks` allow-list the renovate component writes holds exactly the three anchored patterns, that each preset command matches its pattern, that the four on/off combinations of the two switches give the right list, and that 22 hostile variants (a shell tail, an extra argument, another script, a leading path) match none. It also keeps the preset out of `renovate/default.json` (opt-in only) and requires this repository's `renovate.json` to extend it. The contract job runs the `.sh` file.
 
 ### Proof [#](https://preflight.apps.wayne.edu/docs/reference/local-checks.html#proof)
 

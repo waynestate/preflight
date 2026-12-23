@@ -1,0 +1,22 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "Docs site rebuild: every stack repo commits its built docs (php bin/docs-site.php, then php bin/agent-ready.php), and composer ci fails while they are stale. A Composer update can change the rendered HTML (league/commonmark), so the site is rebuilt inside the merge request: composer install materializes the dependencies, then the two scripts rewrite site/ and the block regions under docs/. The rule matches the composer manager, so lock file maintenance and ordinary updates both carry the tasks, and executionMode branch runs them once per merge request. Opt-in preset: a repo extends it from its own renovate.json only when it ships bin/docs-site.php, and the runner must allow the three commands (the renovate component's docs_site_tasks input).",
+      "matchManagers": ["composer"],
+      "postUpgradeTasks": {
+        "commands": [
+          "composer install --no-interaction --no-progress --no-scripts --no-plugins --ignore-platform-reqs",
+          "php bin/docs-site.php",
+          "php bin/agent-ready.php"
+        ],
+        "fileFilters": ["docs/**", "site/**"],
+        "installTools": {
+          "php": {},
+          "composer": {}
+        },
+        "executionMode": "branch"
+      }
+    }
+  ]
+}

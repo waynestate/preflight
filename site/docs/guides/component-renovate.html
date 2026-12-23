@@ -69,8 +69,12 @@ when Renovate loads <code>config.js</code>. No hostname is stored in the templat
 the public mirror stays clean.</li>
 <li>Adds the Squire kit commands to the <code>config.js</code> <code>allowedCommands</code> list when
 <code>squire_kit_tasks</code> is <code>true</code>, so the preset's Squire rule can refresh a kit in
-its merge request (see <a href="renovate.html#squire-kits">Squire kits</a>). The list is
-empty otherwise.</li>
+its merge request (see <a href="renovate.html#squire-kits">Squire kits</a>).</li>
+<li>Adds the three docs-site commands to the same list when <code>docs_site_tasks</code>
+is <code>true</code>, so the opt-in <code>renovate/docs-site</code> preset can rebuild a
+repository's committed docs site in its merge request (see
+<a href="renovate.html#docs-site-rebuilds">Docs site rebuilds</a>). The two switches
+work alone and together; with both off the list is empty.</li>
 <li>Passes <code>git_author</code> through as <code>RENOVATE_GIT_AUTHOR</code> and <code>dry_run</code> through
 as <code>RENOVATE_DRY_RUN</code>.</li>
 <li>Is interruptible and times out after 1 hour.</li>
@@ -139,6 +143,12 @@ commit SHA with the tag in a trailing comment, and set <code>git_author</code>:<
 <td data-label="Type">boolean</td>
 <td data-label="Default"><code>false</code></td>
 <td data-label="What it does">Allow the Squire kit commands of Preflight's preset (install the new <code>waynestate/<wbr>squire</code> from Packagist, then <code>squire update</code> on the kit folder), so a Squire kit merge request arrives with its files refreshed. Off, the merge request bumps the version only and shows an artifact error.</td>
+</tr>
+<tr>
+<td data-label="Input"><code>docs_site_tasks</code></td>
+<td data-label="Type">boolean</td>
+<td data-label="Default"><code>false</code></td>
+<td data-label="What it does">Allow the three docs-site commands of Preflight's opt-in preset (<code>composer install</code>, <code>php bin/<wbr>docs-site.<wbr>php</code>, <code>php bin/<wbr>agent-ready.<wbr>php</code>), so a Composer merge request arrives with the built docs site and agent-ready files rebuilt. Off, the merge request leaves them stale and the repository's <code>docs:check</code> fails.</td>
 </tr>
 </tbody>
 </table></div>

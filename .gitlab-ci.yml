@@ -172,6 +172,7 @@ contract:
     - sh scripts/a11y-consumer-kit.sh --check
     - sh tests/check-portability-inline.sh
     - sh tests/check-renovate-squire-kit.sh
+    - sh tests/check-renovate-docs-site.sh
     - sh tests/check-squire-kit.sh
     - sh tests/check-composer-floor.sh
     - sh tests/check-abandoned-input.sh

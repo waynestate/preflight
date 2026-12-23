@@ -179,6 +179,10 @@ pwsh -File tests/check-npm-audit-fails.ps1
 
 `tests/check-renovate-squire-kit.sh` (and `.ps1`) checks the preset's Squire rule: the exact two post-upgrade commands, the kit-files rule, and the `squire_kit_tasks` allow-list the renovate component writes. It compiles the commands for sample upgrades and checks that each one matches an allowed pattern, and that 22 hostile variants (shell operators, `..` paths, another package or tool, an extra flag) match none. `tests/check-squire-kit.sh` (and `.ps1`) checks the `squire-kit` template: the version it reads, the install flags, `squire init --check` and its exit codes. The contract job runs both `.sh` files; the job itself runs on `tests/squire-kit-fixture` in Preflight's own pipeline.
 
+## The docs-site check
+
+`tests/check-renovate-docs-site.sh` (and `.ps1`) checks the opt-in preset `renovate/docs-site.json`: the exact three post-upgrade commands (`composer install`, `php bin/docs-site.php`, `php bin/agent-ready.php`), the composer-manager match, `executionMode: branch`, the `installTools` pair, and the `fileFilters` that commit only `docs/**` and `site/**`. It checks that the `docs_site_tasks` allow-list the renovate component writes holds exactly the three anchored patterns, that each preset command matches its pattern, that the four on/off combinations of the two switches give the right list, and that 22 hostile variants (a shell tail, an extra argument, another script, a leading path) match none. It also keeps the preset out of `renovate/default.json` (opt-in only) and requires this repository's `renovate.json` to extend it. The contract job runs the `.sh` file.
+
 ## Proof
 
 Proof runs against real Wayne State applications are on a private site, [proof.apps.wayne.edu/preflight](https://proof.apps.wayne.edu/preflight/), behind a Wayne State employee sign-in. What was run, what held and what it caught in Preflight itself is on the public [Proof](proof.md) page.
